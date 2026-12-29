@@ -313,6 +313,126 @@
  .pj-title p{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .pj-top .pj-tgl{flex:1 1 0;min-width:0;padding:4px 2px;white-space:nowrap}
 }
+
+/* v0.6.4 全面 RWD 自適應：每元素流體尺寸、內容不被父層裁切 */
+@media(max-width:520px){
+ .poetlion-jp{gap:5px}
+ .poetlion-jp::before{display:none}
+ .poetlion-jp>*{min-height:0;min-width:0}
+ .pj-top,.pj-arena,.pj-skills,.pj-question,.pj-feedback,.pj-turnbar,.pj-handtitle{flex:0 0 auto}
+ .pj-lion{width:clamp(32px,4.3dvh,40px);height:clamp(32px,4.3dvh,40px)}
+ .pj-title{overflow:visible}
+ .pj-title h1{font-size:clamp(16px,2.2dvh,20px);line-height:1.15;text-shadow:2px 2px 0 var(--ink),3px 3px 0 #b13e53}
+ .pj-title p{font-size:clamp(10px,1.4dvh,11.5px);line-height:1.3;padding:1px 6px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+ .pj-top .pj-tgl{min-height:clamp(25px,3.2dvh,30px);font-size:clamp(10.5px,1.55dvh,12px);overflow:hidden;text-overflow:ellipsis}
+ /* 選關 panel */
+ .pj-panel{overflow:visible;padding:clamp(6px,1dvh,9px)}
+ .pj-panel h2{font-size:clamp(13.5px,1.9dvh,15.5px);line-height:1.25}
+ .pj-sub{font-size:clamp(11px,1.55dvh,12.5px);line-height:1.35;margin:2px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .pj-panel .pj-bar{height:clamp(13px,1.8dvh,16px);margin:2px 0 4px}
+ .pj-panel .pj-bar span{font-size:10.5px;line-height:1.2}
+ .pj-pushrow{flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+ .pj-pushbtn{flex:0 1 auto;min-height:clamp(26px,3.4dvh,30px);padding:3px 9px;font-size:clamp(11px,1.55dvh,12px);white-space:nowrap}
+ .pj-pushmsg{flex:1 1 130px;min-width:0;font-size:11px;line-height:1.3;word-break:break-word}
+ .pj-team{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:3px 0 6px}
+ .pj-member{min-height:0;padding:3px 1px;font-size:clamp(9.5px,1.4dvh,11px);line-height:1.25;overflow:hidden}
+ .pj-member .pj-mimg{width:clamp(18px,2.8dvh,25px);height:clamp(18px,2.8dvh,25px);margin:0 auto 1px}
+ .pj-member span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pj-levels{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;flex:1 1 auto;min-height:0}
+ .pj-level{display:flex;flex-direction:row;align-items:center;gap:6px;padding:clamp(4px,.8dvh,7px);overflow:visible;min-height:0;min-width:0}
+ .pj-level .pj-lvimg{flex:0 0 auto;width:clamp(34px,5dvh,44px);height:clamp(34px,5dvh,44px);margin:0;padding:2px}
+ .pj-lvtext{flex:1 1 auto;min-width:0;display:block}
+ .pj-level b{display:block;font-size:clamp(12.5px,1.8dvh,14.5px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pj-level small{font-size:clamp(9.5px,1.35dvh,11px);line-height:1.3;margin-top:1px;word-break:normal;overflow-wrap:anywhere}
+ .pj-level small:first-of-type{display:none}
+ /* 戰鬥 arena：依內容高、不等高拉伸 */
+ .pj-arena{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+ .pj-side{padding:clamp(4px,.8dvh,7px);min-width:0;min-height:0}
+ .pj-sidehead{gap:6px;min-width:0}
+ .pj-sidehead>div{min-width:0}
+ .pj-avatar{width:clamp(30px,4.2dvh,37px);height:clamp(30px,4.2dvh,37px)}
+ .pj-side h3{font-size:clamp(13px,1.9dvh,15px);line-height:1.25;overflow-wrap:anywhere}
+ .pj-side .pj-desc{font-size:clamp(10px,1.45dvh,11px);line-height:1.3;overflow-wrap:anywhere}
+ .pj-bar{height:clamp(13px,1.9dvh,16px);margin:3px 0}
+ .pj-bar span{font-size:11px;line-height:1.25}
+ .pj-rage{height:clamp(11px,1.6dvh,14px)}
+ .pj-rage span{font-size:10px;line-height:1.2}
+ .pj-intent{font-size:clamp(10px,1.45dvh,11px);line-height:1.35;padding:4px 6px;border-width:2px;overflow-wrap:anywhere}
+ .pj-chips{gap:4px;margin:3px 0 0}
+ .pj-chip{font-size:9.5px;line-height:1.3;padding:0 3px;border-width:2px;white-space:nowrap}
+ /* 技能列全寬：大招＋隊員並排，文字橫排 */
+ .pj-skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:0}
+ .pj-skill{min-height:0;min-width:0;padding:4px 3px;font-size:clamp(10px,1.5dvh,11.5px);line-height:1.3;gap:4px;justify-content:center;text-align:left;overflow:hidden}
+ .pj-skill .pj-mimg{width:clamp(18px,2.8dvh,24px);height:clamp(18px,2.8dvh,24px)}
+ .pj-skilltext{flex:1 1 auto;min-width:0;display:block;overflow-wrap:anywhere}
+ .pj-skilltext b{display:block;font-weight:900}
+ .pj-skill.ult{flex-direction:column;gap:1px;text-align:center}
+ .pj-ultrage{font-size:10px}
+ /* 題目 */
+ .pj-question{padding:clamp(5px,.9dvh,8px);min-height:0}
+ .pj-qtype,.pj-reviewbadge{font-size:10.5px;padding:1px 7px;line-height:1.35}
+ .pj-combo{font-size:12px}
+ .pj-qsit{font-size:clamp(11px,1.6dvh,12.5px);line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+ .pj-qprompt{font-size:clamp(15px,4.4vw,18.5px);line-height:1.3;margin:3px 0 0;overflow-wrap:anywhere}
+ .pj-qkana{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+ .pj-answerline{font-size:clamp(15px,2.2dvh,17px);min-height:clamp(34px,5dvh,42px);padding:6px;margin-top:5px;line-height:1.35;overflow-wrap:anywhere}
+ .pj-question{position:relative}.pj-timer{height:7px;margin:5px 0 4px;width:calc(100% - 92px)}
+ .pj-question .pj-tgl{position:absolute;right:clamp(5px,.9dvh,8px);bottom:clamp(5px,.9dvh,8px);min-height:26px;padding:3px 10px;font-size:11.5px}
+ .poetlion-jp.pj-has-feedback .pj-timer,.poetlion-jp.pj-has-feedback .pj-question .pj-tgl,.poetlion-jp.pj-has-feedback .pj-qkana{display:none}
+ /* 反饋 */
+ .pj-feedback{padding:clamp(5px,.9dvh,8px);font-size:clamp(11.5px,1.6dvh,13px);line-height:1.38;overflow-wrap:anywhere;min-height:0}
+ .pj-bigbtn{min-height:clamp(32px,4.5dvh,38px);padding:6px 12px;font-size:clamp(13px,1.9dvh,15px);margin:6px 4px 0 0}
+ .pj-feedback .pj-tgl{min-height:34px;padding:4px 10px;font-size:11.5px}
+ /* 回合列：log 第二列完整顯示 */
+ .pj-turnbar{flex-wrap:wrap;padding:4px 8px;gap:4px 7px}
+ .pj-turnbar>b{font-size:12px;white-space:nowrap}
+ .pj-energy i{width:14px;height:14px}
+ .pj-log{order:5;flex:1 1 100%;min-width:0;font-size:11px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .pj-end{min-height:clamp(32px,4.3dvh,38px);padding:6px 10px;font-size:clamp(13px,1.9dvh,14.5px);margin-left:auto}
+ /* 手牌：拿剩餘高度，卡內容完整可見 */
+ .pj-handtitle{display:none} /* 手機隱藏手牌標題列，高度全給回應卡；桌機保留 */
+ .pj-hand{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:6px 2px 2px;flex:1 1 auto;min-height:0}
+ .pj-card{height:100%;min-height:0;min-width:0;padding:8px 8px 6px;overflow:visible;display:flex;flex-direction:column;justify-content:center;gap:2px}
+ .pj-card .pj-type{position:absolute;bottom:5px;right:5px;font-size:9.5px;padding:0 5px;line-height:1.5}
+ .pj-cardimg{display:none}
+ .pj-jp{font-size:clamp(12.5px,3.6vw,15px);line-height:1.3;overflow-wrap:anywhere;}
+ .pj-kana{font-size:clamp(10px,1.45dvh,11px);line-height:1.3;overflow-wrap:anywhere}
+ .pj-zh{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+ .pj-weak{font-size:10.5px;top:-9px;right:-4px;padding:0 6px;z-index:3}
+ /* 文法碎片 */
+ .pj-frag{gap:6px;margin-top:0;flex:0 0 auto;align-content:flex-start}
+ .pj-fragbtn{min-height:clamp(36px,5dvh,44px);padding:7px 11px;font-size:clamp(15px,2.2dvh,17px)}
+ .pj-frag .pj-tgl{flex:0 0 auto;min-height:clamp(36px,5dvh,44px);padding:7px 11px;font-size:12px}
+ /* 結算 modal */
+ .pj-modal{padding:10px}
+ .pj-box{padding:14px;max-height:calc(100dvh - 20px);overflow-y:auto}
+ .pj-box h2{font-size:clamp(18px,2.6dvh,21px);line-height:1.3;overflow-wrap:anywhere}
+ .pj-box .pj-sub{display:block;-webkit-line-clamp:none;overflow:visible;font-size:13px;margin:4px 0}
+ .pj-box .pj-bigbtn{min-height:40px}
+}
+/* v0.6.4 矮螢幕再壓一級 */
+@media(max-width:520px) and (max-height:760px){
+ .pj-lion{width:32px;height:32px}
+ .pj-title h1{font-size:15.5px}
+ .pj-title p{font-size:9.5px}
+ .pj-top .pj-tgl{min-height:25px}
+ .pj-member .pj-mimg{width:18px;height:18px}
+ .pj-level .pj-lvimg{width:30px;height:30px}
+ .pj-avatar{width:29px;height:29px}
+ .pj-skill .pj-mimg{display:none}
+ .pj-qprompt{font-size:15px}
+ .pj-jp{font-size:12.5px}
+ .pj-fragbtn{min-height:34px}
+}
+/* v0.6.4 全螢幕/fallback 與桌機：區塊依內容高、手牌拿剩餘、不裁切 */
+.poetlion-jp:fullscreen .pj-arena,.poetlion-jp:-webkit-full-screen .pj-arena,.poetlion-jp.pj-fs-fallback .pj-arena{align-items:start}
+.poetlion-jp:fullscreen .pj-top,.poetlion-jp:fullscreen .pj-arena,.poetlion-jp:fullscreen .pj-skills,.poetlion-jp:fullscreen .pj-question,.poetlion-jp:fullscreen .pj-feedback,.poetlion-jp:fullscreen .pj-turnbar,.poetlion-jp:fullscreen .pj-handtitle,
+.poetlion-jp.pj-fs-fallback .pj-top,.poetlion-jp.pj-fs-fallback .pj-arena,.poetlion-jp.pj-fs-fallback .pj-skills,.poetlion-jp.pj-fs-fallback .pj-question,.poetlion-jp.pj-fs-fallback .pj-feedback,.poetlion-jp.pj-fs-fallback .pj-turnbar,.poetlion-jp.pj-fs-fallback .pj-handtitle{flex:0 0 auto;min-height:0}
+.poetlion-jp:fullscreen .pj-hand,.poetlion-jp.pj-fs-fallback .pj-hand{min-height:0}
+.poetlion-jp:fullscreen .pj-card,.poetlion-jp.pj-fs-fallback .pj-card{overflow:visible}
+.pj-lvtext{display:block}
+.pj-skilltext{display:block}
+.pj-member span{display:block}
 </style>
 </head>
 <body>
@@ -836,14 +956,14 @@ function renderSelect(){
  pushHTML()+
  '<h2>出戰隊員（選 2 位）</h2><div class="pj-team">'+MEMBERS.map(function(m){
    var sel=save.team.indexOf(m.id)>=0;
-   return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div>'+m.name+'<br>'+m.skill+'</button>';}).join("")+'</div>'+
+   return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div><span>'+m.name+'</span><span>'+m.skill+'</span></button>';}).join("")+'</div>'+
  '<div class="pj-levels">'+LEVELS.map(function(lv,i){
    var locked=i>save.cleared+1,st=save.stars[i]||0;
    return '<button class="pj-level" data-level="'+i+'" '+(locked?"disabled":"")+'>'+
-   '<div class="pj-lvimg">'+spriteSVG(lv.sprite)+'</div><b>'+lv.name+'</b>'+
+   '<div class="pj-lvimg">'+spriteSVG(lv.sprite)+'</div><span class="pj-lvtext"><b>'+lv.name+'</b>'+
    '<small>'+lv.desc+'</small><small>難度 <span class="pj-diff">'+starsText(lv.diff)+'</span>｜'+lv.jlpt+'｜推薦 Lv.'+lv.recLv+'</small>'+
    '<small>敵人生命 '+lv.hp+'｜題庫 '+QUESTIONS[i].length+' 題</small>'+
-   '<small>'+(locked?"🔒 先通過上一關":(st?"最佳 "+st+" 星":"尚未過關"))+'</small></button>';}).join("")+'</div>'+
+   '<small>'+(locked?"🔒 先通過上一關":(st?"最佳 "+st+" 星":"尚未過關"))+'</small></span></button>';}).join("")+'</div>'+
  '<h2 style="margin-top:16px">玩法說明</h2>'+howHTML()+'</div>';
  root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();bindPush();
  root.querySelectorAll("[data-member]").forEach(function(b){b.onclick=function(){
@@ -875,14 +995,14 @@ function startTimer(){stopTimer();timerInt=setInterval(function(){
 function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
 function chipsHTML(){
  var c=[];
- if(state.shield>0)c.push('<span class="pj-chip good">護盾 '+state.shield+'</span>');
- if(state.immune)c.push('<span class="pj-chip good">免疫下一次攻擊</span>');
- if(state.combo>=2)c.push('<span class="pj-chip warn">連對 '+state.combo+' 連擊中！</span>');
- if(state.dot>0)c.push('<span class="pj-chip bad">緊張 -'+state.dot+'/回合</span>');
- if(state.mark>0)c.push('<span class="pj-chip warn">敵人弱點標記（受傷+50%）</span>');
- if(state.enemyDotTurns>0)c.push('<span class="pj-chip warn">敵人持續傷害 '+state.enemyDot+'</span>');
- if(state.enemyHp<state.enemyMax/2&&!state.over)c.push('<span class="pj-chip bad">敵人狂暴 攻擊+3</span>');
- if(state.enemyBuff>0)c.push('<span class="pj-chip bad">敵人語速變快 +'+state.enemyBuff+'</span>');
+ if(state.shield>0)c.push('<span class="pj-chip good" title="護盾">護盾 '+state.shield+'</span>');
+ if(state.immune)c.push('<span class="pj-chip good" title="免疫下一次攻擊">免疫</span>');
+ if(state.combo>=2)c.push('<span class="pj-chip warn" title="連續答對連擊中">連對 '+state.combo+'</span>');
+ if(state.dot>0)c.push('<span class="pj-chip bad" title="緊張持續傷害">緊張 -'+state.dot+'</span>');
+ if(state.mark>0)c.push('<span class="pj-chip warn" title="敵人弱點標記（受傷+50%）">弱點</span>');
+ if(state.enemyDotTurns>0)c.push('<span class="pj-chip warn" title="敵人持續傷害">持續 '+state.enemyDot+'</span>');
+ if(state.enemyHp<state.enemyMax/2&&!state.over)c.push('<span class="pj-chip bad" title="敵人狂暴，攻擊+3">狂暴+3</span>');
+ if(state.enemyBuff>0)c.push('<span class="pj-chip bad" title="敵人語速變快">語速+'+state.enemyBuff+'</span>');
  return c.length?'<div class="pj-chips">'+c.join("")+'</div>':"";
 }
 function questionHTML(){
@@ -902,9 +1022,9 @@ function questionHTML(){
  /* v0.5.6：答題前隱藏中文答案線索。情境題不顯示中文情境說明與問句翻譯，
     只顯示日語問句＋假名；單字/文法/聽力的中文是題幹本身（題型定義）保留。
     中文提示僅在玩家主動用老書技能（hintShown）或答完後（feedback）顯示。 */
- var sitLine=(q.type==="情境"&&!feedback)
+ var sitLine=(state.hintShown&&!feedback)?"":((q.type==="情境"&&!feedback)
    ?'<div class="pj-qsit">對方說話了，聽懂意思，選正確回應。（中文答完才揭曉）</div>'
-   :'<div class="pj-qsit">'+esc(q.sit)+'</div>';
+   :'<div class="pj-qsit">'+esc(q.sit)+'</div>');
  var hint=(state.hintShown&&!feedback)?'<div class="pj-qsit">中文提示（老書技能）：'+esc(q.sit)+(q.zh&&q.zh!==q.sit?"（問句意思："+esc(q.zh)+"）":"")+'</div>':"";
  return '<div class="pj-question"><span class="pj-qtype" style="background:'+TYPE_COLOR[q.type]+'">'+q.type+'題</span> '+
  (state.currentIsReview?'<span class="pj-reviewbadge">複習題</span> ':"")+
@@ -951,7 +1071,7 @@ function renderBattle(){
  var skills='<button class="pj-skill ult'+(state.rage>=100&&!state.over?" ready":"")+'" id="pj-ult" title="'+(state.rage>=100?"怒氣滿了，可施放":"怒氣未滿（"+state.rage+"/100）")+'" '+(state.rage<100||state.over?"disabled":"")+'>🦁 獅吼日語衝擊<span class="pj-ultrage">怒氣 '+state.rage+'/100'+(state.rage>=100?" 可施放":"")+'</span></button>';
  state.team.forEach(function(id){var m=MEMBERS.filter(function(x){return x.id===id;})[0];
    skills+='<button class="pj-skill" data-skill="'+id+'" '+(state.cds[id]>0||state.over?"disabled":"")+'>'+
-   '<span class="pj-mimg">'+spriteSVG(id)+'</span>'+m.name+'・'+m.skill+(state.cds[id]>0?' <span class="pj-cd">冷卻 '+state.cds[id]+'</span>':"")+'<br><small>'+m.desc+'</small></button>';});
+   '<span class="pj-mimg">'+spriteSVG(id)+'</span><span class="pj-skilltext"><b>'+m.name+'・'+m.skill+'</b>'+(state.cds[id]>0?'<span class="pj-cd">冷卻 '+state.cds[id]+'</span>':"")+'<small>'+m.desc+'</small></span></button>';});
  var h=headerHTML()+
  '<div class="pj-arena"><div class="pj-side pj-enemy"><div class="pj-sidehead">'+
  '<div class="pj-avatar">'+spriteSVG(lv.sprite)+'</div><div><h3>'+lv.enemy+'</h3>'+
@@ -964,7 +1084,7 @@ function renderBattle(){
  '<div class="pj-bar pj-conf"><i style="width:'+(state.conf/state.confMax*100)+'%"></i><span>信心 '+state.conf+' / '+state.confMax+'</span></div>'+
  '<div class="pj-bar pj-rage"><i style="width:'+state.rage+'%"></i><span>怒氣 '+state.rage+' / 100</span></div>'+
  chipsHTML()+'<div class="pj-talk">賴恩：恩恩，聽懂再選，答對跟著唸一次！</div>'+
- '<div class="pj-skills">'+skills+'</div></div></div>'+
+ '</div></div><div class="pj-skills">'+skills+'</div>'+
  questionHTML()+feedbackHTML()+
  '<div class="pj-turnbar"><b>第 '+state.turn+' 回合</b><div class="pj-energy">'+energy+'</div><b>'+state.energy+'/3</b>'+
  '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
