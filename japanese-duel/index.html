@@ -433,6 +433,84 @@
 .pj-lvtext{display:block}
 .pj-skilltext{display:block}
 .pj-member span{display:block}
+
+/* v0.6.5 題型差異化：橫幅＋題型色＋形狀，一眼可辨，不靠中文指示 */
+.pj-question.pj-qt-scene{border-color:#b13e53;background:#fdecec}
+.pj-question.pj-qt-listen{border-color:#7c5cbf;background:#efeafd}
+.pj-question.pj-qt-word{border-color:#2e9e6b;background:#e6f6ee}
+.pj-question.pj-qt-grammar{border-color:#2456c8;background:#e8eefc}
+.pj-qbanner{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);color:#fff;padding:6px 12px;margin-bottom:10px;font-weight:900;box-shadow:4px 4px 0 var(--ink);min-width:0}
+.pj-qt-scene .pj-qbanner{background:#b13e53}
+.pj-qt-listen .pj-qbanner{background:#7c5cbf}
+.pj-qt-word .pj-qbanner{background:#2e9e6b}
+.pj-qt-grammar .pj-qbanner{background:#2456c8}
+.pj-qicon{flex:0 0 auto;font-size:22px;line-height:1.2;background:#fff;border:3px solid var(--ink);padding:1px 6px}
+.pj-qname{flex:0 0 auto;font-size:20px;letter-spacing:2px;white-space:nowrap}
+.pj-qtask{flex:0 1 auto;font-size:17px;background:rgba(255,255,255,.28);border:2px solid #fff;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-qbadges{margin-left:auto;flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.pj-qbadges .pj-combo{color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.pj-bubble{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 16px;position:relative;margin-left:16px;min-width:0}
+.pj-bubble::before{content:"";position:absolute;left:-16px;top:24px;border:8px solid transparent;border-right-color:var(--ink)}
+.pj-bubble::after{content:"";position:absolute;left:-9px;top:26px;border:6px solid transparent;border-right-color:#fff}
+.pj-bubble .pj-qprompt{margin:0}
+.pj-listenstage{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 0 4px}
+.pj-waves{font-size:28px;font-weight:900;color:#7c5cbf;letter-spacing:2px}
+.pj-listenbig{font-size:36px;line-height:1.2;background:#7c5cbf;color:#fff;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:8px 26px;cursor:pointer;font-family:inherit}
+.pj-listenbig:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.pj-flashcard{background:#fff;border:3px dashed #2e9e6b;box-shadow:5px 5px 0 #2e9e6b;text-align:center;padding:14px 10px}
+.pj-wordzh{font-size:42px;font-weight:900;letter-spacing:8px;line-height:1.25;color:var(--ink)}
+.pj-grammartarget{text-align:center;font-size:21px;font-weight:900;background:#fff;border:3px solid #2456c8;padding:7px 10px;margin-bottom:9px;overflow-wrap:anywhere}
+.pj-qt-grammar .pj-answerline{border-color:#2456c8;background:#fff;text-align:center;letter-spacing:2px}
+.pj-hintbox{margin-top:9px;background:#fff8d6;border:3px dashed #c98a00;padding:7px 10px;font-weight:800;overflow-wrap:anywhere}
+.pj-question .pj-timer{margin-top:10px}
+.pj-card{border-top-width:10px}
+.pj-card-scene{border-color:#b13e53;background:#fff5f5;box-shadow:5px 5px 0 #b13e53}
+.pj-card-listen{border-color:#7c5cbf;background:#f6f2ff;box-shadow:5px 5px 0 #7c5cbf}
+.pj-card-word{border-color:#2e9e6b;background:#f2fbf6;box-shadow:5px 5px 0 #2e9e6b}
+.pj-fragbtn{border-color:#2456c8;background:#eef3ff;box-shadow:0 4px 0 #2456c8}
+@media(max-width:520px){
+ .poetlion-jp.pj-in-battle .pj-title p{display:none} /* 戰鬥畫面省高給題目/手牌，選關保留副標 */
+ .pj-skilltext small{display:none} /* 手機技能鈕只留名稱・技能，說明桌機保留 */
+ .pj-qbanner{gap:6px;padding:2px 8px;margin-bottom:5px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+ .pj-qicon{font-size:14px;padding:0 4px;border-width:2px}
+ .pj-qname{font-size:clamp(14px,2dvh,16px);letter-spacing:1px}
+ .pj-qtask{font-size:clamp(12px,1.8dvh,14px);padding:0 7px}
+ .pj-qbadges .pj-reviewbadge{font-size:10px;padding:0 5px}
+ .pj-qbadges .pj-combo{font-size:11px;white-space:nowrap}
+ .pj-bubble{padding:4px 10px;margin-left:11px;border-width:2px;border-radius:12px}
+ .pj-bubble::before{left:-12px;top:16px;border-width:6px}
+ .pj-bubble::after{left:-7px;top:18px;border-width:4px}
+ .pj-listenstage{gap:11px;padding:2px 0 0}
+ .pj-waves{font-size:20px}
+ .pj-listenbig{font-size:26px;padding:5px 20px;border-width:3px;box-shadow:0 4px 0 var(--ink);min-height:clamp(40px,5.6dvh,48px)}
+ .pj-flashcard{padding:6px 8px;border-width:2px;box-shadow:4px 4px 0 #2e9e6b}
+ .pj-wordzh{font-size:clamp(26px,4dvh,34px);letter-spacing:5px}
+ .pj-grammartarget{font-size:clamp(14px,2dvh,16px);padding:4px 6px;margin-bottom:5px;border-width:2px}
+ .pj-hintbox{margin-top:6px;padding:4px 8px;font-size:10.5px;line-height:1.3}
+ .pj-question.pj-has-hint .pj-qkana{display:none}
+ .pj-question.pj-has-hint .pj-bubble{padding:2px 10px}
+ .poetlion-jp.pj-has-hint .pj-card{padding:4px 6px}
+ .pj-question .pj-timer{margin:5px 0 4px}
+ .pj-qt-listen .pj-timer{width:100%}
+ .pj-card-scene{box-shadow:4px 4px 0 #b13e53}
+ .pj-card-listen{box-shadow:4px 4px 0 #7c5cbf}
+ .pj-card-word{box-shadow:4px 4px 0 #2e9e6b}
+ .pj-card .pj-type{font-size:10px;padding:0 6px}
+ /* 反饋時題目框壓縮，高度給中文解說 */
+ .poetlion-jp.pj-has-feedback .pj-qicon{display:none}
+ .poetlion-jp.pj-has-feedback .pj-qbanner{margin-bottom:4px}
+ .poetlion-jp.pj-has-feedback .pj-bubble{padding:2px 10px}
+ .poetlion-jp.pj-has-feedback .pj-flashcard{padding:2px 8px}
+ .poetlion-jp.pj-has-feedback .pj-wordzh{font-size:18px;letter-spacing:3px}
+ .poetlion-jp.pj-has-feedback .pj-grammartarget{font-size:13px;padding:2px 6px;margin-bottom:0}
+ .poetlion-jp.pj-has-feedback .pj-answerline{display:none} /* 答後正確說法在反饋框，插槽列隱藏省高 */
+}
+@media(max-width:520px) and (max-height:760px){
+ .pj-qicon{font-size:12px}
+ .pj-qname{font-size:13.5px}
+ .pj-listenbig{min-height:38px;font-size:23px}
+ .pj-wordzh{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -445,6 +523,10 @@
    卡面不顯示傷害數字，強弱由答對、速度、連續答對與熟練度決定。 */
 var TYPE_COLOR={"情境":"#b13e53","聽力":"#7c5cbf","單字":"#2e9e6b","文法":"#2456c8"};
 var TYPE_ICON={"情境":"clip","聽力":"wind","單字":"bulb","文法":"gauge"};
+/* v0.6.5 題型差異化：slug/圖示/日語任務提示，一眼辨題型不靠中文指示 */
+var TYPE_SLUG={"情境":"scene","聽力":"listen","單字":"word","文法":"grammar"};
+var TYPE_QICON={"情境":"💬","聽力":"🎧","單字":"🃏","文法":"🧩"};
+var TYPE_TASK={"情境":"へんじは？","聽力":"きいて！","單字":"ことばは？","文法":"ならべて！"};
 /* 題目：opts[0] 為正解（UI 顯示時洗牌）；grammar 題 frags 為正確順序 */
 function Q(id,type,sit,prompt,kana,zh,opts,why){
  return {id:id,type:type,sit:sit,prompt:prompt,kana:kana,zh:zh,speak:prompt,
@@ -1006,48 +1088,49 @@ function chipsHTML(){
  return c.length?'<div class="pj-chips">'+c.join("")+'</div>':"";
 }
 function questionHTML(){
- var q=state.currentQ;
- var promptHTML;
+ var q=state.currentQ,slug=TYPE_SLUG[q.type];
+ /* v0.6.5 題型橫幅：圖示＋題型名＋日語任務提示，不用中文指示辨題型 */
+ var banner='<div class="pj-qbanner"><span class="pj-qicon">'+TYPE_QICON[q.type]+'</span>'+
+ '<span class="pj-qname">'+q.type+'題</span><span class="pj-qtask">'+TYPE_TASK[q.type]+'</span>'+
+ '<span class="pj-qbadges">'+(state.currentIsReview?'<span class="pj-reviewbadge">複習題</span>':"")+
+ (state.combo>=2?'<span class="pj-combo">🔥連對 '+state.combo+'</span>':"")+'</span></div>';
+ var body;
  if(q.type==="聽力"&&!feedback){
-   promptHTML='<div class="pj-qprompt">🔊 盲聽中……店員說了什麼？</div>'+
-   '<div class="pj-qkana">（先聽聲音選意思，答完才顯示文字）</div>';
+   /* 盲聽：不顯示任何日語文字，大喇叭鈕就是題目本體 */
+   body='<div class="pj-listenstage"><span class="pj-waves">)))</span>'+
+   '<button class="pj-listenbig" id="pj-listen" aria-label="聽發音">🔊</button>'+
+   '<span class="pj-waves">(((</span></div>';
  }else if(q.type==="文法"){
-   promptHTML='<div class="pj-qprompt">把碎片排成正確句子</div>'+
-   '<div class="pj-answerline">'+(fragPicked.length?fragPicked.map(function(f){return esc(f.t);}).join("　"):"（點下方碎片依序組句）")+'</div>';
+   var slots=q.frags.map(function(){return "＿＿";}).join("　");
+   body='<div class="pj-grammartarget">'+esc(q.zh)+'</div>'+
+   '<div class="pj-answerline">'+(fragPicked.length?fragPicked.map(function(f){return esc(f.t);}).join("　"):slots)+'</div>';
  }else if(q.type==="單字"){
-   promptHTML='<div class="pj-qprompt">'+esc(q.sit)+'</div>';
+   body='<div class="pj-flashcard"><div class="pj-wordzh">'+esc(q.zh)+'</div></div>';
  }else{
-   promptHTML='<div class="pj-qprompt">「'+esc(q.prompt)+'」</div><div class="pj-qkana">'+esc(q.kana)+'</div>';
+   /* 情境（與聽力答後揭曉）：對話氣泡，日語問句＋假名 */
+   body='<div class="pj-bubble"><div class="pj-qprompt">「'+esc(q.prompt)+'」</div>'+
+   '<div class="pj-qkana">'+esc(q.kana)+'</div></div>';
  }
- /* v0.5.6：答題前隱藏中文答案線索。情境題不顯示中文情境說明與問句翻譯，
-    只顯示日語問句＋假名；單字/文法/聽力的中文是題幹本身（題型定義）保留。
-    中文提示僅在玩家主動用老書技能（hintShown）或答完後（feedback）顯示。 */
- var sitLine=(state.hintShown&&!feedback)?"":((q.type==="情境"&&!feedback)
-   ?'<div class="pj-qsit">對方說話了，聽懂意思，選正確回應。（中文答完才揭曉）</div>'
-   :'<div class="pj-qsit">'+esc(q.sit)+'</div>');
- var hint=(state.hintShown&&!feedback)?'<div class="pj-qsit">中文提示（老書技能）：'+esc(q.sit)+(q.zh&&q.zh!==q.sit?"（問句意思："+esc(q.zh)+"）":"")+'</div>':"";
- return '<div class="pj-question"><span class="pj-qtype" style="background:'+TYPE_COLOR[q.type]+'">'+q.type+'題</span> '+
- (state.currentIsReview?'<span class="pj-reviewbadge">複習題</span> ':"")+
- '<span class="pj-combo">'+(state.combo>=2?"🔥 連對 "+state.combo+"！":"")+'</span>'+
- sitLine+promptHTML+hint+
- '<div class="pj-timer"><i id="pj-timerbar" style="width:100%"></i></div>'+
- '<button class="pj-tgl" id="pj-listen">🔊 聽發音</button> '+
- '<span class="pj-sub">快答加成：5 秒內 +30%、10 秒內 +15%（逾時不扣血）</span></div>';
+ /* 答題前無中文指示行；中文提示僅老書技能主動使用時顯示 */
+ var hint=(state.hintShown&&!feedback)?'<div class="pj-hintbox">中文提示（老書技能）：'+esc(q.sit)+(q.zh&&q.zh!==q.sit?"（問句意思："+esc(q.zh)+"）":"")+'</div>':"";
+ var timer=feedback?"":('<div class="pj-timer"><i id="pj-timerbar" style="width:100%"></i></div>'+
+   (q.type==="聽力"?"":'<button class="pj-tgl" id="pj-listen">🔊 聽發音</button>'));
+ return '<div class="pj-question pj-qt-'+slug+(state.hintShown&&!feedback?" pj-has-hint":"")+'">'+banner+body+hint+timer+'</div>';
 }
 function handHTML(){
- var q=state.currentQ;
+ var q=state.currentQ,slug=TYPE_SLUG[q.type];
  if(q.type==="文法"){
-   return '<div class="pj-handtitle">點碎片組句（點錯可按清除重排）</div><div class="pj-frag">'+
+   return '<div class="pj-frag">'+
    fragOrder.map(function(f,idx){
      var used=fragPicked.indexOf(f)>=0;
      return '<button class="pj-fragbtn" data-frag="'+idx+'" '+(used||feedback?"disabled":"")+'>'+esc(f.t)+'</button>';}).join("")+
    '<button class="pj-tgl" id="pj-fragclear">清除重排</button></div>';
  }
- return '<div class="pj-handtitle">選一張回應卡（答對全額傷害，卡面不看數字）</div><div class="pj-hand">'+
+ return '<div class="pj-hand">'+
  displayOpts.map(function(d,idx){
    var o=d.o;
    var mark=feedback?(d.ok?'<span class="pj-weak" style="background:#2e9e6b">適配！</span>':""):"";
-   return '<button class="pj-card" data-opt="'+idx+'" '+(feedback||state.over?"disabled":"")+'>'+mark+
+   return '<button class="pj-card pj-card-'+slug+'" data-opt="'+idx+'" '+(feedback||state.over?"disabled":"")+'>'+mark+
    '<span class="pj-type" style="background:'+TYPE_COLOR[q.type]+'">'+q.type+'牌</span>'+
    '<div class="pj-cardimg">'+spriteSVG(TYPE_ICON[q.type])+'</div>'+
    '<div class="pj-jp">'+esc(o.jp)+'</div>'+(o.kana?'<div class="pj-kana">'+esc(o.kana)+'</div>':"")+
@@ -1075,8 +1158,7 @@ function renderBattle(){
  var h=headerHTML()+
  '<div class="pj-arena"><div class="pj-side pj-enemy"><div class="pj-sidehead">'+
  '<div class="pj-avatar">'+spriteSVG(lv.sprite)+'</div><div><h3>'+lv.enemy+'</h3>'+
- '<p class="pj-desc">'+lv.name+'｜難度 '+starsText(lv.diff)+'｜'+lv.jlpt+'</p>'+
- '<p class="pj-desc">答對全額傷害，答錯減半＋進複習牌庫</p></div></div>'+
+ '<p class="pj-desc">'+lv.name+'｜難度 '+starsText(lv.diff)+'｜'+lv.jlpt+'</p></div></div>'+
  '<div class="pj-bar pj-hp"><i style="width:'+(state.enemyHp/state.enemyMax*100)+'%"></i><span>'+state.enemyHp+' / '+state.enemyMax+'</span></div>'+
  '<div class="pj-intent'+(mv.big?" big":"")+'">下一招預告：<b>'+mv.n+'</b>（約 '+(mv.big&&state.bigBroken?8:mv.d+state.enemyBuff+(state.enemyHp<state.enemyMax/2?3:0))+' 傷害'+(mv.dot?"＋緊張":"")+(mv.buff?"＋語速變快":"")+'）'+(mv.big?"⚠ 大招！本回合答對任一題可降至 8":"")+'</div></div>'+
  '<div class="pj-side pj-player"><div class="pj-sidehead"><div class="pj-avatar">'+spriteSVG("lion")+'</div>'+
@@ -1090,7 +1172,7 @@ function renderBattle(){
  '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
  (state.over?"":handHTML());
  if(state.over&&!feedback)h+=resultHTML();
- root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();
+ root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();
  root.querySelector("#pj-end").onclick=function(){doEndTurn();};
  var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");renderBattle();};
  root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);renderBattle();};});
