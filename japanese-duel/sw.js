@@ -1,21 +1,17 @@
-// v0.6.2 FCM 推播 SW：firebase-messaging 背景通知 + 離線快取
-importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
-firebase.initializeApp({apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"});
-const messaging=firebase.messaging();
-messaging.onBackgroundMessage(payload=>{
-  const n=(payload&&payload.notification)||{},d=(payload&&payload.data)||{};
-  self.registration.showNotification(n.title||d.title||"賴恩的日語情境對決",{
-    body:n.body||d.body||"回來跟賴恩練日語吧！",
-    icon:"icons/icon-192.png",
-    badge:"icons/icon-192.png",
-    data:{url:d.url||n.click_action||"./"}
-  });
+// v0.6.3 原生 push SW：不依賴外部 importScripts，逐檔快取容錯（單檔 404 不拖垮 install）
+const CACHE="poetlion-japanese-duel-v063";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icons/icon.svg"];
+self.addEventListener("install",e=>{
+  e.waitUntil(caches.open(CACHE)
+    .then(c=>Promise.allSettled(ASSETS.map(u=>c.add(u))))
+    .then(()=>self.skipWaiting())
+    .catch(()=>self.skipWaiting()));
 });
-const CACHE="poetlion-japanese-duel-v062";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("activate",e=>{
+  e.waitUntil(caches.keys()
+    .then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim()));
+});
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
@@ -26,6 +22,25 @@ self.addEventListener("fetch",e=>{
       return res;
     }).catch(()=>hit);
     return hit||net;
+  }));
+});
+// FCM web push 本質是 Web Push：原生 push 事件解析 notification/data 欄位
+self.addEventListener("push",e=>{
+  let p={};
+  try{p=e.data?e.data.json():{};}catch(_){try{p={notification:{body:e.data.text()}};}catch(__){}}
+  const n=p.notification||{},d=p.data||{};
+  const title=n.title||d.title||"賴恩的日語情境對決";
+  e.waitUntil(self.registration.showNotification(title,{
+    body:n.body||d.body||"回來跟賴恩練日語吧！",
+    icon:"icons/icon.svg",
+    badge:"icons/icon.svg",
+    data:{url:d.url||n.click_action||"./"}
+  }));
+});
+self.addEventListener("pushsubscriptionchange",e=>{
+  // 訂閱被瀏覽器輪換時通知頁面重新登記（頁面下次開啟也會 refresh）
+  e.waitUntil(clients.matchAll({type:"window"}).then(list=>{
+    list.forEach(c=>c.postMessage({type:"pj-push-subscription-change"}));
   }));
 });
 self.addEventListener("notificationclick",e=>{
