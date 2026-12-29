@@ -511,6 +511,57 @@
  .pj-listenbig{min-height:38px;font-size:23px}
  .pj-wordzh{font-size:24px}
 }
+
+/* v0.6.6 角色特技說明：入口按鈕＋一頁彈跳視窗（大招＋8 位隊員） */
+.pj-skillinfo-btn{background:var(--blue);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:14px;line-height:1.35;padding:6px 12px;min-height:44px;cursor:pointer}
+.pj-skillinfo-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pj-teamhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pj-teamhead h2{margin:0}
+.pj-skillmodal{position:fixed;inset:0;z-index:120;background:rgba(26,28,44,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.pj-skillbox{color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:560px;width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.pj-skillhead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--yellow);border-bottom:4px solid var(--ink)}
+.pj-skillhead h2{margin:0;font-size:22px;font-weight:900;text-shadow:2px 2px 0 #fff}
+.pj-skillclose-x{flex:0 0 auto;width:44px;height:44px;background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:20px;font-weight:900;cursor:pointer}
+.pj-skillclose-x:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pj-skillsub{flex:0 0 auto;padding:8px 14px 0;font-size:14px;font-weight:800;line-height:1.4}
+.pj-skilllist{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.pj-skillrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px}
+.pj-skillrow .pj-mimg{flex:0 0 auto;width:44px;height:44px;background:repeating-conic-gradient(#dff3fd 0 25%,#c8ecfa 0 50%) 0 0/24px 24px;border:2px solid var(--ink);padding:3px}
+.pj-skillrow.on{background:#fff3cf;box-shadow:4px 4px 0 var(--green)}
+.pj-skillrow.cd,.pj-skillrow.off{opacity:.72;filter:grayscale(.55)}
+.pj-skillmain{flex:1 1 auto;min-width:0}
+.pj-skillname{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:16px;font-weight:900;line-height:1.3}
+.pj-statuschip{font-size:11.5px;font-weight:900;border:2px solid var(--ink);padding:0 7px;line-height:1.6;background:#d8dbe2;color:var(--ink)}
+.pj-statuschip.on{background:var(--green);color:#fff}
+.pj-statuschip.cd{background:#6b7280;color:#fff}
+.pj-skilldesc{font-size:14px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.pj-skillmeta{margin-top:2px;font-size:12.5px;font-weight:900;color:#2456c8}
+.pj-skillfoot{flex:0 0 auto;padding:10px 14px;background:var(--paper);border-top:4px solid var(--ink)}
+.pj-skillfoot .pj-bigbtn{width:100%;margin:0;min-height:44px}
+@media(max-width:520px){
+ /* 技能列第 4 格放說明入口；技能鈕頭像手機隱藏（說明視窗內看），文字維持 2 行不增高 */
+ .pj-skills{grid-template-columns:repeat(3,minmax(0,1fr)) 46px}
+ .pj-skill .pj-mimg{display:none}
+ .pj-skill{text-align:center;justify-content:center}
+ .pj-skills .pj-skillinfo-btn{min-width:46px;min-height:42px;padding:3px 2px;font-size:10.5px;line-height:1.3;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+ .pj-teamhead{gap:8px}
+ .pj-teamhead .pj-skillinfo-btn{min-height:32px;padding:3px 10px;font-size:12px;white-space:nowrap;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+ .pj-team{margin:2px 0 2px} /* 補償標題列入口高度，選關一屏不擠 */
+ .pj-pushrow{margin:2px 0 2px}
+ .pj-skillmodal{padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}
+ .pj-skillbox{max-height:100%;border-width:3px;box-shadow:5px 5px 0 var(--ink)}
+ .pj-skillhead{padding:8px 10px;border-bottom-width:3px}
+ .pj-skillhead h2{font-size:clamp(17px,2.4dvh,20px)}
+ .pj-skillclose-x{width:42px;height:42px}
+ .pj-skillsub{padding:6px 10px 0;font-size:12px;line-height:1.35}
+ .pj-skilllist{padding:8px 10px;gap:7px}
+ .pj-skillrow{padding:7px;gap:8px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+ .pj-skillrow .pj-mimg{width:38px;height:38px}
+ .pj-skillname{font-size:14.5px}
+ .pj-skilldesc{font-size:13px;line-height:1.4}
+ .pj-skillmeta{font-size:11.5px}
+ .pj-skillfoot{padding:8px 10px;border-top-width:3px}
+}
 </style>
 </head>
 <body>
@@ -857,6 +908,7 @@ try{var raw=localStorage.getItem(SAVE_KEY);if(raw)save=Object.assign(save,JSON.p
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 var root=document.getElementById("poetlion-jp-game");
 var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null;
+var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
 var AC=null;
 function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -895,7 +947,7 @@ function toggleFullscreen(){
 }
 document.addEventListener("fullscreenchange",function(){render();});
 document.addEventListener("webkitfullscreenchange",function(){render();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&fsFallback)setFsFallback(false);});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(skillHelpOpen)closeSkillHelp();else if(fsFallback)setFsFallback(false);});
 /* v0.6.3 FCM 推播（SW 原生 push）：每步 timeout＋步驟/錯誤顯示，不再無限處理中 */
 var FIREBASE_CONFIG={apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"};
 var FCM_VAPID_KEY="BKNRv0wcJ47TmcwzmQcPWEFn33vAXaxkuUCPv3A1UOBCMqytssQoQFYYB3mrV0blZp6K1imuGTP-4zJzJabjY-Q";
@@ -1028,6 +1080,71 @@ function howHTML(){
  '答題前<b>不顯示中文</b>：回應卡只有日語＋假名，情境問句只有日語；<b>答對或答錯後</b>才反饋中文意思與解說（老書「文法提示」是主動用技能才顯示提示）。<br>'+
  '卡面不顯示傷害數字——強弱由<b>答對、快答（5 秒內 +30%、10 秒內 +15%）、連續答對連擊、熟練度</b>決定。逾時只失去快答加成，不扣血。</div>';
 }
+/* v0.6.6 角色特技說明：效果一句話，數值照 useUlt/useMember 實際程式碼 */
+var ULT_HELP="對敵人造成 30 傷害、護盾 +14、信心回復 8、清除緊張，並破解魔王大招（降至 8 傷害）。";
+var SKILL_HELP={
+ qiangpeng:"立刻對敵人造成 16 傷害（弱點標記中放大為 24）。",
+ zhuage:"造成 10 傷害並標記弱點：敵人受傷 +50%（約 2 回合），另每回合結束持續傷害 4、共 3 回合。",
+ laoshu:"顯示本題中文提示（情境說明與問句意思），能量 +1，本回合可多答一題。",
+ mingzhu:"信心回復 18（上限 100），並清除緊張持續傷害。",
+ xiuge:"護盾 +14（先擋敵人傷害）、清除緊張，並破解魔王大招（降至 8 傷害）。",
+ chonglang:"造成 10 傷害、護盾 +8，並破解魔王大招（降至 8 傷害）。",
+ abeng:"免疫下一次敵人攻擊（整招不扣信心）、護盾 +6，並破解魔王大招（降至 8 傷害）。",
+ baomi:"隨機造成 8～18 傷害，怒氣 +25，幫賴恩大招集氣。"
+};
+function skillStatus(id){ /* id=null 為賴恩大招；回傳 [標籤, on|cd|off] */
+ if(state){
+  if(id===null)return state.over?["戰鬥結束","off"]:(state.rage>=100?["可用","on"]:["怒氣 "+state.rage+"/100","off"]);
+  if(state.team.indexOf(id)<0)return ["未出戰","off"];
+  if(state.over)return ["戰鬥結束","off"];
+  return state.cds[id]>0?["冷卻中・還要 "+state.cds[id]+" 回合","cd"]:["可用","on"];
+ }
+ if(id===null)return ["隊長大招","on"];
+ return save.team.indexOf(id)>=0?["已出戰","on"]:["未出戰","off"];
+}
+function skillRowHTML(sprite,name,skill,help,meta,id){
+ var st=skillStatus(id);
+ return '<div class="pj-skillrow '+st[1]+'"><div class="pj-mimg">'+spriteSVG(sprite)+'</div>'+
+ '<div class="pj-skillmain"><div class="pj-skillname">'+name+'・'+skill+
+ '<span class="pj-statuschip '+st[1]+'">'+st[0]+'</span></div>'+
+ '<div class="pj-skilldesc">'+help+'</div><div class="pj-skillmeta">'+meta+'</div></div></div>';
+}
+function skillHelpHTML(){
+ var sub=state
+  ?"本場出戰："+state.team.map(function(id){return MEMBERS.filter(function(x){return x.id===id;})[0].name;}).join("、")+
+   "。特技戰鬥中隨時可按、不耗能量；看說明不會觸發特技，快答計時先暫停。"
+  :"選 2 位隊員出戰，戰鬥中隨時可按特技、不耗能量，用後進入冷卻（每結束一回合 -1）。";
+ var rows=skillRowHTML("lion","獅人賴恩","獅吼日語衝擊",ULT_HELP,
+   "消耗：怒氣 100（用後歸零；答對、造成傷害、受擊與每回合都會累積）",null);
+ rows+=MEMBERS.map(function(m){
+   return skillRowHTML(m.id,m.name,m.skill,SKILL_HELP[m.id],
+     "冷卻："+m.cd+" 回合（不耗能量）",m.id);}).join("");
+ return '<div class="pj-skillmodal" id="pj-skillmodal" role="dialog" aria-label="角色特技說明">'+
+ '<div class="pj-skillbox"><div class="pj-skillhead"><h2>ⓘ 角色特技說明</h2>'+
+ '<button type="button" class="pj-skillclose-x pj-skillclose" aria-label="關閉說明">✕</button></div>'+
+ '<div class="pj-skillsub">'+sub+'</div><div class="pj-skilllist">'+rows+'</div>'+
+ '<div class="pj-skillfoot"><button type="button" class="pj-bigbtn pj-skillclose">關閉，回到戰鬥</button></div>'+
+ '</div></div>';
+}
+function openSkillHelp(){
+ if(skillHelpOpen)return;skillHelpOpen=true;
+ if(state&&!feedback&&!state.over){skillHelpPausedAt=Date.now();stopTimer();}
+ render();
+}
+function closeSkillHelp(){
+ if(!skillHelpOpen)return;skillHelpOpen=false;
+ if(skillHelpPausedAt){qStartTime+=Date.now()-skillHelpPausedAt;skillHelpPausedAt=0;}
+ render();
+ if(state&&!feedback&&!state.over)startTimer();
+}
+function bindSkillHelp(){
+ root.querySelectorAll(".pj-skillinfo-btn").forEach(function(b){
+   b.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();openSkillHelp();};});
+ root.querySelectorAll(".pj-skillclose").forEach(function(b){
+   b.onclick=function(){closeSkillHelp();};});
+ var modal=root.querySelector("#pj-skillmodal");
+ if(modal)modal.onclick=function(e){if(e.target===modal)closeSkillHelp();};
+}
 function renderSelect(){
  stopTimer();
  var expNeed=save.lv*100;
@@ -1036,7 +1153,8 @@ function renderSelect(){
  '｜待複習題目 <b>'+save.review.length+'</b> 題（戰鬥中每 3 題插入 1 題複習）｜難度 N5 漸增到 N4。</p>'+
  '<div class="pj-bar pj-conf"><i style="width:'+Math.min(100,save.exp/expNeed*100)+'%"></i><span>經驗 '+save.exp+' / '+expNeed+'</span></div>'+
  pushHTML()+
- '<h2>出戰隊員（選 2 位）</h2><div class="pj-team">'+MEMBERS.map(function(m){
+ '<div class="pj-teamhead"><h2>出戰隊員（選 2 位）</h2>'+
+ '<button type="button" class="pj-skillinfo-btn" aria-label="特技說明" title="特技說明">ⓘ 特技說明</button></div><div class="pj-team">'+MEMBERS.map(function(m){
    var sel=save.team.indexOf(m.id)>=0;
    return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div><span>'+m.name+'</span><span>'+m.skill+'</span></button>';}).join("")+'</div>'+
  '<div class="pj-levels">'+LEVELS.map(function(lv,i){
@@ -1047,7 +1165,7 @@ function renderSelect(){
    '<small>敵人生命 '+lv.hp+'｜題庫 '+QUESTIONS[i].length+' 題</small>'+
    '<small>'+(locked?"🔒 先通過上一關":(st?"最佳 "+st+" 星":"尚未過關"))+'</small></span></button>';}).join("")+'</div>'+
  '<h2 style="margin-top:16px">玩法說明</h2>'+howHTML()+'</div>';
- root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();bindPush();
+ root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();bindPush();bindSkillHelp();
  root.querySelectorAll("[data-member]").forEach(function(b){b.onclick=function(){
    var id=b.getAttribute("data-member"),i=save.team.indexOf(id);
    if(i>=0){if(save.team.length>1)save.team.splice(i,1);}
@@ -1166,13 +1284,13 @@ function renderBattle(){
  '<div class="pj-bar pj-conf"><i style="width:'+(state.conf/state.confMax*100)+'%"></i><span>信心 '+state.conf+' / '+state.confMax+'</span></div>'+
  '<div class="pj-bar pj-rage"><i style="width:'+state.rage+'%"></i><span>怒氣 '+state.rage+' / 100</span></div>'+
  chipsHTML()+'<div class="pj-talk">賴恩：恩恩，聽懂再選，答對跟著唸一次！</div>'+
- '</div></div><div class="pj-skills">'+skills+'</div>'+
+ '</div></div><div class="pj-skills">'+skills+'<button type="button" class="pj-skillinfo-btn" aria-label="特技說明" title="特技說明">ⓘ特技<br>說明</button></div>'+
  questionHTML()+feedbackHTML()+
  '<div class="pj-turnbar"><b>第 '+state.turn+' 回合</b><div class="pj-energy">'+energy+'</div><b>'+state.energy+'/3</b>'+
  '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
  (state.over?"":handHTML());
  if(state.over&&!feedback)h+=resultHTML();
- root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();
+ root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();
  root.querySelector("#pj-end").onclick=function(){doEndTurn();};
  var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");renderBattle();};
  root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);renderBattle();};});
