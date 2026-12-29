@@ -106,7 +106,7 @@
 .pj-bigbtn.alt{background:var(--blue)}
 @media(max-width:720px){.pj-arena{grid-template-columns:1fr}.pj-title h1{font-size:25px}.pj-end{width:100%}.pj-card{flex-basis:158px}.poetlion-jp{padding:12px}}
 
-/* v0.6.0 Web Push 通知按鈕 */
+/* v0.6.1 FCM 推播通知按鈕 */
 .pj-pushrow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
 .pj-pushbtn{background:var(--yellow);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:7px 14px;font-size:14px;font-weight:900;color:var(--ink)}
 .pj-pushbtn.on{background:var(--green);color:#fff}
@@ -673,51 +673,78 @@ function toggleFullscreen(){
 document.addEventListener("fullscreenchange",function(){render();});
 document.addEventListener("webkitfullscreenchange",function(){render();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&fsFallback)setFsFallback(false);});
-/* v0.6.0 Web Push：PUSH_API 部署 Worker 後填入網址（結尾不加斜線），空字串時按鈕顯示準備中 */
-var PUSH_API="";
-var VAPID_PUBLIC_KEY="BPGhdC4P4UxGsKVQ8GZARwpw0gHy2U0h9aHIYbx28RDWNNwb43dwcHXHixnijxqB8a0W9rbT6QCrQNSLUoS38BE";
+/* v0.6.1 FCM 推播（Firebase pwa-push-lab + GAS 註冊入口，取代 v0.6.0 Web Push） */
+var FIREBASE_CONFIG={apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"};
+var FCM_VAPID_KEY="BKNRv0wcJ47TmcwzmQcPWEFn33vAXaxkuUCPv3A1UOBCMqytssQoQFYYB3mrV0blZp6K1imuGTP-4zJzJabjY-Q";
+var PUSH_REGISTER_URL="https://script.google.com/macros/s/AKfycbztNDYq1Qfc4FhamwStKJJE9EbLGsS2JE3OvDlZtQxYqLpjs1cgz2lt_nSLUcaDPwiStA/exec";
 var pushBusy=false;
 function pushSupported(){return ("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);}
 function isIOSDevice(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
 function isStandaloneApp(){return window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;}
-function urlB64ToUint8Array(s){var pad="=".repeat((4-s.length%4)%4);var b=(s+pad).replace(/-/g,"+").replace(/_/g,"/");var raw=atob(b);var out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
 function pushHTML(){return '<div class="pj-pushrow"><button class="pj-pushbtn" id="pj-push">🔔 開啟通知</button><span class="pj-pushmsg" id="pj-pushmsg"></span></div>';}
 function setPushUI(label,msg,on,disabled){
  var b=root.querySelector("#pj-push"),m=root.querySelector("#pj-pushmsg");
  if(b){b.textContent=label;b.classList.toggle("on",!!on);b.disabled=!!disabled;}
  if(m)m.textContent=msg||"";
 }
+function storedFcmToken(){try{return localStorage.getItem("pj-fcm-token")||"";}catch(e){return "";}}
+function storeFcmToken(t){try{if(t)localStorage.setItem("pj-fcm-token",t);else localStorage.removeItem("pj-fcm-token");}catch(e){}}
+function loadScriptOnce(src){
+ return new Promise(function(resolve,reject){
+  var s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+ });
+}
+var fcmMessaging=null;
+function loadFcm(){
+ if(fcmMessaging)return Promise.resolve(fcmMessaging);
+ var v="10.12.2",base="https://www.gstatic.com/firebasejs/"+v+"/";
+ return loadScriptOnce(base+"firebase-app-compat.js")
+  .then(function(){return loadScriptOnce(base+"firebase-messaging-compat.js");})
+  .then(function(){
+   if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+   fcmMessaging=firebase.messaging();
+   fcmMessaging.onMessage(function(payload){
+    var n=(payload&&payload.notification)||{},d=(payload&&payload.data)||{};
+    setPushUI("🔔 通知已開啟（點此關閉）",(n.title||d.title||"賴恩通知")+"："+(n.body||d.body||""),true,false);
+   });
+   return fcmMessaging;
+  });
+}
+function postRegister(action,token){
+ /* GAS POST 會轉址，用 text/plain 避免 CORS preflight，no-cors 讀不到回應以送出為準 */
+ var deviceName=(navigator.platform||"web")+(isStandaloneApp()?" PWA":" 瀏覽器");
+ return fetch(PUSH_REGISTER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({action:action,token:token,deviceName:deviceName,source:"日語情境對決"})}).catch(function(){});
+}
 function refreshPushUI(){
  if(!root.querySelector("#pj-push"))return;
  if(isIOSDevice()&&!isStandaloneApp()){setPushUI("🔔 開啟通知","先加入主畫面，從圖示開啟才能收通知",false,false);return;}
  if(!pushSupported()){setPushUI("🔔 開啟通知","此瀏覽器不支援推播通知",false,true);return;}
- if(!PUSH_API){setPushUI("🔔 開啟通知（準備中）","推播即將開放，敬請期待",false,false);return;}
  if(Notification.permission==="denied"){setPushUI("🔔 通知已被封鎖","請到系統設定允許通知",false,true);return;}
- navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
-   if(sub)setPushUI("🔔 通知已開啟（點此關閉）","新關卡與複習提醒會通知你",true,false);
-   else setPushUI("🔔 開啟通知","新關卡上線、複習提醒第一時間知道",false,false);
- }).catch(function(){setPushUI("🔔 開啟通知","",false,false);});
+ if(storedFcmToken()&&Notification.permission==="granted")setPushUI("🔔 通知已開啟（點此關閉）","新關卡與複習提醒會通知你",true,false);
+ else setPushUI("🔔 開啟通知","新關卡上線、複習提醒第一時間知道",false,false);
 }
 function togglePush(){
  if(pushBusy)return;
  if(isIOSDevice()&&!isStandaloneApp()){setPushUI("🔔 開啟通知","Safari 下方分享 → 加入主畫面，再從圖示開啟",false,false);return;}
- if(!pushSupported()||!PUSH_API){refreshPushUI();return;}
+ if(!pushSupported()){refreshPushUI();return;}
  pushBusy=true;setPushUI("🔔 處理中…","",false,true);
- navigator.serviceWorker.ready.then(function(reg){
-   return reg.pushManager.getSubscription().then(function(sub){
-     if(sub){
-       var endpoint=sub.endpoint;
-       return sub.unsubscribe().then(function(){
-         return fetch(PUSH_API+"/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:endpoint})}).catch(function(){});
-       }).then(function(){pushBusy=false;refreshPushUI();});
-     }
-     return Notification.requestPermission().then(function(perm){
-       if(perm!=="granted"){pushBusy=false;refreshPushUI();return;}
-       return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(VAPID_PUBLIC_KEY)}).then(function(newSub){
-         return fetch(PUSH_API+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:newSub.toJSON()})});
-       }).then(function(){pushBusy=false;beep(880,.12);refreshPushUI();});
-     });
-   });
+ var existing=storedFcmToken();
+ if(existing&&Notification.permission==="granted"){
+  loadFcm().then(function(messaging){return messaging.deleteToken();}).catch(function(){})
+   .then(function(){return postRegister("unregister",existing);})
+   .then(function(){storeFcmToken("");pushBusy=false;refreshPushUI();});
+  return;
+ }
+ Notification.requestPermission().then(function(perm){
+  if(perm!=="granted"){pushBusy=false;refreshPushUI();return;}
+  return Promise.all([loadFcm(),navigator.serviceWorker.ready]).then(function(r){
+   return r[0].getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:r[1]});
+  }).then(function(token){
+   if(!token)throw new Error("no token");
+   storeFcmToken(token);
+   return postRegister("register",token);
+  }).then(function(){pushBusy=false;beep(880,.12);refreshPushUI();});
  }).catch(function(){pushBusy=false;setPushUI("🔔 開啟通知","開啟失敗，請稍後再試",false,false);});
 }
 function bindPush(){
