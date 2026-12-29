@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>賴恩的日語情境對決｜獅人賴恩</title>
+<meta name="theme-color" content="#5fc0e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日語對決">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<style>
+.poetlion-jp{color-scheme:light;--ink:#1a1c2c;--paper:#fff6e5;--cream:#fffaf0;--red:#e05252;--blue:#2456c8;--sky:#5fc0e8;--green:#2e9e6b;--yellow:#f8c94c;--orange:#f2994a;--purple:#7c5cbf;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",monospace;color:var(--ink);background:linear-gradient(180deg,#5fc0e8 0,#5fc0e8 120px,#8fd8f2 120px,#8fd8f2 132px,#c8ecfa 132px,#c8ecfa 300px,#57b87a 300px,#57b87a 316px,#2e7d4f 316px);border:4px solid var(--ink);box-shadow:8px 8px 0 rgba(26,28,44,.85);padding:18px;box-sizing:border-box;max-width:1020px;margin:0 auto;line-height:1.5;position:relative;image-rendering:pixelated}
+.poetlion-jp::before{content:"";position:absolute;left:0;right:0;top:26px;height:36px;pointer-events:none;background:linear-gradient(#fff,#fff) 6% 8px/72px 16px,linear-gradient(#fff,#fff) 10% 0/44px 16px,linear-gradient(#fff,#fff) 82% 14px/84px 16px,linear-gradient(#fff,#fff) 87% 4px/48px 16px;background-repeat:no-repeat;opacity:.95}
+.poetlion-jp.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(180deg,rgba(26,28,44,.05) 0 1px,transparent 1px 4px)}
+.poetlion-jp *{box-sizing:border-box}
+.poetlion-jp button{font-family:inherit;cursor:pointer;color:var(--ink)}
+.poetlion-jp svg{shape-rendering:crispEdges;display:block;width:100%;height:100%}
+.pj-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:2}
+.pj-lion{width:84px;height:84px;flex:0 0 auto;background:var(--cream);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:6px}
+.pj-title{flex:1;min-width:220px}
+.pj-title h1{margin:0;font-size:32px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:3px 3px 0 var(--ink),6px 6px 0 #b13e53}
+.pj-title p{margin:6px 0 0;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:inline-block;padding:3px 10px;font-size:15px;font-weight:800}
+.pj-tgl{background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:7px 12px;font-size:14px;font-weight:900;color:var(--ink)}
+.pj-tgl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pj-panel{color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px;margin-top:16px;position:relative;z-index:2}
+.pj-panel h2{margin:0 0 6px;font-size:22px;font-weight:900;text-shadow:2px 2px 0 #ffd76e}
+.pj-sub{margin:0 0 12px;font-size:15px;font-weight:700}
+.pj-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.pj-level{color:var(--ink);background:var(--cream);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;text-align:left}
+.pj-level:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.pj-level:disabled{opacity:.55;cursor:not-allowed}
+.pj-level .pj-lvimg{width:72px;height:72px;background:repeating-conic-gradient(#dff3fd 0 25%,#c8ecfa 0 50%) 0 0/24px 24px;border:3px solid var(--ink);padding:5px;margin-bottom:8px}
+.pj-level b{font-size:18px}.pj-level small{display:block;font-size:13px;font-weight:700;margin-top:4px}
+.pj-diff{color:#b13e53;font-weight:900;letter-spacing:2px}
+.pj-team{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pj-member{color:var(--ink);background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px;width:104px;text-align:center;font-size:13px;font-weight:800}
+.pj-member .pj-mimg{width:56px;height:56px;margin:0 auto 4px}
+.pj-member.sel{background:var(--yellow)}
+.pj-formula{background:#fff;border:3px dashed var(--ink);padding:12px;font-size:14px;font-weight:700}
+.pj-formula code{background:var(--yellow);padding:1px 6px;font-weight:900}
+.pj-arena{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;position:relative;z-index:2}
+.pj-side{color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px;position:relative}
+.pj-enemy{background:#ffe3e3}.pj-player{background:#e3f6ec}
+.pj-sidehead{display:flex;gap:12px;align-items:center}
+.pj-avatar{width:92px;height:92px;flex:0 0 auto;background:repeating-conic-gradient(#dff3fd 0 25%,#c8ecfa 0 50%) 0 0/24px 24px;border:3px solid var(--ink);padding:6px;animation:pjbob 1s steps(2) infinite}
+@keyframes pjbob{50%{transform:translateY(-4px)}}
+.pj-side h3{margin:0;font-size:22px;font-weight:900}
+.pj-side .pj-desc{font-size:14px;font-weight:700;margin:2px 0}
+.pj-bar{height:26px;border:3px solid var(--ink);background:#fff;margin:10px 0;position:relative;overflow:hidden}
+.pj-bar i{display:block;height:100%;transition:width .3s steps(6)}
+.pj-bar span{position:absolute;inset:0;text-align:center;font-weight:900;font-size:14px;line-height:22px;color:var(--ink)}
+.pj-hp i{background:repeating-linear-gradient(90deg,#e05252 0 14px,#c93b3b 14px 16px)}
+.pj-conf i{background:repeating-linear-gradient(90deg,#2e9e6b 0 14px,#237a52 14px 16px)}
+.pj-rage{height:20px}.pj-rage i{background:repeating-linear-gradient(90deg,#f8c94c 0 14px,#e0a92e 14px 16px)}
+.pj-rage span{line-height:16px;font-size:12px}
+.pj-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pj-chip{background:#fff;border:3px solid var(--ink);padding:2px 8px;font-size:13px;font-weight:900;color:var(--ink)}
+.pj-chip.bad{background:#ffd6d6}.pj-chip.good{background:#c9f2dc}.pj-chip.warn{background:var(--yellow)}
+.pj-intent{background:#fff;border:3px dashed #b13e53;padding:8px 10px;font-weight:800;font-size:14px;color:var(--ink)}
+.pj-intent.big{background:#ffd6d6;border-style:solid}
+.pj-talk{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 10px;font-weight:800;font-size:14px;color:var(--ink)}
+.pj-skills{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pj-skill{color:var(--ink);background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:8px 10px;font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px}
+.pj-skill .pj-mimg{width:36px;height:36px}
+.pj-skill:disabled{opacity:.5;cursor:not-allowed}
+.pj-skill.ult{background:var(--yellow)}
+.pj-skill.ult.ready{animation:pjpulse .5s steps(2) infinite}
+@keyframes pjpulse{50%{transform:translateY(-3px)}}
+.pj-turnbar{color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px 14px;margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:2}
+.pj-energy{display:flex;gap:5px}.pj-energy i{width:22px;height:22px;border:3px solid var(--ink);background:#fff;display:block}
+.pj-energy i.on{background:var(--yellow)}
+.pj-log{flex:1;min-width:200px;font-weight:800;font-size:15px}
+.pj-end{background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:12px 26px;font-size:18px;font-weight:900}
+.pj-end:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.pj-handtitle{color:#fff;font-weight:900;font-size:18px;margin:18px 0 8px;text-shadow:2px 2px 0 var(--ink);position:relative;z-index:2}
+.pj-hand{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 18px;position:relative;z-index:2}
+.pj-card{color:var(--ink);flex:0 0 176px;background:var(--cream);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:26px 10px 10px;text-align:left;position:relative}
+.pj-card:hover:not(:disabled){transform:translateY(-6px)}
+.pj-card:disabled{opacity:.55;cursor:not-allowed}
+.pj-card.r2{border-color:var(--blue)}.pj-card.r3{border-color:var(--purple)}.pj-card.r4{border-color:#c98a00;background:#fff3cf}
+.pj-cost{position:absolute;top:-12px;left:-10px;width:38px;height:38px;background:var(--yellow);border:3px solid var(--ink);font-size:20px;font-weight:900;text-align:center;line-height:34px;color:var(--ink)}
+.pj-weak{position:absolute;top:-12px;right:-8px;background:var(--red);color:#fff;border:3px solid var(--ink);padding:1px 8px;font-weight:900;font-size:13px}
+.pj-type{display:inline-block;color:#fff;font-size:12px;font-weight:900;padding:1px 8px;border:2px solid var(--ink)}
+.pj-cardimg{height:64px;background:repeating-conic-gradient(#dff3fd 0 25%,#c8ecfa 0 50%) 0 0/24px 24px;border:3px solid var(--ink);padding:6px;margin:8px 0}
+.pj-cardimg svg{margin:0 auto;width:auto}
+.pj-jp{font-size:19px;font-weight:900;color:var(--ink);line-height:1.25}
+.pj-kana{font-size:13px;font-weight:800;color:#2456c8}
+.pj-zh{font-size:14px;font-weight:800;color:var(--ink)}
+.pj-eff{font-size:13.5px;font-weight:800;color:#333a5e;margin-top:4px}
+.pj-meta{margin-top:8px;border-top:3px dashed var(--ink);padding-top:6px;font-size:12.5px;font-weight:900;color:#14532d}
+.pj-stars{color:#c98a00;letter-spacing:1px}
+.pj-float{position:absolute;font-size:30px;font-weight:900;color:#b13e53;text-shadow:2px 2px 0 #fff;animation:pjfloat .9s steps(6) forwards;z-index:5;pointer-events:none}
+@keyframes pjfloat{to{transform:translateY(-56px);opacity:0}}
+.pj-modal{position:fixed;inset:0;background:rgba(26,28,44,.72);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.pj-box{color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:560px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.pj-box h2{margin:0 0 8px;font-size:24px;font-weight:900}
+.pj-q{font-size:20px;font-weight:900;background:#fff;border:3px solid var(--ink);padding:12px;margin:10px 0}
+.pj-opt{display:block;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:12px;margin:10px 0;font-size:17px;font-weight:900;color:var(--ink)}
+.pj-opt:active{transform:translateY(3px)}
+.pj-bigbtn{background:var(--green);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:12px 22px;font-size:17px;font-weight:900;margin:6px 6px 0 0}
+.pj-bigbtn.alt{background:var(--blue)}
+@media(max-width:720px){.pj-arena{grid-template-columns:1fr}.pj-title h1{font-size:25px}.pj-end{width:100%}.pj-card{flex-basis:158px}.poetlion-jp{padding:12px}}
+
+/* v0.5.7 大招/冷卻不可用狀態明顯灰階：未滿不黃底，滿了才黃底跳動 */
+.pj-skill:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed;box-shadow:0 2px 0 var(--ink)}
+.pj-skill.ult{flex-direction:column;gap:2px;justify-content:center;background:#d8dbe2;color:#6b7280;border-color:#6b7280}
+.pj-skill.ult.ready{background:var(--yellow);color:var(--ink);border-color:var(--ink);animation:pjpulse .5s steps(2) infinite}
+.pj-ultrage{display:block;font-size:12px;font-weight:900;line-height:1.2}
+.pj-cd{display:inline-block;background:#6b7280;color:#fff;border:2px solid var(--ink);padding:0 6px;font-size:12px;font-weight:900}
+@media(max-width:520px){.pj-ultrage{font-size:10px}.pj-cd{font-size:10px;padding:0 4px}}
+.pj-question{background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;margin-top:16px;position:relative;z-index:2;color:var(--ink)}
+.pj-qtype{display:inline-block;color:#fff;font-size:13px;font-weight:900;padding:2px 10px;border:2px solid var(--ink)}
+.pj-qprompt{font-size:24px;font-weight:900;margin:10px 0 2px;line-height:1.35}
+.pj-qkana{font-size:15px;font-weight:800;color:#2456c8}
+.pj-qsit{font-size:16px;font-weight:800;margin-top:6px}
+.pj-timer{height:14px;border:3px solid var(--ink);background:#fff;margin:10px 0;overflow:hidden}
+.pj-timer i{display:block;height:100%;background:repeating-linear-gradient(90deg,#f8c94c 0 12px,#e0a92e 12px 14px)}
+.pj-combo{font-size:16px;font-weight:900;color:#b13e53}
+.pj-feedback{background:#e3f6ec;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;margin-top:16px;position:relative;z-index:2;color:var(--ink);font-size:16px;font-weight:800}
+.pj-feedback.bad{background:#ffe3e3}
+.pj-frag{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pj-fragbtn{background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:12px 16px;font-size:20px;font-weight:900;color:var(--ink)}
+.pj-fragbtn:disabled{opacity:.35}
+.pj-answerline{background:var(--cream);border:3px dashed var(--ink);padding:10px;font-size:20px;font-weight:900;min-height:52px;margin-top:10px}
+.pj-reviewbadge{background:#b13e53;color:#fff;border:3px solid var(--ink);padding:2px 10px;font-weight:900;font-size:13px;display:inline-block}
+
+/* v0.5.6 直式手機一屏完整顯示：100dvh 內塞下選關/戰鬥/反饋，不捲動 */
+@media(max-width:520px){
+ body:has(>.poetlion-jp){margin:0;height:100dvh;overflow:hidden}
+ .poetlion-jp{height:100dvh;max-height:100dvh;overflow:hidden;padding:8px;border-width:3px;box-shadow:none;display:flex;flex-direction:column;gap:6px;line-height:1.35}
+ .poetlion-jp::before{top:8px;height:22px}
+ .pj-top{gap:6px;flex-wrap:wrap}
+ .pj-lion{width:44px;height:44px;padding:3px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+ .pj-title{flex:1;min-width:0}
+ .pj-title h1{font-size:20px;letter-spacing:0;white-space:nowrap}
+ .pj-title p{font-size:11px;padding:1px 6px;margin-top:3px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pj-tgl{flex:1;padding:4px 5px;font-size:11px;min-height:34px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+ .pj-panel{flex:1;min-height:0;overflow:hidden;padding:8px;margin-top:0;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}
+ .pj-panel h2{font-size:16px;margin:0}
+ .pj-sub{font-size:12px;margin:2px 0 4px}
+ .pj-panel .pj-bar{height:16px;margin:2px 0 6px}
+ .pj-panel .pj-bar span{font-size:11px;line-height:12px}
+ .pj-team{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+ .pj-member{width:auto;padding:4px 2px;font-size:10px;line-height:1.25;min-height:66px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+ .pj-member .pj-mimg{width:30px;height:30px;margin:0 auto 2px}
+ .pj-levels{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0;grid-template-rows:repeat(3,1fr)}
+ .pj-level{padding:6px;border-width:3px;box-shadow:3px 3px 0 var(--ink);min-height:0;overflow:hidden}
+ .pj-level .pj-lvimg{width:34px;height:34px;padding:2px;margin-bottom:2px;border-width:2px}
+ .pj-level b{font-size:14px}
+ .pj-level small{font-size:11px;margin-top:1px;line-height:1.3;word-break:break-all}
+ .pj-diff{letter-spacing:0}
+ .pj-level small:first-of-type{display:none}
+ .pj-panel>h2:last-of-type,.pj-panel .pj-formula{display:none}
+ .pj-arena{grid-template-columns:1fr 1fr;gap:6px;margin-top:0}
+ .pj-side{padding:6px;border-width:3px;box-shadow:4px 4px 0 var(--ink)}
+ .pj-sidehead{gap:6px}
+ .pj-avatar{width:40px;height:40px;padding:2px;border-width:2px}
+ .pj-side h3{font-size:15px;line-height:1.25}
+ .pj-side .pj-desc{font-size:11px;line-height:1.3}
+ .pj-enemy .pj-desc:last-of-type{display:none}
+ .pj-player .pj-desc{display:none}
+ .pj-bar{height:18px;margin:5px 0;border-width:2px}
+ .pj-bar span{font-size:12px;line-height:15px}
+ .pj-rage{height:14px}.pj-rage span{font-size:10px;line-height:11px}
+ .pj-intent{font-size:11px;padding:4px 6px;line-height:1.35}
+ .pj-chips{gap:4px;margin:4px 0}
+ .pj-chip{font-size:11px;padding:1px 5px;border-width:2px}
+ .pj-talk{display:none}
+ .pj-skills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+ .pj-skill{padding:4px 2px;font-size:10px;gap:4px;min-height:44px;justify-content:center;text-align:center;line-height:1.25;border-width:2px}
+ .pj-skill .pj-mimg{width:22px;height:22px;flex:0 0 auto}
+ .pj-skill small{display:none}
+ .pj-question{padding:8px;margin-top:0;box-shadow:4px 4px 0 var(--ink)}
+ .pj-qtype{font-size:11px;padding:1px 7px}
+ .pj-reviewbadge{font-size:11px;padding:1px 7px}
+ .pj-combo{font-size:13px}
+ .pj-qsit{font-size:12px;margin-top:3px}
+ .pj-qprompt{font-size:19px;margin:4px 0 0;line-height:1.3}
+ .pj-qkana{font-size:12px}
+ .pj-answerline{font-size:17px;min-height:40px;padding:7px;margin-top:6px}
+ .pj-timer{height:8px;margin:5px 0;border-width:2px}
+ .pj-question .pj-sub{display:none}
+ .pj-question .pj-tgl{flex:none;min-height:34px;padding:4px 12px;font-size:12px}
+ .pj-feedback{padding:8px;margin-top:0;font-size:13px;box-shadow:4px 4px 0 var(--ink);line-height:1.45}
+ .pj-bigbtn{padding:9px 14px;font-size:15px;min-height:42px;margin:6px 4px 0 0}
+ .pj-feedback .pj-tgl{flex:none;min-height:38px;padding:4px 10px;font-size:12px}
+ .pj-turnbar{padding:6px 8px;margin-top:0;gap:6px;flex-wrap:nowrap;box-shadow:4px 4px 0 var(--ink)}
+ .pj-energy{gap:3px}.pj-energy i{width:16px;height:16px;border-width:2px}
+ .pj-log{font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pj-end{width:auto;flex:0 0 auto;padding:8px 10px;font-size:14px;min-height:40px}
+ .pj-handtitle{font-size:13px;margin:2px 0 0}
+ .pj-hand{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:8px 2px 2px;flex:1;min-height:0;grid-template-rows:1fr 1fr}
+ .pj-card{flex:none;padding:16px 7px 6px;min-height:0;height:100%;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+ .pj-type{font-size:10px;padding:0 6px}
+ .pj-cardimg{height:30px;padding:3px;margin:4px 0;border-width:2px}
+ .pj-jp{font-size:15px;line-height:1.3}
+ .pj-kana{font-size:11px}
+ .pj-zh{font-size:12px}
+ .pj-weak{font-size:11px;top:-9px;right:-4px;padding:0 6px}
+ .pj-frag{gap:6px;margin-top:6px}
+ .pj-fragbtn{padding:10px 12px;font-size:17px;min-height:44px}
+ .pj-modal{padding:10px}
+ .pj-box{padding:12px;max-height:94dvh;overflow:hidden}
+ .pj-box h2{font-size:20px}
+ .poetlion-jp.pj-has-feedback .pj-hand,.poetlion-jp.pj-has-feedback .pj-handtitle{display:none}
+ .poetlion-jp.pj-has-feedback .pj-turnbar{margin-top:auto}
+}
+
+/* v0.5.6 一鍵全螢幕/回復：Fullscreen API + 不支援時 fixed 放大替代模式 */
+.poetlion-jp:fullscreen,.poetlion-jp:-webkit-full-screen{width:100%;height:100dvh;max-width:none;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:12px;box-shadow:none}
+.poetlion-jp.pj-fs-fallback{position:fixed;inset:0;z-index:9999;width:100dvw;height:100dvh;max-width:none;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:12px;box-shadow:none}
+.poetlion-jp:fullscreen .pj-panel,.poetlion-jp:-webkit-full-screen .pj-panel,.poetlion-jp.pj-fs-fallback .pj-panel{flex:1;min-height:0;overflow:hidden}
+.poetlion-jp:fullscreen .pj-hand,.poetlion-jp:-webkit-full-screen .pj-hand,.poetlion-jp.pj-fs-fallback .pj-hand{flex:1;min-height:0;align-items:stretch}
+.poetlion-jp:fullscreen.pj-has-feedback .pj-hand,.poetlion-jp:fullscreen.pj-has-feedback .pj-handtitle,.poetlion-jp.pj-fs-fallback.pj-has-feedback .pj-hand,.poetlion-jp.pj-fs-fallback.pj-has-feedback .pj-handtitle{display:none}
+.poetlion-jp:fullscreen.pj-has-feedback .pj-turnbar,.poetlion-jp.pj-fs-fallback.pj-has-feedback .pj-turnbar{margin-top:auto}
+@media(max-height:820px){
+ .poetlion-jp:fullscreen .pj-lion,.poetlion-jp.pj-fs-fallback .pj-lion{width:52px;height:52px}
+ .poetlion-jp:fullscreen .pj-title h1,.poetlion-jp.pj-fs-fallback .pj-title h1{font-size:24px}
+ .poetlion-jp:fullscreen .pj-avatar,.poetlion-jp.pj-fs-fallback .pj-avatar{width:56px;height:56px}
+ .poetlion-jp:fullscreen .pj-talk,.poetlion-jp.pj-fs-fallback .pj-talk{display:none}
+ .poetlion-jp:fullscreen .pj-cardimg,.poetlion-jp.pj-fs-fallback .pj-cardimg{height:36px}
+ .poetlion-jp:fullscreen .pj-question,.poetlion-jp.pj-fs-fallback .pj-question{padding:8px 12px;margin-top:0}
+ .poetlion-jp:fullscreen .pj-arena,.poetlion-jp.pj-fs-fallback .pj-arena{margin-top:0}
+ .poetlion-jp:fullscreen .pj-turnbar,.poetlion-jp.pj-fs-fallback .pj-turnbar{margin-top:0;padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<div id="poetlion-jp-game" class="poetlion-jp crt"></div>
+<script>
+"use strict";
+/* ===== v0.5 學習型玩法 =====
+   每回合敵人出情境題，玩家從手牌（4 張回應卡）選答案：
+   答對全額傷害＋護盾＋連擊/快答/熟練度加成；答錯傷害減半、信心 -3、題目進複習牌庫。
+   卡面不顯示傷害數字，強弱由答對、速度、連續答對與熟練度決定。 */
+var TYPE_COLOR={"情境":"#b13e53","聽力":"#7c5cbf","單字":"#2e9e6b","文法":"#2456c8"};
+var TYPE_ICON={"情境":"clip","聽力":"wind","單字":"bulb","文法":"gauge"};
+/* 題目：opts[0] 為正解（UI 顯示時洗牌）；grammar 題 frags 為正確順序 */
+function Q(id,type,sit,prompt,kana,zh,opts,why){
+ return {id:id,type:type,sit:sit,prompt:prompt,kana:kana,zh:zh,speak:prompt,
+  opts:opts.map(function(o){return {jp:o[0],kana:o[1],zh:o[2]};}),why:why};}
+function G(id,sit,frags,zh,why){
+ return {id:id,type:"文法",sit:sit,prompt:"",kana:"",zh:zh,speak:frags.join(""),
+  frags:frags,opts:[],why:why};}
+var QUESTIONS=[
+/* 第1關 便利商店 N5 */
+[Q("c1","情境","店員問你要不要加熱，你想加熱，怎麼回？","温めますか？","あたためますか？","要加熱嗎？",
+ [["はい、お願いします","はい、おねがいします","好的，拜託了"],["駅はどこですか","えきはどこですか","車站在哪裡？"],["いくらですか","いくらですか","多少錢？"],["ありがとうございました","ありがとうございました","謝謝光臨（店員用語）"]],
+ "温める＝加熱。想加熱回「はい、お願いします」。"),
+ Q("c2","情境","店員問要不要袋子，你不需要，怎麼回？","袋はご利用ですか？","ふくろはごりようですか？","需要袋子嗎？",
+ [["大丈夫です","だいじょうぶです","不用了"],["ください","ください","請給我"],["どこですか","どこですか","在哪裡？"],["すみません","すみません","不好意思"]],
+ "婉拒用「大丈夫です」最自然。"),
+ Q("c3","情境","你想問這個飯糰多少錢，怎麼說？","いらっしゃいませ！","いらっしゃいませ！","歡迎光臨！",
+ [["いくらですか","いくらですか","多少錢？"],["どこですか","どこですか","在哪裡？"],["何時ですか","なんじですか","幾點？"],["だれですか","だれですか","是誰？"]],
+ "いくら＝多少錢。"),
+ Q("c4","情境","結帳時想問能不能刷卡，怎麼說？","お支払いはどうなさいますか？","おしはらいはどうなさいますか？","您要怎麼付款？",
+ [["カードで払えますか","カードではらえますか","可以刷卡嗎？"],["カードをください","カードをください","請給我卡片"],["現金はどこですか","げんきんはどこですか","現金在哪裡？"],["ありがとうございます","ありがとうございます","非常謝謝"]],
+ "〜で払えますか＝可以用〜付款嗎？"),
+ Q("c5","聽力","盲聽：店員說了什麼意思？（先不要看文字）","お箸はお付けしますか？","おはしはおつけしますか？","要附筷子嗎？",
+ [["要附筷子嗎？","",""],["要加熱嗎？","",""],["要袋子嗎？","",""],["要收據嗎？","",""]],
+ "お箸＝筷子；お付けしますか＝要附上嗎？"),
+ Q("c6","聽力","盲聽：店員說了什麼意思？","レシートはご利用ですか？","レシートはごりようですか？","需要收據嗎？",
+ [["需要收據嗎？","",""],["需要袋子嗎？","",""],["需要筷子嗎？","",""],["需要集點嗎？","",""]],
+ "レシート＝收據。"),
+ Q("c7","單字","「收據」的日語是？","","","收據",
+ [["レシート","レシート","收據"],["ふくろ","ふくろ","袋子"],["おはし","おはし","筷子"],["おかね","おかね","錢"]],
+ "レシート是外來語收據。"),
+ Q("c8","單字","「飯糰」的日語是？","","","飯糰",
+ [["おにぎり","おにぎり","飯糰"],["おべんとう","おべんとう","便當"],["パン","パン","麵包"],["おちゃ","おちゃ","茶"]],
+ "おにぎり＝飯糰。"),
+ G("c9","文法排序：把碎片排成「請給我這個」",["これ","を","ください"],"請給我這個","名詞＋を＋ください。"),
+ G("c10","文法排序：把碎片排成「飯糰在哪裡？」",["おにぎりは","どこに","ありますか"],"飯糰在哪裡？","物＋は＋どこに＋ありますか。")],
+/* 第2關 麥當勞 N5 */
+[Q("m1","情境","店員問內用還是外帶，你要在店裡吃，怎麼回？","店内でお召し上がりですか？","てんないでおめしあがりですか？","要在店裡吃嗎？",
+ [["店内で食べます","てんないでたべます","在店裡吃"],["持ち帰ります","もちかえります","外帶"],["大丈夫です","だいじょうぶです","不用了"],["いくらですか","いくらですか","多少錢？"]],
+ "店内＝內用；持ち帰り＝外帶。"),
+ Q("m2","情境","你想外帶，怎麼說？","店内でお召し上がりですか？","てんないでおめしあがりですか？","要在店裡吃嗎？",
+ [["持ち帰りでお願いします","もちかえりでおねがいします","外帶，拜託了"],["店内でお願いします","てんないでおねがいします","內用，拜託了"],["ここで降ります","ここでおります","在這裡下車"],["予約しています","よやくしています","我有預約"]],
+ "持ち帰りでお願いします＝外帶。"),
+ Q("m3","情境","點漢堡時想說不要洋蔥，怎麼說？","ご注文はお決まりですか？","ごちゅうもんはおきまりですか？","決定好餐點了嗎？",
+ [["玉ねぎ抜きでお願いします","たまねぎぬきでおねがいします","不要洋蔥"],["玉ねぎをください","たまねぎをください","請給我洋蔥"],["玉ねぎはどこですか","たまねぎはどこですか","洋蔥在哪裡？"],["玉ねぎが好きです","たまねぎがすきです","我喜歡洋蔥"]],
+ "〜抜き＝不要〜，點餐去料很好用。"),
+ Q("m4","情境","店員問飲料，你想喝可樂，怎麼說？","お飲み物は何になさいますか？","おのみものはなにになさいますか？","飲料要什麼？",
+ [["コーラをください","コーラをください","請給我可樂"],["コーラはどこですか","コーラはどこですか","可樂在哪裡？"],["コーラが好きです","コーラがすきです","我喜歡可樂"],["大丈夫です","だいじょうぶです","不用了"]],
+ "名詞＋をください直接點餐。"),
+ Q("m5","聽力","盲聽：店員說了什麼意思？","ご注文はお決まりですか？","ごちゅうもんはおきまりですか？","決定好餐點了嗎？",
+ [["決定好餐點了嗎？","",""],["要升級套餐嗎？","",""],["要在店裡吃嗎？","",""],["要加薯條嗎？","",""]],
+ "ご注文＝餐點（敬語）；お決まりですか＝決定好了嗎？"),
+ Q("m6","聽力","盲聽：店員說了什麼意思？","セットにしますか？","セットにしますか？","要升級成套餐嗎？",
+ [["要升級成套餐嗎？","",""],["要外帶嗎？","",""],["要刷卡嗎？","",""],["要加大嗎？","",""]],
+ "セット＝套餐。"),
+ Q("m7","單字","「薯條」的日語是？","","","薯條",
+ [["ポテト","ポテト","薯條"],["サラダ","サラダ","沙拉"],["スープ","スープ","湯"],["ケーキ","ケーキ","蛋糕"]],
+ "ポテト在速食店指薯條。"),
+ Q("m8","單字","「漢堡」的日語是？","","","漢堡",
+ [["ハンバーガー","ハンバーガー","漢堡"],["サンドイッチ","サンドイッチ","三明治"],["ピザ","ピザ","披薩"],["パスタ","パスタ","義大利麵"]],
+ "ハンバーガー是外來語漢堡。"),
+ G("m9","文法排序：把碎片排成「請給我一個漢堡」",["ハンバーガーを","一つ","ください"],"請給我一個漢堡","名詞を＋數量＋ください。"),
+ G("m10","文法排序：把碎片排成「飲料我要可樂」",["飲み物は","コーラに","します"],"飲料我要可樂","〜にします＝決定選〜。")],
+/* 第3關 問路搭公車 N5+ */
+[Q("b1","情境","你想問路人車站在哪裡，怎麼說？","すみません、ちょっと聞いてもいいですか。","すみません、ちょっときいてもいいですか。","不好意思，可以問一下嗎？",
+ [["駅はどこですか","えきはどこですか","車站在哪裡？"],["駅はいくらですか","えきはいくらですか","車站多少錢？"],["駅は何時ですか","えきはなんじですか","車站幾點？"],["駅が好きです","えきがすきです","我喜歡車站"]],
+ "地點＋はどこですか問位置。"),
+ Q("b2","情境","上車前想確認這班公車到機場，怎麼問？","どちらまで行きますか？","どちらまでいきますか？","要去哪裡？",
+ [["このバスは空港へ行きますか","このバスはくうこうへいきますか","這班公車到機場嗎？"],["このバスはいくらですか","このバスはいくらですか","這班公車多少錢？"],["空港をください","くうこうをください","請給我機場"],["空港が好きです","くうこうがすきです","我喜歡機場"]],
+ "このバスは〜へ行きますか確認路線。"),
+ Q("b3","情境","司機說下一站就是你要去的地方，你要下車，怎麼說？","次は市役所前です。","つぎはしやくしょまえです。","下一站是市政府前。",
+ [["ここで降ります","ここでおります","我要在這裡下車"],["ここで乗ります","ここでのります","我要在這裡上車"],["ここで買います","ここでかいます","我要在這裡買"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "降りる＝下車；乗る＝上車。"),
+ Q("b4","情境","路人說太快聽不懂，請他再說一次，怎麼說？","あそこを右に曲がって、まっすぐですよ。","あそこをみぎにまがって、まっすぐですよ。","在那裡右轉，然後直走喔。",
+ [["もう一度お願いします","もういちどおねがいします","請再說一次"],["ゆっくり買ってください","ゆっくりかってください","請慢慢買"],["右をください","みぎをください","請給我右邊"],["分かりました","わかりました","我知道了"]],
+ "もう一度お願いします請對方重說。"),
+ Q("b5","聽力","盲聽：路人說了什麼意思？","まっすぐ行ってください。","まっすぐいってください。","請直走。",
+ [["請直走","",""],["請右轉","",""],["請左轉","",""],["請停下","",""]],
+ "まっすぐ＝直直地。"),
+ Q("b6","聽力","盲聽：路人說了什麼意思？","右に曲がってください。","みぎにまがってください。","請右轉。",
+ [["請右轉","",""],["請直走","",""],["請回頭","",""],["請上車","",""]],
+ "右＝右邊；曲がる＝轉彎。"),
+ Q("b7","單字","「公車站」的日語是？","","","公車站",
+ [["バス停","バスてい","公車站"],["駅","えき","車站"],["空港","くうこう","機場"],["交差点","こうさてん","十字路口"]],
+ "バス停＝公車站牌/站。"),
+ Q("b8","單字","「地圖」的日語是？","","","地圖",
+ [["地図","ちず","地圖"],["切符","きっぷ","車票"],["時刻表","じこくひょう","時刻表"],["出口","でぐち","出口"]],
+ "地図＝地圖。"),
+ G("b9","文法排序：把碎片排成「到車站走路十分鐘」",["駅まで","歩いて","十分です"],"到車站走路十分鐘","〜まで歩いて〜分です表距離時間。"),
+ G("b10","文法排序：把碎片排成「搭這班公車就可以了嗎？」",["このバスに","乗れば","いいですか"],"搭這班公車就可以了嗎？","〜ばいいですか問這樣做可以嗎（N4）。")],
+/* 第4關 旅店 N4入門 */
+[Q("h1","情境","到櫃檯報到，你有預約，怎麼說？","いらっしゃいませ。","いらっしゃいませ。","歡迎光臨。",
+ [["予約しています","よやくしています","我有預約"],["予約をください","よやくをください","請給我預約"],["予約はどこですか","よやくはどこですか","預約在哪裡？"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "予約しています＝已經預約了。"),
+ Q("h2","情境","想問早餐幾點開始，怎麼說？","朝食は一階のレストランです。","ちょうしょくはいっかいのレストランです。","早餐在一樓餐廳。",
+ [["朝食は何時からですか","ちょうしょくはなんじからですか","早餐幾點開始？"],["朝食はどこですか","ちょうしょくはどこですか","早餐在哪裡？"],["朝食をください","ちょうしょくをください","請給我早餐"],["朝食が好きです","ちょうしょくがすきです","我喜歡早餐"]],
+ "何時から＝從幾點開始。"),
+ Q("h3","情境","房間毛巾不夠，想多要一條，怎麼說？","何かお困りですか？","なにかおこまりですか？","有什麼需要幫忙的嗎？",
+ [["タオルをもう一枚ください","タオルをもういちまいください","請再給我一條毛巾"],["タオルはどこですか","タオルはどこですか","毛巾在哪裡？"],["タオルが好きです","タオルがすきです","我喜歡毛巾"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "もう一枚＝再一張/一條（扁平物用枚）。"),
+ Q("h4","情境","想問 Wi-Fi 密碼，怎麼說？","お部屋は三階です。","おへやはさんがいです。","房間在三樓。",
+ [["Wi-Fiのパスワードを教えてください","Wi-Fiのパスワードをおしえてください","請告訴我 Wi-Fi 密碼"],["Wi-Fiをください","Wi-Fiをください","請給我 Wi-Fi"],["パスワードはどこですか","パスワードはどこですか","密碼在哪裡？"],["部屋が好きです","へやがすきです","我喜歡房間"]],
+ "〜を教えてください請對方告訴你。"),
+ Q("h5","聽力","盲聽：櫃檯說了什麼意思？","チェックアウトは十時です。","チェックアウトはじゅうじです。","退房時間是十點。",
+ [["退房時間是十點","",""],["早餐是十點","",""],["入住是十點","",""],["電梯在十樓","",""]],
+ "チェックアウト＝退房。"),
+ Q("h6","聽力","盲聽：櫃檯說了什麼意思？","お部屋は三階です。","おへやはさんがいです。","房間在三樓。",
+ [["房間在三樓","",""],["房間有三間","",""],["早餐在三樓","",""],["櫃檯在三樓","",""]],
+ "三階＝三樓。"),
+ Q("h7","單字","「鑰匙」的日語是？","","","鑰匙",
+ [["鍵","かぎ","鑰匙"],["部屋","へや","房間"],["布団","ふとん","被子"],["枕","まくら","枕頭"]],
+ "鍵＝鑰匙。"),
+ Q("h8","單字","旅店「櫃檯」的日語是？","","","櫃檯",
+ [["フロント","フロント","櫃檯"],["レストラン","レストラン","餐廳"],["エレベーター","エレベーター","電梯"],["ロビー","ロビー","大廳"]],
+ "フロント＝櫃檯（front desk）。"),
+ G("h9","文法排序：把碎片排成「房間裡有淋浴嗎？」",["部屋に","シャワーが","ありますか"],"房間裡有淋浴嗎？","地點に＋物が＋ありますか。"),
+ G("h10","文法排序：把碎片排成「明天早上七點請叫我起床」",["明日の朝","七時に","起こしてください"],"明天早上七點請叫我起床","時間に＋起こしてください。")],
+/* 第5關 澀谷站 N4 */
+[Q("s1","情境","想問在哪裡轉乘，怎麼說？","どちらへ行きますか？","どちらへいきますか？","要去哪裡？",
+ [["乗り換えはどこですか","のりかえはどこですか","在哪裡轉乘？"],["乗り換えをください","のりかえをください","請給我轉乘"],["乗り換えはいくらですか","のりかえはいくらですか","轉乘多少錢？"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "乗り換え＝轉乘。"),
+ Q("s2","情境","想問山手線在幾號月台，怎麼說？","山手線ですね。","やまのてせんですね。","是山手線對吧。",
+ [["何番線ですか","なんばんせんですか","幾號月台？"],["何時ですか","なんじですか","幾點？"],["いくらですか","いくらですか","多少錢？"],["どこで降りますか","どこでおりますか","在哪裡下車？"]],
+ "何番線＝幾號月台線。"),
+ Q("s3","情境","想確認哪班是往新宿的車，怎麼問？","お探しですか？","おさがしですか？","在找什麼嗎？",
+ [["新宿行きはどれですか","しんじゅくゆきはどれですか","往新宿的是哪班？"],["新宿をください","しんじゅくをください","請給我新宿"],["新宿が好きです","しんじゅくがすきです","我喜歡新宿"],["新宿は何時ですか","しんじゅくはなんじですか","新宿幾點？"]],
+ "〜行き＝往〜方向的車。"),
+ Q("s4","情境","想問末班車幾點，怎麼說？","もうすぐ終電ですよ。","もうすぐしゅうでんですよ。","快要末班車了喔。",
+ [["終電は何時ですか","しゅうでんはなんじですか","末班車幾點？"],["終電はどこですか","しゅうでんはどこですか","末班車在哪裡？"],["終電をください","しゅうでんをください","請給我末班車"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "終電＝末班車。"),
+ Q("s5","聽力","盲聽：廣播說了什麼意思？","まもなく電車が参ります。","まもなくでんしゃがまいります。","電車即將進站。",
+ [["電車即將進站","",""],["電車誤點了","",""],["電車停駛了","",""],["請勿靠近黃線","",""]],
+ "まもなく＝即將；参る是来る的謙讓語。"),
+ Q("s6","聽力","盲聽：站務員說了什麼意思？","反対側のホームです。","はんたいがわのホームです。","在對面的月台。",
+ [["在對面的月台","",""],["在樓上的月台","",""],["在站外的月台","",""],["在地下的月台","",""]],
+ "反対側＝對面；ホーム＝月台。"),
+ Q("s7","單字","「車票」的日語是？","","","車票",
+ [["切符","きっぷ","車票"],["定期券","ていきけん","定期票"],["改札","かいさつ","剪票口"],["ホーム","ホーム","月台"]],
+ "切符＝車票。"),
+ Q("s8","單字","「出口」的日語是？","","","出口",
+ [["出口","でぐち","出口"],["入口","いりぐち","入口"],["階段","かいだん","樓梯"],["通路","つうろ","通道"]],
+ "出口讀でぐち。"),
+ G("s9","文法排序：把碎片排成「在這裡換乘山手線」",["ここで","山手線に","乗り換えます"],"在這裡換乘山手線","地點で＋路線に＋乗り換えます。"),
+ G("s10","文法排序：把碎片排成「因為電車誤點，所以我趕時間」",["電車が","遅れているので","急ぎます"],"因為電車誤點，所以我趕時間","〜ので表原因（N4）。")],
+/* 第6關 機場魔王 N4 */
+[Q("a1","情境","報到時想托運行李，怎麼說？","お荷物はありますか？","おにもつはありますか？","有行李嗎？",
+ [["荷物を預けたいです","にもつをあずけたいです","我想托運行李"],["荷物を買いたいです","にもつをかいたいです","我想買行李"],["荷物が好きです","にもつがすきです","我喜歡行李"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "預ける＝寄放/托運；〜たいです表想做。"),
+ Q("a2","情境","想選靠窗的座位，怎麼說？","お席のご希望はありますか？","おせきのごきぼうはありますか？","座位有偏好嗎？",
+ [["窓側の席をお願いします","まどがわのせきをおねがいします","靠窗的座位，拜託了"],["通路側の席をお願いします","つうろがわのせきをおねがいします","靠走道的座位，拜託了"],["席はどこですか","せきはどこですか","座位在哪裡？"],["席が好きです","せきがすきです","我喜歡座位"]],
+ "窓側＝靠窗；通路側＝靠走道。"),
+ Q("a3","情境","想問登機門在哪裡，怎麼說？","搭乗券をお持ちですか？","とうじょうけんをおもちですか？","有登機證嗎？",
+ [["搭乗口はどこですか","とうじょうぐちはどこですか","登機門在哪裡？"],["搭乗口をください","とうじょうぐちをください","請給我登機門"],["搭乗口は何時ですか","とうじょうぐちはなんじですか","登機門幾點？"],["大丈夫です","だいじょうぶです","沒關係"]],
+ "搭乗口＝登機門。"),
+ Q("a4","情境","地勤要看護照，你遞給他時怎麼說？","パスポートを見せてください。","パスポートをみせてください。","請出示護照。",
+ [["はい、パスポートです","はい、パスポートです","好的，這是護照"],["パスポートをください","パスポートをください","請給我護照"],["パスポートはどこですか","パスポートはどこですか","護照在哪裡？"],["ありがとうございました","ありがとうございました","謝謝光臨（店員用語）"]],
+ "遞東西時說「はい、〜です」。"),
+ Q("a5","聽力","盲聽：廣播說了什麼意思？","搭乗手続きが始まります。","とうじょうてつづきがはじまります。","開始辦理登機手續。",
+ [["開始辦理登機手續","",""],["開始安檢","",""],["開始領行李","",""],["飛機即將起飛","",""]],
+ "搭乗手続き＝登機手續。"),
+ Q("a6","聽力","盲聽：安檢人員說了什麼意思？","手荷物検査にご協力ください。","てにもつけんさにごきょうりょくください。","請配合手提行李檢查。",
+ [["請配合手提行李檢查","",""],["請打開行李箱","",""],["請出示護照","",""],["請到登機門等候","",""]],
+ "手荷物＝手提行李；検査＝檢查。"),
+ Q("a7","單字","「登機證」的日語是？","","","登機證",
+ [["搭乗券","とうじょうけん","登機證"],["パスポート","パスポート","護照"],["荷物","にもつ","行李"],["座席","ざせき","座位"]],
+ "搭乗券＝登機證。"),
+ Q("a8","單字","「行李」的日語是？","","","行李",
+ [["荷物","にもつ","行李"],["財布","さいふ","錢包"],["傘","かさ","雨傘"],["帽子","ぼうし","帽子"]],
+ "荷物＝行李/包裹。"),
+ G("a9","文法排序：把碎片排成「請出示護照」",["パスポートを","見せて","ください"],"請出示護照","名詞を＋て形＋ください。"),
+ G("a10","文法排序：把碎片排成「如果飛機誤點，該怎麼辦？」",["飛行機が","遅れたら","どうすればいいですか"],"如果飛機誤點，該怎麼辦？","〜たら＋どうすればいいですか（N4）。")]
+];
+var QUESTION_BY_ID={};
+QUESTIONS.forEach(function(pool){pool.forEach(function(q){QUESTION_BY_ID[q.id]=q;});});
+var LEVELS=[
+ {name:"第1關・便利商店",enemy:"便利商店店員",sprite:"konbini",hp:500,diff:1,recLv:1,jlpt:"N5",baseDmg:18,
+  desc:"加熱、袋子、筷子，聽懂店員問句選正確回應。",
+  moves:[{n:"早口問句",d:24},{n:"確認問句",d:26},{n:"連續確認",d:27,dot:3}]},
+ {name:"第2關・麥當勞點餐",enemy:"麥當勞店員",sprite:"burger",hp:620,diff:2,recLv:1,jlpt:"N5",baseDmg:20,
+  desc:"內用外帶、套餐飲料，選擇一題接一題。",
+  moves:[{n:"快速提問",d:23},{n:"選擇攻勢",d:25},{n:"連珠提問",d:27,dot:3}]},
+ {name:"第3關・問路搭公車",enemy:"公車司機與路人",sprite:"bus",hp:760,diff:3,recLv:2,jlpt:"N5+",baseDmg:22,
+  desc:"問路、確認站名、上下車，方向感大考驗。",
+  moves:[{n:"廣播攻勢",d:23},{n:"說明攻勢",d:25},{n:"催促攻勢",d:27,dot:4}]},
+ {name:"第4關・旅店入住",enemy:"旅店櫃檯",sprite:"hotel",hp:840,diff:4,recLv:2,jlpt:"N4入門",baseDmg:24,
+  desc:"報到、早餐時間、房間需求，敬語登場。",
+  moves:[{n:"身分確認",d:22},{n:"設施說明",d:24},{n:"敬語連珠炮",d:26,dot:4},{n:"設施介紹",d:21,buff:3}]},
+ {name:"第5關・澀谷站轉乘",enemy:"澀谷站站務員",sprite:"train",hp:900,diff:5,recLv:3,jlpt:"N4",baseDmg:26,
+  desc:"人潮、月台、轉乘路線，聽錯就坐過站。",
+  moves:[{n:"站內廣播",d:22},{n:"指引攻勢",d:24},{n:"人潮推擠",d:27,dot:5},{n:"公告攻勢",d:24,buff:4}]},
+ {name:"第6關・機場出境魔王",enemy:"機場地勤魔王",sprite:"plane",hp:1080,diff:6,recLv:4,jlpt:"N4",baseDmg:28,
+  desc:"報到、行李、安檢、海關，全部情境總複習！",
+  moves:[{n:"警告攻勢",d:26},{n:"變更公告",d:28},{n:"指示攻勢",d:30,dot:5},{n:"最終廣播",d:40,big:true}]}
+];
+var MEMBERS=[
+ {id:"qiangpeng",name:"強碰",skill:"大聲口說",desc:"16 傷害",cd:3,line:"強碰：大聲說出來就對了！"},
+ {id:"zhuage",name:"跩哥",skill:"龍息標記",desc:"10 傷害＋弱點標記＋持續傷害",cd:4,line:"跩哥：弱點標好了，帥。"},
+ {id:"laoshu",name:"老書",skill:"文法提示",desc:"顯示本題中文提示＋能量 1",cd:3,line:"老書：提示來了，慢慢想。"},
+ {id:"mingzhu",name:"明珠姐",skill:"媽媽的鼓勵",desc:"回復 18＋清除緊張",cd:4,line:"明珠姐：慢慢說，媽媽陪你。"},
+ {id:"xiuge",name:"修哥",skill:"翻譯機修復",desc:"護盾 14＋清除緊張",cd:3,line:"修哥：系統修好，安心說。"},
+ {id:"chonglang",name:"衝浪李",skill:"浪花衝擊",desc:"10 傷害＋護盾 8",cd:3,line:"衝浪李：跟上節奏就對了！"},
+ {id:"abeng",name:"阿繃",skill:"Double Check",desc:"免疫下一次攻擊＋護盾 6",cd:4,line:"阿繃：先、先深呼吸……"},
+ {id:"baomi",name:"爆米發子",skill:"爆米花連爆",desc:"隨機 8～18 傷害＋怒氣 25",cd:3,line:"爆米發子：爆米花加油！"}
+];
+function rngNext(s){s.seed=(s.seed*1103515245+12345)%2147483648;return s.seed/2147483648;}
+function shuffle(s,a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rngNext(s)*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function newGame(levelIdx,opts){
+ opts=opts||{};var lv=LEVELS[levelIdx];
+ var s={level:levelIdx,turn:1,energy:3,conf:100,confMax:100,shield:0,rage:20,dot:0,immune:false,
+  enemyHp:lv.hp,enemyMax:lv.hp,enemyDot:0,enemyDotTurns:0,mark:0,enemyBuff:0,moveIdx:0,
+  over:false,win:false,seed:opts.seed||1234567,team:(opts.team||["mingzhu","qiangpeng"]).slice(),cds:{},
+  log:"",bigBroken:false,combo:0,bestCombo:0,correctCount:0,wrongCount:0,qCount:0,
+  pool:shuffle({seed:(opts.seed||1234567)+7},QUESTIONS[levelIdx].slice()),poolIdx:0,
+  reviewQueue:(opts.reviewIds||[]).slice(),currentQ:null,currentIsReview:false,
+  mastery:opts.mastery||{},playerLv:opts.playerLv||1,hintShown:false};
+ s.team.forEach(function(id){s.cds[id]=0;});
+ nextQuestion(s);
+ s.log="挑戰開始："+lv.enemy+"出題了！選對回應才有全額傷害。";
+ return s;
+}
+function nextQuestion(s){
+ s.hintShown=false;s.qCount++;
+ /* 每 3 題插入 1 題複習題（若有待複習） */
+ if(s.reviewQueue.length&&s.qCount%3===0){
+   var rid=s.reviewQueue.shift();var rq=QUESTION_BY_ID[rid];
+   if(rq){s.currentQ=rq;s.currentIsReview=true;return rq;}
+ }
+ if(s.poolIdx>=s.pool.length){s.pool=shuffle(s,s.pool);s.poolIdx=0;}
+ s.currentQ=s.pool[s.poolIdx++];s.currentIsReview=false;return s.currentQ;
+}
+function rageGain(s,n){s.rage=Math.min(100,s.rage+n);}
+function dealDamage(s,amount){
+ var total=amount;if(s.mark>0)total=Math.round(total*1.5);
+ s.enemyHp-=total;rageGain(s,4);
+ if(s.enemyHp<=0){s.enemyHp=0;s.over=true;s.win=true;}
+ return total;
+}
+/* 答題：correct 是否答對，elapsedSec 答題秒數（快答加成；逾時無加成不扣血） */
+function answerQuestion(s,correct,elapsedSec){
+ if(s.over||s.energy<=0||!s.currentQ)return null;
+ var lv=LEVELS[s.level],q=s.currentQ;s.energy--;
+ var base=lv.baseDmg+(s.playerLv-1)*2,dmg=0,msg="",speedBonus=0;
+ if(correct){
+   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);s.correctCount++;
+   var comboBonus=Math.min(10,(s.combo-1)*2);
+   speedBonus=elapsedSec<=5?Math.round(base*0.3):elapsedSec<=10?Math.round(base*0.15):0;
+   var masteryBonus=Math.round(base*Math.min(0.3,(s.mastery[q.id]||0)*0.05));
+   dmg=dealDamage(s,base+comboBonus+speedBonus+masteryBonus);
+   s.shield+=7;rageGain(s,10+s.combo*2);s.bigBroken=true;
+   msg="答對了！全額傷害 "+dmg+(comboBonus?"（連擊 +"+comboBonus+"）":"")+
+       (speedBonus?"（快答 +"+speedBonus+"）":"")+"，護盾 +7。跟著唸一次："+q.speak;
+ }else{
+   s.combo=0;s.wrongCount++;
+   dmg=dealDamage(s,Math.round(base/2));
+   s.conf-=3;
+   msg="答錯了，傷害減半 "+dmg+"，信心 -3。這題進複習牌庫，之後會再出現。正確說法："+q.speak+"（"+q.zh+"）";
+   if(s.conf<=0){s.conf=0;s.over=true;s.win=false;}
+ }
+ s.log=msg;
+ return {q:q,correct:correct,dmg:dmg,speedBonus:speedBonus,combo:s.combo,msg:msg,isReview:s.currentIsReview};
+}
+function useUlt(s){
+ if(s.over||s.rage<100)return null;s.rage=0;
+ var dmg=dealDamage(s,30);s.shield+=14;s.conf=Math.min(s.confMax,s.conf+8);s.dot=0;s.bigBroken=true;
+ s.log="賴恩大招「獅吼日語衝擊」！"+dmg+" 傷害＋護盾 14＋信心回復 8，緊張清除。";
+ return {dmg:dmg,msg:s.log};
+}
+function useMember(s,id){
+ if(s.over||s.team.indexOf(id)<0||s.cds[id]>0)return null;
+ var m=null;MEMBERS.forEach(function(x){if(x.id===id)m=x;});s.cds[id]=m.cd;var msg=m.line+" ";
+ if(id==="qiangpeng")msg+="大聲口說造成 "+dealDamage(s,16)+" 傷害。";
+ if(id==="zhuage"){msg+="龍息標記 "+dealDamage(s,10)+" 傷害，弱點標記＋持續傷害。";s.mark=2;s.enemyDot=4;s.enemyDotTurns=3;}
+ if(id==="laoshu"){s.hintShown=true;s.energy+=1;msg+="文法提示：本題中文提示已顯示，能量 +1。";}
+ if(id==="mingzhu"){s.conf=Math.min(s.confMax,s.conf+18);s.dot=0;msg+="媽媽的鼓勵：信心回復 18、緊張清除。";}
+ if(id==="xiuge"){s.shield+=14;s.dot=0;s.bigBroken=true;msg+="翻譯機修復：護盾 14、緊張清除。";}
+ if(id==="chonglang"){msg+="浪花衝擊 "+dealDamage(s,10)+" 傷害，護盾 +8。";s.shield+=8;s.bigBroken=true;}
+ if(id==="abeng"){s.immune=true;s.shield+=6;s.bigBroken=true;msg+="Double Check：免疫下一次攻擊，護盾 +6。";}
+ if(id==="baomi"){var d=8+Math.floor(rngNext(s)*11);msg+="爆米花連爆 "+dealDamage(s,d)+" 傷害，怒氣 +25。";rageGain(s,25);}
+ s.log=msg;return {msg:msg};
+}
+function nextMove(s){var lv=LEVELS[s.level];return lv.moves[s.moveIdx%lv.moves.length];}
+function endTurn(s){
+ if(s.over)return null;var lv=LEVELS[s.level],mv=nextMove(s);s.moveIdx++;
+ var msgs=[];
+ if(s.enemyDotTurns>0&&s.enemyDot>0){var ed=dealDamage(s,s.enemyDot);msgs.push("持續傷害 "+ed+"。");s.enemyDotTurns--;if(s.over){s.log=msgs.join("");return{msg:s.log};}}
+ var atk=mv.d+s.enemyBuff+(s.enemyHp<s.enemyMax/2?3:0);
+ if(mv.big&&s.bigBroken)atk=8;
+ atk=Math.max(0,atk);
+ if(s.immune){msgs.push("免疫了「"+mv.n+"」！");s.immune=false;}
+ else{var blocked=Math.min(s.shield,atk);s.shield-=blocked;var hurt=atk-blocked;s.conf-=hurt;rageGain(s,Math.min(20,hurt));
+   msgs.push(lv.enemy+"「"+mv.n+"」造成 "+hurt+" 傷害"+(blocked?"（護盾擋下 "+blocked+"）":"")+"。");}
+ if(mv.dot){s.dot=Math.max(s.dot,mv.dot);msgs.push("緊張持續傷害 "+mv.dot+"/回合。");}
+ if(mv.buff){s.enemyBuff+=mv.buff;msgs.push(lv.enemy+"語速變快，攻擊 +"+mv.buff+"。");}
+ if(s.dot>0){s.conf-=s.dot;msgs.push("緊張扣信心 "+s.dot+"。");}
+ if(s.conf<=0){s.conf=0;s.over=true;s.win=false;s.log=msgs.join("");return{msg:s.log};}
+ s.turn++;s.energy=3;s.bigBroken=false;rageGain(s,5);
+ if(s.mark>0)s.mark--;
+ s.team.forEach(function(id){if(s.cds[id]>0)s.cds[id]--;});
+ s.log=msgs.join("");
+ return {msg:s.log};
+}
+/* 複習牌庫邏輯（純函數，供 UI 與測試共用）：
+   review = [{id, streak}]；答錯加入/歸零，連續答對 2 次移出 */
+function updateReview(review,qid,correct){
+ var out=review.map(function(r){return {id:r.id,streak:r.streak};});
+ var i=-1;out.forEach(function(r,idx){if(r.id===qid)i=idx;});
+ if(correct){
+   if(i>=0){out[i].streak++;if(out[i].streak>=2)out.splice(i,1);}
+ }else{
+   if(i>=0)out[i].streak=0;else out.push({id:qid,streak:0});
+ }
+ return out;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={QUESTIONS:QUESTIONS,QUESTION_BY_ID:QUESTION_BY_ID,
+ LEVELS:LEVELS,MEMBERS:MEMBERS,newGame:newGame,nextQuestion:nextQuestion,answerQuestion:answerQuestion,
+ useUlt:useUlt,useMember:useMember,endTurn:endTurn,nextMove:nextMove,updateReview:updateReview};}
+
+
+var PX={"lion": [{"K": "#1a1c2c", "M": "#b06a28", "Y": "#f8c94c", "N": "#7a4a21", "R": "#f28b82", "W": "#f4f4f4", "B": "#2456c8"}, ["....KKKKKKKK....", "..KKMMMMMMMMKK..", ".KMMMMMMMMMMMMK.", ".KMMKKYYYYKKMMK.", "KMMKYYYYYYYYKMMK", "KMMMMKKYYKKMMMMK", "KMMKYKKYYKKYKMMK", "KMMKYYYYYYYYKMMK", "KMMKYYKNNKYYKMMK", ".KMKYRRYYRRYKMK.", ".KMMKYYKKYYKMMK.", "..KMMKYYYYKMMK..", "...KKMMMMMMKK...", "....KWWWWWWK....", "...KWWKBBKWWK...", "...KKKKBBKKKK..."]], "cold": [{"K": "#1a1c2c", "G": "#57b87a", "D": "#2e7d4f", "S": "#7fd4c1", "W": "#f4f4f4", "R": "#f28b82"}, [".....KKKKKK.....", "....KWWWWWWK....", "...KWWKKKKWWK...", "..KKGGGGGGGGKK..", ".KGGGGGGGGGGGGK.", ".KGKKKGGGGKKKGK.", "KGGGGGGGGGGGGGGK", "KGGGRRKSSKRRGGGK", "KGGGGKSSSSKGGGGK", ".KGGGGKSSKGGGGK.", ".KGGGGKSSKGGGGK.", "..KGGGGKKGGGGK..", "..KDDGGGGGGDDK..", ".KDDDKGGGGKDDDK.", ".KKKKK....KKKKK.", "................"]], "flu": [{"K": "#1a1c2c", "X": "#e05252", "O": "#f2994a", "W": "#f4f4f4"}, ["O......OO......O", ".K....KXXK....K.", "..K..KXXXXK..K..", "...KXXXXXXXXK...", ".KXXXXXXXXXXXXK.", "..KXXKKXXKKXXK..", ".KXXKWWXXWWKXXK.", "KXXXXXKKKKXXXXXK", "KXXXXKWWWWKXXXXK", ".KXXXXXXXXXXXXK.", "..KXXXXXXXXXXK..", ".KXKXXXXXXXXKXK.", "...KXXXXXXXXK...", "..K..KXXXXK..K..", ".K....KXXK....K.", "O......OO......O"]], "gastro": [{"K": "#1a1c2c", "G": "#9ccc65", "P": "#e8a87c", "W": "#fff3d6", "D": "#8a5a2b"}, [".....KKKKKK.....", "....KGGGGGGK....", "...KGGKGGKGGK...", "...KGGGGGGGGK...", "....KKKGGKKK....", "..KKPPPPPPPPKK..", ".KPPPPPPPPPPPPK.", "KPPKWWWWWWWWKPPK", "KPPKWKWWWWKWKPPK", "KPPKWWKKKKWWKPPK", ".KPPKWWWWWWKPPK.", ".KPPPKWWWWKPPPK.", "..KPPPPPPPPPPK..", "...KKPPPPPPKK...", "....KKK..KKK....", "...KDDDKKDDDK..."]], "threehigh": [{"K": "#1a1c2c", "R": "#e05252", "P": "#7c5cbf", "O": "#f2994a", "W": "#f4f4f4", "Y": "#f8c94c"}, [".KKK...KKK...KKK..", "KRRRK.KPPPK.KOOOK.", "KRKRK.KPKPK.KOKOK.", "KRRRK.KPPPK.KOOOK.", ".KKK...KKK...KKK..", "...K....K....K....", "..KKKKKKKKKKKKK...", ".KPPPPPPPPPPPPPK..", "KPPKWWWWWWWWKPPK..", "KPPKWYKYYKYWKPPK..", "KPPKWWKYYKWWKPPK..", ".KPPKWWWWWWKPPK...", "..KPPPPPPPPPPK....", "...KKPPPPPPKK.....", "....KKK..KKK......", "...KRRRK.KOOOK...."]], "mi": [{"K": "#1a1c2c", "R": "#d62828", "D": "#8f1d1d", "Y": "#f8c94c", "W": "#f4f4f4"}, [".KK..........KK.", "KYYK........KYYK", ".KK.KKKKKKKK.KK.", "...KRRRRRRRRK...", "..KRRRRRRRRRRK..", ".KRRKKRRRRKKRRK.", "KRRRRKKRRKKRRRRK", "KRRRRRRWKRRRRRRK", ".KRRRRRKWKRRRRK.", ".KRRRRRKWKRRRK..", "..KRRRRKWKRRK...", "...KRRRKWKRK....", "....KRRRKKRK....", ".....KRRRRK.....", "......KRRK......", ".......KK......."]], "run": [{"K": "#1a1c2c", "G": "#2e9e6b", "Y": "#f8c94c"}, [".......KKK..", "......KYYYK.", "......KYYYK.", ".......KKK..", "....KKGGG...", "...KGGGGGK..", "..KG.KG..KG.", ".....KG.....", "....KG.KG...", "...KG...KG..", "..KK.....KK.", "............"]], "walk": [{"K": "#1a1c2c", "B": "#3a86c8", "Y": "#f8c94c"}, [".....KKK....", "....KYYYK...", "....KYYYK...", ".....KKK....", "...KKBBB....", "..KB.BBB.K..", ".....BB.....", "....KB......", "...KB.KB....", "..KB...KB...", ".KK.....KK..", "............"]], "moon": [{"K": "#1a1c2c", "Y": "#f8c94c", "P": "#7c5cbf"}, [".....KKKK...", "...KKYYYYK..", "..KYYYYK....", ".KYYYK......", ".KYYK...P...", "KYYK...PPP..", "KYYK....P...", ".KYYK.......", ".KYYYK......", "..KYYYYK....", "...KKYYYYK..", ".....KKKK..."]], "drop": [{"K": "#1a1c2c", "B": "#3a86c8", "L": "#bfe0f5"}, [".....KK.....", "....KBBK....", "....KBBK....", "...KBBBBK...", "...KBBBBK...", "..KBBBBBBK..", "..KBLBBBBK..", ".KBLBBBBBBK.", ".KBBBBBBBBK.", ".KBBBBBBBBK.", "..KKBBBBKK..", "....KKKK...."]], "hand": [{"K": "#1a1c2c", "S": "#f2a65a", "W": "#7fd4c1"}, ["...K.K.K....", "..KSKSKSK...", "..KSKSKSKK..", "..KSSSSSSK..", ".KSSSSSSSK..", ".KSSSSSSSKW.", "..KSSSSSK.W.", "..KSSSSK....", "...KSSSK....", "...KSSSK....", "....KKK.....", "............"]], "mask": [{"K": "#1a1c2c", "B": "#7db8e8", "D": "#2456c8"}, ["............", ".KK......KK.", "K..KKKKKK..K", "...KBBBBK...", "..KBBBBBBK..", "..KBDDDDBK..", "..KBBBBBBK..", "..KBDDDDBK..", "...KBBBBK...", "....KKKK....", "............", "............"]], "wind": [{"K": "#1a1c2c", "B": "#3a86c8"}, ["............", "..KKKKKKK...", ".KBBBBBBBK..", ".........BK.", "..KKKKKKKK..", ".KBBBBBBBBK.", "..........BK", "..KKKKKK....", ".KBBBBBK....", ".......BK...", "............", "............"]], "veg": [{"K": "#1a1c2c", "G": "#2e9e6b", "L": "#57b87a"}, [".....KK.....", "....KGGK.K..", "..KKGLLGKK..", ".KGLLGLLGLK.", "KGLLGLLGLLGK", "KGLLKKKKLLGK", ".KGLLGLLGK..", "..KGLLGK....", "...KGGK.....", "...KGGK.....", "....KK......", "............"]], "fish": [{"K": "#1a1c2c", "B": "#3a86c8", "L": "#7db8e8", "W": "#f4f4f4"}, ["............", ".......KK.K.", "....KKKBBKKK", "..KKBBBBBBBK", ".KBBBBBBBBBK", "KBBWKBBBBBBK", "KBBBBBBBBBBK", ".KBBBBBBBBBK", "..KKBBBBBBBK", "....KKKBBKKK", ".......KK.K.", "............"]], "salt": [{"K": "#1a1c2c", "W": "#f4f4f4", "G": "#90a4ae", "R": "#e05252"}, ["....KKKK....", "...KGGGGK...", "...KGGGGK...", "....KKKK....", "...KWWWWK...", "...KWRWWK...", "...KWWRWK...", "...KWWWRK...", "...KWWWWK...", "...KWWWWK...", "....KKKK....", "............"]], "syringe": [{"K": "#1a1c2c", "P": "#7c5cbf", "L": "#d9ccf5", "B": "#3a86c8"}, [".........KK.", "........KPPK", ".......KPPK.", "......KLK...", ".....KLBK...", "....KLBK....", "...KLBK.....", "..KLBK......", ".KLBK.......", "KKBK........", "KK..........", "............"]], "clip": [{"K": "#1a1c2c", "G": "#2e9e6b", "W": "#f4f4f4"}, ["....KKKK....", "...KGGGGK...", "..KKWWWWKK..", "..KWWWWWWK..", "..KWKWWKWK..", "..KWWKKWWK..", "..KWWWWWWK..", "..KWKKKKWK..", "..KWWWWWWK..", "..KWWWWWWK..", "..KKWWWWKK..", "....KKKK...."]], "cross": [{"K": "#1a1c2c", "R": "#e05252"}, ["....KKKK....", "...KRRRRK...", "...KRRRRK...", ".KKKRRRRKKK.", "KRRRRRRRRRRK", "KRRRRRRRRRRK", ".KKKRRRRKKK.", "...KRRRRK...", "...KRRRRK...", "....KKKK....", "............", "............"]], "gauge": [{"K": "#1a1c2c", "P": "#7c5cbf", "R": "#e05252", "W": "#f4f4f4", "Y": "#f8c94c"}, ["...KKKKKK...", "..KWWWWWWK..", ".KWYYWWRRWK.", ".KWWWWKRWWK.", "KWWWWKRWWWWK", "KWWWKRRWWWWK", "KWWWWKKWWWWK", ".KWWWWWWWWK.", ".KWWWWWWWWK.", "..KWWWWWWK..", "...KKKKKK...", "............"]], "bulb": [{"K": "#1a1c2c", "Y": "#f8c94c", "W": "#fff3d6", "G": "#90a4ae"}, ["....KKKK....", "..KKYYYYKK..", ".KYYWWYYYYK.", ".KYWWYYYYYK.", "KYYYYYYYYYYK", "KYYYYYYYYYYK", ".KYYYYYYYYK.", "..KYYYYYYK..", "...KKYYKK...", "...KGGGGK...", "...KGGGGK...", "....KKKK...."]], "qiangpeng": [{"K": "#1a1c2c", "G": "#5b5b6e", "S": "#d9b48f", "W": "#f4f4f4", "R": "#e05252"}, ["..KKKKKKKK..", ".KGGGGGGGGK.", "KGGGGGGGGGGK", "KGGSSSSSSGGK", "KGSKSSSSKSGK", "KGGSSSSSSGGK", ".KGSSKKSSGK.", ".KGGSSSSGGK.", "..KGGGGGGK..", ".KRRRRRRRRK.", "KRRKWWWWKRRK", "KRRKWWWWKRRK"]], "zhuage": [{"K": "#1a1c2c", "B": "#4a90e2", "D": "#2c5aa0", "L": "#a7c7e7", "W": "#f5f7fa", "Y": "#ffc107", "T": "#3e4a59"}, [".KWK....KWK.", "KWWK....KWWK", ".KK.BBBB.KK.", "..KBLBBDBK..", ".KBBBBBBBBK.", "KBBWWWWWWBBK", "KBWWYWWYWWBK", ".KWWWWWWWWK.", "..KWWKKWWK..", "...KWWWWK...", ".KTTTTTTTTK.", "KTTKTTTTKTTK"]], "laoshu": [{"K": "#1a1c2c", "W": "#f4f4f4", "P": "#f2a7c3", "B": "#2456c8"}, ["..KK....KK..", ".KWWK..KWWK.", ".KWPK..KWPK.", ".KWPK..KWPK.", "..KWWKKWWK..", ".KWWWWWWWWK.", "KWWKWWWWKWWK", "KWWWWPPWWWWK", ".KWWWWWWWWK.", "..KWWKKWWK..", ".KBBBBBBBBK.", "KBBKWWWWKBBK"]], "mingzhu": [{"K": "#1a1c2c", "H": "#6b4a2b", "S": "#f2c49b", "R": "#e05252", "W": "#f4f4f4"}, ["...KKKKKK...", "..KHHHHHHK..", ".KHHHHHHHHK.", ".KHSSSSSSHK.", "KHKSSSSSSKHK", "KHKSSSSSSKHK", ".KHSSKKSSHK.", ".KHHSSSSHHK.", "..KHHHHHHK..", ".KRRRRRRRRK.", "KRRKWWWWKRRK", "KRRKWWWWKRRK"]], "xiuge": [{"K": "#1a1c2c", "H": "#2b2b3a", "S": "#f2c49b", "B": "#3a86c8", "W": "#f4f4f4"}, ["...KKKKKK...", "..KHHHHHHK..", ".KHHHHHHHHK.", ".KSSSSSSSSK.", "KSSKKSSKKSSK", "KSSKSSSSKSSK", ".KSSSSSSSSK.", ".KSSSKKSSSK.", "..KSSSSSSK..", ".KBBBBBBBBK.", "KBKWWWWWWKBK", "KBKWKBBKWKBK"]], "chonglang": [{"K": "#1a1c2c", "N": "#112d4e", "B": "#1e5aa8", "L": "#7db8e8", "W": "#ffffff", "S": "#d5a36a"}, ["..KK.KKKK...", ".KNNKNNNNKK.", "KNNLLNNNNNNK", "KNNNNKNNNNNK", ".KNNKSSSSKNK", ".KSSSSSSSSK.", ".KSNWSSWNSK.", "SKSSSSWSSSKS", ".KSSSKKSSSK.", "...KSSSSK...", "KSBBWSSWBBSK", "KSBWWBBWWBSK"]], "abeng": [{"K": "#1a1c2c", "C": "#e8e1d5", "Y": "#f2c94c", "S": "#f2c49b", "W": "#ffffff", "T": "#2b303a"}, [".KK......KK.", "KCCK.KKKK.KC", ".KCCCCCCCCK.", "KCCKCCCCYKCK", "KKCCCCCCCCKK", ".KSSSSSSSSK.", "KSSKKSSKKSSK", "KSSKWWKWWKSK", ".KSSSSKKSSK.", "..KSSSSSSK..", ".KTTTTTTTTK.", "KTTKWWWWKTTK"]], "baomi": [{"K": "#1a1c2c", "W": "#fff3d6", "Y": "#f8c94c", "R": "#e05252", "S": "#f2c49b"}, ["..KK.KK.KK..", ".KWWKWWKWWK.", "KWWWWWWWWWWK", "KWWKWWWWKWWK", ".KWWWWWWWWK.", "..KSSSSSSK..", ".KSSKSSKSSK.", ".KSSSSSSSSK.", "..KSSKKSSK..", ".KRRRRRRRRK.", "KRKWRKRKWRKK", ".KKKKKKKKKK."]], "konbini": [{"K": "#1a1c2c", "B": "#2456c8", "W": "#f4f4f4", "S": "#f2c49b", "R": "#e05252", "G": "#2e9e6b"}, ["..KKKKKKKK..", ".KBBBBBBBBK.", "KBBWWWWWWBBK", "KSSSSSSSSSSK", "KSKSSSSSSKSK", "KSSSSSSSSSSK", ".KSSKKKKSSK.", "..KSSSSSSK..", ".KGGGGGGGGK.", "KGGKWWWWKGGK", "KGGKWRRWKGGK", ".KKKKKKKKKK."]], "burger": [{"K": "#1a1c2c", "O": "#f2994a", "Y": "#f8c94c", "G": "#2e9e6b", "R": "#e05252", "W": "#f4f4f4"}, ["...KKKKKK...", ".KKOOOOOOKK.", "KOOWOOOWOOOK", "KOOOOOOOOOOK", ".KGGGGGGGGK.", "KRRRRRRRRRRK", ".KYYYYYYYYK.", "KWWKWWWWKWWK", ".KOOOOOOOOK.", "..KOOOOOOK..", "...KKKKKK...", "............"]], "bus": [{"K": "#1a1c2c", "B": "#5fc0e8", "Y": "#f8c94c", "W": "#f4f4f4", "R": "#e05252"}, [".KKKKKKKKKK.", "KYYYYYYYYYYK", "KYBBKBBKBBYK", "KYBBKBBKBBYK", "KYYYYYYYYYYK", "KYWWWWWWWWYK", "KYYYYYYYYYYK", "KYRKYYYYKRYK", ".KKKKKKKKKK.", "..KK....KK..", ".KWWK..KWWK.", "..KK....KK.."]], "hotel": [{"K": "#1a1c2c", "P": "#7c5cbf", "Y": "#f8c94c", "W": "#f4f4f4", "B": "#5fc0e8"}, [".....KK.....", "....KYYK....", "...KYYYYK...", "..KKKKKKKK..", ".KPPPPPPPPK.", ".KPBBKPBBPK.", ".KPPPPPPPPK.", ".KPBBKYYKPK.", ".KPPPKYYKPK.", ".KPPPKYYKPK.", ".KKKKKKKKKK.", "............"]], "train": [{"K": "#1a1c2c", "G": "#2e9e6b", "W": "#f4f4f4", "B": "#2456c8", "R": "#e05252", "S": "#9aa3b2"}, [".KKKKKKKKKK.", "KSSSSSSSSSSK", "KSBBKBBKBSK", "KSBBKBBKBSK", "KSSSSSSSSSSK", "KSGGGGGGGGSK", "KSSSSSSSSSSK", "KSRKSSSSKRSK", ".KKKKKKKKKK.", "..K.K..K.K..", ".K..K..K..K.", "K....KK....K"]], "plane": [{"K": "#1a1c2c", "W": "#f4f4f4", "B": "#2456c8", "R": "#e05252", "S": "#5fc0e8"}, [".....KK.....", "....KWWK....", "....KWBK....", "...KWWWWK...", "..KWWBBWWK..", ".KWWWWWWWWK.", "KWWKWWWWKWWK", ".KK.KWWK.KK.", "....KWWK....", "...KRWWRK..", "..KRRKKRRK..", "...KK..KK..."]]};
+function spriteSVG(name){var sp=PX[name];if(!sp)return "";var pal=sp[0],rows=sp[1],out="";
+ rows.forEach(function(row,y){for(var x=0;x<row.length;x++){var ch=row[x];if(pal[ch])out+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+pal[ch]+'"/>';}});
+ return '<svg viewBox="0 0 '+rows[0].length+' '+rows.length+'" aria-hidden="true">'+out+'</svg>';}
+var SAVE_KEY="poetlion-japanese-save-v05";
+var save={stars:{},exp:0,lv:1,team:["mingzhu","qiangpeng"],cleared:-1,review:[],mastery:{}};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw)save=Object.assign(save,JSON.parse(raw));
+ else{var old=localStorage.getItem("poetlion-japanese-save-v04");
+   if(old){var o=JSON.parse(old);save.stars=o.stars||{};save.exp=o.exp||0;save.lv=o.lv||1;
+     save.team=o.team||save.team;save.cleared=(o.cleared==null?-1:o.cleared);}}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+var root=document.getElementById("poetlion-jp-game");
+var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null;
+var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
+var AC=null;
+function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;
+ g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function speak(text){if(!voiceOn||!("speechSynthesis" in window)||!text)return;try{
+ var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
+function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function headerHTML(){
+ return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，答對才有全額傷害，跟賴恩開口說日語！</p></div>'+
+ '<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
+ '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
+ '<button class="pj-tgl" id="pj-crt">CRT：'+(crtOn?"開":"關")+'</button>'+
+ '<button class="pj-tgl" id="pj-fullscreen">'+(isFsActive()?"回復":"全螢幕")+'</button></div>';
+}
+var fsFallback=false;
+function isFsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement||fsFallback);}
+function setFsFallback(on){fsFallback=on;root.classList.toggle("pj-fs-fallback",on);render();}
+function toggleFullscreen(){
+ if(fsFallback){setFsFallback(false);return;}
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+   if(document.exitFullscreen)document.exitFullscreen();
+   else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+   return;
+ }
+ var req=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(!req){setFsFallback(true);return;}
+ try{
+   var r=req.call(root);
+   if(r&&r.catch)r.catch(function(){setFsFallback(true);});
+ }catch(e){setFsFallback(true);}
+}
+document.addEventListener("fullscreenchange",function(){render();});
+document.addEventListener("webkitfullscreenchange",function(){render();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&fsFallback)setFsFallback(false);});
+function bindToggles(){
+ root.querySelector("#pj-sound").onclick=function(){soundOn=!soundOn;render();};
+ root.querySelector("#pj-voice").onclick=function(){voiceOn=!voiceOn;if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();render();};
+ root.querySelector("#pj-crt").onclick=function(){crtOn=!crtOn;render();};
+ var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
+}
+function howHTML(){
+ return '<div class="pj-formula"><b>學習型玩法（v0.5）</b><br>'+
+ '每回合敵人出情境題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾</b>，答錯傷害減半、信心 -3，題目進<b>複習牌庫</b>之後再出現，連續答對 2 次才移出。<br>'+
+ '三種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。<br>'+
+ '答題前<b>不顯示中文</b>：回應卡只有日語＋假名，情境問句只有日語；<b>答對或答錯後</b>才反饋中文意思與解說（老書「文法提示」是主動用技能才顯示提示）。<br>'+
+ '卡面不顯示傷害數字——強弱由<b>答對、快答（5 秒內 +30%、10 秒內 +15%）、連續答對連擊、熟練度</b>決定。逾時只失去快答加成，不扣血。</div>';
+}
+function renderSelect(){
+ stopTimer();
+ var expNeed=save.lv*100;
+ var h=headerHTML()+'<div class="pj-panel"><h2>選擇情境關卡</h2>'+
+ '<p class="pj-sub">日語學習隊 Lv.'+save.lv+'｜經驗 '+save.exp+'/'+expNeed+
+ '｜待複習題目 <b>'+save.review.length+'</b> 題（戰鬥中每 3 題插入 1 題複習）｜難度 N5 漸增到 N4。</p>'+
+ '<div class="pj-bar pj-conf"><i style="width:'+Math.min(100,save.exp/expNeed*100)+'%"></i><span>經驗 '+save.exp+' / '+expNeed+'</span></div>'+
+ '<h2>出戰隊員（選 2 位）</h2><div class="pj-team">'+MEMBERS.map(function(m){
+   var sel=save.team.indexOf(m.id)>=0;
+   return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div>'+m.name+'<br>'+m.skill+'</button>';}).join("")+'</div>'+
+ '<div class="pj-levels">'+LEVELS.map(function(lv,i){
+   var locked=i>save.cleared+1,st=save.stars[i]||0;
+   return '<button class="pj-level" data-level="'+i+'" '+(locked?"disabled":"")+'>'+
+   '<div class="pj-lvimg">'+spriteSVG(lv.sprite)+'</div><b>'+lv.name+'</b>'+
+   '<small>'+lv.desc+'</small><small>難度 <span class="pj-diff">'+starsText(lv.diff)+'</span>｜'+lv.jlpt+'｜推薦 Lv.'+lv.recLv+'</small>'+
+   '<small>敵人生命 '+lv.hp+'｜題庫 '+QUESTIONS[i].length+' 題</small>'+
+   '<small>'+(locked?"🔒 先通過上一關":(st?"最佳 "+st+" 星":"尚未過關"))+'</small></button>';}).join("")+'</div>'+
+ '<h2 style="margin-top:16px">玩法說明</h2>'+howHTML()+'</div>';
+ root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();
+ root.querySelectorAll("[data-member]").forEach(function(b){b.onclick=function(){
+   var id=b.getAttribute("data-member"),i=save.team.indexOf(id);
+   if(i>=0){if(save.team.length>1)save.team.splice(i,1);}
+   else{if(save.team.length>=2)save.team.shift();save.team.push(id);}
+   persist();beep(660,.08);renderSelect();};});
+ root.querySelectorAll("[data-level]").forEach(function(b){b.onclick=function(){
+   startLevel(parseInt(b.getAttribute("data-level"),10));};});
+}
+function startLevel(i){
+ state=newGame(i,{seed:Date.now()%2147483647,team:save.team,playerLv:save.lv,
+   reviewIds:save.review.map(function(r){return r.id;}),mastery:save.mastery});
+ rewarded=false;feedback=null;prepareQuestion();
+ beep(523,.1);setTimeout(function(){beep(784,.12);},110);renderBattle();
+}
+function prepareQuestion(){
+ var q=state.currentQ;fragPicked=[];
+ if(q.type==="文法"){fragOrder=shuffleArr(q.frags.map(function(f,i){return {t:f,i:i};}));displayOpts=[];}
+ else{displayOpts=shuffleArr(q.opts.map(function(o,i){return {o:o,ok:i===0};}));}
+ qStartTime=Date.now();
+ if(q.type==="聽力"||q.type==="情境")setTimeout(function(){speak(q.speak);},250);
+ startTimer();
+}
+function startTimer(){stopTimer();timerInt=setInterval(function(){
+ var bar=root.querySelector("#pj-timerbar");if(!bar){stopTimer();return;}
+ var el=(Date.now()-qStartTime)/1000,pct=Math.max(0,100-el/15*100);
+ bar.style.width=pct+"%";if(el>=15)stopTimer();},200);}
+function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
+function chipsHTML(){
+ var c=[];
+ if(state.shield>0)c.push('<span class="pj-chip good">護盾 '+state.shield+'</span>');
+ if(state.immune)c.push('<span class="pj-chip good">免疫下一次攻擊</span>');
+ if(state.combo>=2)c.push('<span class="pj-chip warn">連對 '+state.combo+' 連擊中！</span>');
+ if(state.dot>0)c.push('<span class="pj-chip bad">緊張 -'+state.dot+'/回合</span>');
+ if(state.mark>0)c.push('<span class="pj-chip warn">敵人弱點標記（受傷+50%）</span>');
+ if(state.enemyDotTurns>0)c.push('<span class="pj-chip warn">敵人持續傷害 '+state.enemyDot+'</span>');
+ if(state.enemyHp<state.enemyMax/2&&!state.over)c.push('<span class="pj-chip bad">敵人狂暴 攻擊+3</span>');
+ if(state.enemyBuff>0)c.push('<span class="pj-chip bad">敵人語速變快 +'+state.enemyBuff+'</span>');
+ return c.length?'<div class="pj-chips">'+c.join("")+'</div>':"";
+}
+function questionHTML(){
+ var q=state.currentQ;
+ var promptHTML;
+ if(q.type==="聽力"&&!feedback){
+   promptHTML='<div class="pj-qprompt">🔊 盲聽中……店員說了什麼？</div>'+
+   '<div class="pj-qkana">（先聽聲音選意思，答完才顯示文字）</div>';
+ }else if(q.type==="文法"){
+   promptHTML='<div class="pj-qprompt">把碎片排成正確句子</div>'+
+   '<div class="pj-answerline">'+(fragPicked.length?fragPicked.map(function(f){return esc(f.t);}).join("　"):"（點下方碎片依序組句）")+'</div>';
+ }else if(q.type==="單字"){
+   promptHTML='<div class="pj-qprompt">'+esc(q.sit)+'</div>';
+ }else{
+   promptHTML='<div class="pj-qprompt">「'+esc(q.prompt)+'」</div><div class="pj-qkana">'+esc(q.kana)+'</div>';
+ }
+ /* v0.5.6：答題前隱藏中文答案線索。情境題不顯示中文情境說明與問句翻譯，
+    只顯示日語問句＋假名；單字/文法/聽力的中文是題幹本身（題型定義）保留。
+    中文提示僅在玩家主動用老書技能（hintShown）或答完後（feedback）顯示。 */
+ var sitLine=(q.type==="情境"&&!feedback)
+   ?'<div class="pj-qsit">對方說話了，聽懂意思，選正確回應。（中文答完才揭曉）</div>'
+   :'<div class="pj-qsit">'+esc(q.sit)+'</div>';
+ var hint=(state.hintShown&&!feedback)?'<div class="pj-qsit">中文提示（老書技能）：'+esc(q.sit)+(q.zh&&q.zh!==q.sit?"（問句意思："+esc(q.zh)+"）":"")+'</div>':"";
+ return '<div class="pj-question"><span class="pj-qtype" style="background:'+TYPE_COLOR[q.type]+'">'+q.type+'題</span> '+
+ (state.currentIsReview?'<span class="pj-reviewbadge">複習題</span> ':"")+
+ '<span class="pj-combo">'+(state.combo>=2?"🔥 連對 "+state.combo+"！":"")+'</span>'+
+ sitLine+promptHTML+hint+
+ '<div class="pj-timer"><i id="pj-timerbar" style="width:100%"></i></div>'+
+ '<button class="pj-tgl" id="pj-listen">🔊 聽發音</button> '+
+ '<span class="pj-sub">快答加成：5 秒內 +30%、10 秒內 +15%（逾時不扣血）</span></div>';
+}
+function handHTML(){
+ var q=state.currentQ;
+ if(q.type==="文法"){
+   return '<div class="pj-handtitle">點碎片組句（點錯可按清除重排）</div><div class="pj-frag">'+
+   fragOrder.map(function(f,idx){
+     var used=fragPicked.indexOf(f)>=0;
+     return '<button class="pj-fragbtn" data-frag="'+idx+'" '+(used||feedback?"disabled":"")+'>'+esc(f.t)+'</button>';}).join("")+
+   '<button class="pj-tgl" id="pj-fragclear">清除重排</button></div>';
+ }
+ return '<div class="pj-handtitle">選一張回應卡（答對全額傷害，卡面不看數字）</div><div class="pj-hand">'+
+ displayOpts.map(function(d,idx){
+   var o=d.o;
+   var mark=feedback?(d.ok?'<span class="pj-weak" style="background:#2e9e6b">適配！</span>':""):"";
+   return '<button class="pj-card" data-opt="'+idx+'" '+(feedback||state.over?"disabled":"")+'>'+mark+
+   '<span class="pj-type" style="background:'+TYPE_COLOR[q.type]+'">'+q.type+'牌</span>'+
+   '<div class="pj-cardimg">'+spriteSVG(TYPE_ICON[q.type])+'</div>'+
+   '<div class="pj-jp">'+esc(o.jp)+'</div>'+(o.kana?'<div class="pj-kana">'+esc(o.kana)+'</div>':"")+
+   /* v0.5.6：卡面中文答完才揭曉，答題前只有日語＋假名 */
+   (feedback&&o.zh&&o.zh!==o.jp?'<div class="pj-zh">'+esc(o.zh)+'</div>':"")+'</button>';}).join("")+'</div>';
+}
+function feedbackHTML(){
+ if(!feedback)return "";
+ var q=feedback.q;
+ return '<div class="pj-feedback'+(feedback.correct?"":" bad")+'">'+
+ (feedback.correct?"⭕ 答對了！":"❌ 答錯了，這題進複習牌庫。")+
+ '<br>情境：'+esc(q.sit)+
+ '<br>正確說法：<b>'+esc(q.speak)+'</b>（'+esc(q.zh)+'）<br>'+esc(q.why)+
+ '<br>'+esc(feedback.msg)+
+ '<br><button class="pj-bigbtn" id="pj-nextq">'+(state.over?"看結果":(state.energy>0?"下一題":"結束回合"))+'</button> '+
+ '<button class="pj-tgl" id="pj-listen2">🔊 跟讀一次</button></div>';
+}
+function renderBattle(){
+ var lv=LEVELS[state.level],mv=nextMove(state);
+ var energy="";for(var i=0;i<3;i++)energy+='<i class="'+(i<state.energy?"on":"")+'"></i>';
+ var skills='<button class="pj-skill ult'+(state.rage>=100&&!state.over?" ready":"")+'" id="pj-ult" title="'+(state.rage>=100?"怒氣滿了，可施放":"怒氣未滿（"+state.rage+"/100）")+'" '+(state.rage<100||state.over?"disabled":"")+'>🦁 獅吼日語衝擊<span class="pj-ultrage">怒氣 '+state.rage+'/100'+(state.rage>=100?" 可施放":"")+'</span></button>';
+ state.team.forEach(function(id){var m=MEMBERS.filter(function(x){return x.id===id;})[0];
+   skills+='<button class="pj-skill" data-skill="'+id+'" '+(state.cds[id]>0||state.over?"disabled":"")+'>'+
+   '<span class="pj-mimg">'+spriteSVG(id)+'</span>'+m.name+'・'+m.skill+(state.cds[id]>0?' <span class="pj-cd">冷卻 '+state.cds[id]+'</span>':"")+'<br><small>'+m.desc+'</small></button>';});
+ var h=headerHTML()+
+ '<div class="pj-arena"><div class="pj-side pj-enemy"><div class="pj-sidehead">'+
+ '<div class="pj-avatar">'+spriteSVG(lv.sprite)+'</div><div><h3>'+lv.enemy+'</h3>'+
+ '<p class="pj-desc">'+lv.name+'｜難度 '+starsText(lv.diff)+'｜'+lv.jlpt+'</p>'+
+ '<p class="pj-desc">答對全額傷害，答錯減半＋進複習牌庫</p></div></div>'+
+ '<div class="pj-bar pj-hp"><i style="width:'+(state.enemyHp/state.enemyMax*100)+'%"></i><span>'+state.enemyHp+' / '+state.enemyMax+'</span></div>'+
+ '<div class="pj-intent'+(mv.big?" big":"")+'">下一招預告：<b>'+mv.n+'</b>（約 '+(mv.big&&state.bigBroken?8:mv.d+state.enemyBuff+(state.enemyHp<state.enemyMax/2?3:0))+' 傷害'+(mv.dot?"＋緊張":"")+(mv.buff?"＋語速變快":"")+'）'+(mv.big?"⚠ 大招！本回合答對任一題可降至 8":"")+'</div></div>'+
+ '<div class="pj-side pj-player"><div class="pj-sidehead"><div class="pj-avatar">'+spriteSVG("lion")+'</div>'+
+ '<div><h3>日語學習隊</h3><p class="pj-desc">隊長：獅人賴恩・答對 '+state.correctCount+' 題／答錯 '+state.wrongCount+' 題</p></div></div>'+
+ '<div class="pj-bar pj-conf"><i style="width:'+(state.conf/state.confMax*100)+'%"></i><span>信心 '+state.conf+' / '+state.confMax+'</span></div>'+
+ '<div class="pj-bar pj-rage"><i style="width:'+state.rage+'%"></i><span>怒氣 '+state.rage+' / 100</span></div>'+
+ chipsHTML()+'<div class="pj-talk">賴恩：恩恩，聽懂再選，答對跟著唸一次！</div>'+
+ '<div class="pj-skills">'+skills+'</div></div></div>'+
+ questionHTML()+feedbackHTML()+
+ '<div class="pj-turnbar"><b>第 '+state.turn+' 回合</b><div class="pj-energy">'+energy+'</div><b>'+state.energy+'/3</b>'+
+ '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
+ (state.over?"":handHTML());
+ if(state.over&&!feedback)h+=resultHTML();
+ root.innerHTML=h;root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();
+ root.querySelector("#pj-end").onclick=function(){doEndTurn();};
+ var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");renderBattle();};
+ root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);renderBattle();};});
+ var listen=root.querySelector("#pj-listen");if(listen)listen.onclick=function(){speak(state.currentQ.speak);};
+ var listen2=root.querySelector("#pj-listen2");if(listen2)listen2.onclick=function(){speak(feedback.q.speak);};
+ root.querySelectorAll("[data-opt]").forEach(function(b){b.onclick=function(){
+   submitAnswer(displayOpts[parseInt(b.getAttribute("data-opt"),10)].ok);};});
+ root.querySelectorAll("[data-frag]").forEach(function(b){b.onclick=function(){
+   fragPicked.push(fragOrder[parseInt(b.getAttribute("data-frag"),10)]);
+   if(fragPicked.length===state.currentQ.frags.length){
+     var ok=fragPicked.every(function(f,i){return f.i===i;});
+     submitAnswer(ok);
+   }else renderBattle();};});
+ var fc=root.querySelector("#pj-fragclear");if(fc)fc.onclick=function(){fragPicked=[];renderBattle();};
+ var nq=root.querySelector("#pj-nextq");if(nq)nq.onclick=function(){
+   feedback=null;
+   if(state.over){renderBattle();return;}
+   if(state.energy>0){nextQuestion(state);prepareQuestion();renderBattle();}
+   else doEndTurn();};
+ var again=root.querySelector("#pj-again");if(again)again.onclick=function(){startLevel(state.level);};
+ var next=root.querySelector("#pj-next");if(next)next.onclick=function(){startLevel(Math.min(LEVELS.length-1,state.level+1));};
+ var back=root.querySelector("#pj-back");if(back)back.onclick=function(){state=null;feedback=null;renderSelect();};
+}
+function submitAnswer(correct){
+ stopTimer();
+ var elapsed=(Date.now()-qStartTime)/1000;
+ var q=state.currentQ;
+ var r=answerQuestion(state,correct,elapsed);
+ if(!r)return;
+ /* 複習牌庫與熟練度即時存檔 */
+ save.review=updateReview(save.review,q.id,correct);
+ if(correct)save.mastery[q.id]=(save.mastery[q.id]||0)+1;
+ persist();
+ feedback=r;
+ beep(correct?1046:196,.18);
+ if(correct)setTimeout(function(){speak(q.speak);},300);
+ renderBattle();
+}
+function doEndTurn(){
+ feedback=null;endTurn(state);beep(220,.15,"sawtooth");
+ if(!state.over){nextQuestion(state);prepareQuestion();}
+ renderBattle();
+}
+var rewarded=false;
+function resultHTML(){
+ var lv=LEVELS[state.level];
+ if(!rewarded){rewarded=true;
+   if(state.win){var st=state.conf>=70?3:state.conf>=40?2:1;
+     save.stars[state.level]=Math.max(save.stars[state.level]||0,st);
+     save.cleared=Math.max(save.cleared,state.level);
+     save.exp+=30+st*10+(state.level+1)*10;
+     while(save.exp>=save.lv*100&&save.lv<5){save.exp-=save.lv*100;save.lv++;}
+   }else save.exp+=10;
+   persist();}
+ var st2=state.win?(state.conf>=70?3:state.conf>=40?2:1):0;
+ var total=state.correctCount+state.wrongCount;
+ var acc=total?Math.round(state.correctCount/total*100):0;
+ return '<div class="pj-modal"><div class="pj-box"><h2>'+(state.win?"🎉 過關！"+lv.name:"💦 差一點點")+'</h2>'+
+ '<p class="pj-sub">'+(state.win?"星等 "+"★".repeat(st2)+"☆".repeat(3-st2)+"｜剩餘信心 "+state.conf:"信心用完了，複習題會再出現，記住正確說法再挑戰。")+'</p>'+
+ '<p class="pj-sub">本場答對率 '+acc+'%（'+state.correctCount+'/'+total+'）｜最高連對 '+state.bestCombo+
+ '｜待複習 '+save.review.length+' 題。學習隊 Lv.'+save.lv+'。</p>'+
+ '<p class="pj-sub">本關重點：'+lv.desc+'</p>'+
+ (state.win&&state.level<LEVELS.length-1?'<button class="pj-bigbtn" id="pj-next">下一關</button>':"")+
+ '<button class="pj-bigbtn alt" id="pj-again">再玩一次</button><button class="pj-bigbtn alt" id="pj-back">選關</button></div></div>';
+}
+function render(){if(state)renderBattle();else renderSelect();}
+render();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
