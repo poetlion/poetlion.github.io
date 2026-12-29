@@ -1,4 +1,4 @@
-// v0.6.1 FCM 推播 SW：firebase-messaging 背景通知 + 離線快取
+// v0.6.2 FCM 推播 SW：firebase-messaging 背景通知 + 離線快取
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
 firebase.initializeApp({apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"});
@@ -12,7 +12,7 @@ messaging.onBackgroundMessage(payload=>{
     data:{url:d.url||n.click_action||"./"}
   });
 });
-const CACHE="poetlion-japanese-duel-v061";
+const CACHE="poetlion-japanese-duel-v062";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

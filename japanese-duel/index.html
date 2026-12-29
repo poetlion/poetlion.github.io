@@ -292,6 +292,17 @@
 }
 .poetlion-jp:fullscreen,.poetlion-jp:-webkit-full-screen,.poetlion-jp.pj-fs-fallback{
  padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
+
+/* v0.6.2 實機修復：標題不被 Dynamic Island/狀態列遮、通知列不擠壓頂部 */
+@media(max-width:520px){
+ .poetlion-jp{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;margin:0;
+  padding:calc(16px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}
+ .poetlion-jp::before{top:calc(16px + env(safe-area-inset-top,0px));z-index:0}
+ .pj-top{flex:0 0 auto;position:relative;z-index:3}
+ .pj-pushrow{flex:0 0 auto;flex-wrap:nowrap}
+ .pj-pushmsg{white-space:normal;word-break:break-all;line-height:1.3}
+ .pj-panel{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -673,7 +684,7 @@ function toggleFullscreen(){
 document.addEventListener("fullscreenchange",function(){render();});
 document.addEventListener("webkitfullscreenchange",function(){render();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&fsFallback)setFsFallback(false);});
-/* v0.6.1 FCM 推播（Firebase pwa-push-lab + GAS 註冊入口，取代 v0.6.0 Web Push） */
+/* v0.6.2 FCM 推播：每步 timeout＋步驟/錯誤顯示，不再無限處理中 */
 var FIREBASE_CONFIG={apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"};
 var FCM_VAPID_KEY="BKNRv0wcJ47TmcwzmQcPWEFn33vAXaxkuUCPv3A1UOBCMqytssQoQFYYB3mrV0blZp6K1imuGTP-4zJzJabjY-Q";
 var PUSH_REGISTER_URL="https://script.google.com/macros/s/AKfycbztNDYq1Qfc4FhamwStKJJE9EbLGsS2JE3OvDlZtQxYqLpjs1cgz2lt_nSLUcaDPwiStA/exec";
@@ -687,20 +698,30 @@ function setPushUI(label,msg,on,disabled){
  if(b){b.textContent=label;b.classList.toggle("on",!!on);b.disabled=!!disabled;}
  if(m)m.textContent=msg||"";
 }
+function pushStep(msg){setPushUI("🔔 處理中…",msg,false,true);}
 function storedFcmToken(){try{return localStorage.getItem("pj-fcm-token")||"";}catch(e){return "";}}
 function storeFcmToken(t){try{if(t)localStorage.setItem("pj-fcm-token",t);else localStorage.removeItem("pj-fcm-token");}catch(e){}}
+function withTimeout(p,ms,step){
+ return Promise.race([p,new Promise(function(_,reject){
+  setTimeout(function(){reject(new Error("timeout:"+step+"（"+Math.round(ms/1000)+"秒無回應）"));},ms);
+ })]);
+}
 function loadScriptOnce(src){
- return new Promise(function(resolve,reject){
-  var s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
- });
+ return withTimeout(new Promise(function(resolve,reject){
+  var s=document.createElement("script");s.src=src;
+  s.onload=resolve;s.onerror=function(){reject(new Error("SDK 載入失敗："+src.split("/").pop()));};
+  document.head.appendChild(s);
+ }),12000,"載入 Firebase SDK");
 }
 var fcmMessaging=null;
 function loadFcm(){
  if(fcmMessaging)return Promise.resolve(fcmMessaging);
  var v="10.12.2",base="https://www.gstatic.com/firebasejs/"+v+"/";
+ pushStep("步驟2/5 載入 Firebase SDK…");
  return loadScriptOnce(base+"firebase-app-compat.js")
   .then(function(){return loadScriptOnce(base+"firebase-messaging-compat.js");})
   .then(function(){
+   if(!window.firebase)throw new Error("Firebase SDK 未就緒");
    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
    fcmMessaging=firebase.messaging();
    fcmMessaging.onMessage(function(payload){
@@ -710,11 +731,25 @@ function loadFcm(){
    return fcmMessaging;
   });
 }
+function ensureServiceWorker(){
+ pushStep("步驟3/5 確認 Service Worker…");
+ /* 明確以目前子路徑 scope 註冊（/japanese-duel/），不依賴 ready 猜測 */
+ return withTimeout(navigator.serviceWorker.register("sw.js",{scope:"./"}),12000,"註冊 Service Worker")
+  .then(function(reg){
+   if(reg.active)return reg;
+   var sw=reg.installing||reg.waiting;
+   if(!sw)return withTimeout(navigator.serviceWorker.ready,12000,"等待 Service Worker 啟用");
+   return withTimeout(new Promise(function(resolve){
+    sw.addEventListener("statechange",function(){if(sw.state==="activated")resolve(reg);});
+    if(sw.state==="activated")resolve(reg);
+   }),12000,"等待 Service Worker 啟用");
+  });
+}
 function postRegister(action,token){
- /* GAS POST 會轉址，用 text/plain 避免 CORS preflight，no-cors 讀不到回應以送出為準 */
+ pushStep("步驟5/5 登記裝置到裝置池…");
  var deviceName=(navigator.platform||"web")+(isStandaloneApp()?" PWA":" 瀏覽器");
- return fetch(PUSH_REGISTER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
-  body:JSON.stringify({action:action,token:token,deviceName:deviceName,source:"日語情境對決"})}).catch(function(){});
+ return withTimeout(fetch(PUSH_REGISTER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({action:action,token:token,deviceName:deviceName,source:"日語情境對決"})}),12000,"登記裝置").catch(function(){});
 }
 function refreshPushUI(){
  if(!root.querySelector("#pj-push"))return;
@@ -724,28 +759,38 @@ function refreshPushUI(){
  if(storedFcmToken()&&Notification.permission==="granted")setPushUI("🔔 通知已開啟（點此關閉）","新關卡與複習提醒會通知你",true,false);
  else setPushUI("🔔 開啟通知","新關卡上線、複習提醒第一時間知道",false,false);
 }
+function pushFail(e){
+ pushBusy=false;
+ var msg=(e&&e.code)?e.code+" "+(e.message||""):((e&&e.message)||String(e||"未知錯誤"));
+ setPushUI("🔔 開啟通知","失敗："+msg+"（請截圖回報）",false,false);
+}
 function togglePush(){
  if(pushBusy)return;
  if(isIOSDevice()&&!isStandaloneApp()){setPushUI("🔔 開啟通知","Safari 下方分享 → 加入主畫面，再從圖示開啟",false,false);return;}
  if(!pushSupported()){refreshPushUI();return;}
- pushBusy=true;setPushUI("🔔 處理中…","",false,true);
+ pushBusy=true;
  var existing=storedFcmToken();
  if(existing&&Notification.permission==="granted"){
-  loadFcm().then(function(messaging){return messaging.deleteToken();}).catch(function(){})
+  pushStep("關閉通知中…");
+  withTimeout(loadFcm().then(function(m){return m.deleteToken();}),15000,"刪除推播代碼").catch(function(){})
    .then(function(){return postRegister("unregister",existing);})
-   .then(function(){storeFcmToken("");pushBusy=false;refreshPushUI();});
+   .then(function(){storeFcmToken("");pushBusy=false;refreshPushUI();}).catch(pushFail);
   return;
  }
- Notification.requestPermission().then(function(perm){
-  if(perm!=="granted"){pushBusy=false;refreshPushUI();return;}
-  return Promise.all([loadFcm(),navigator.serviceWorker.ready]).then(function(r){
-   return r[0].getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:r[1]});
+ pushStep("步驟1/5 請求通知授權…");
+ withTimeout(Notification.requestPermission(),30000,"通知授權").then(function(perm){
+  if(perm!=="granted"){pushBusy=false;setPushUI("🔔 開啟通知","未授權（"+perm+"），請允許通知後再按一次",false,false);return null;}
+  return loadFcm().then(function(messaging){
+   return ensureServiceWorker().then(function(reg){
+    pushStep("步驟4/5 向 FCM 取得裝置代碼…");
+    return withTimeout(messaging.getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:reg}),20000,"FCM getToken");
+   });
   }).then(function(token){
-   if(!token)throw new Error("no token");
+   if(!token)throw new Error("FCM 未回傳裝置代碼（空 token）");
    storeFcmToken(token);
    return postRegister("register",token);
   }).then(function(){pushBusy=false;beep(880,.12);refreshPushUI();});
- }).catch(function(){pushBusy=false;setPushUI("🔔 開啟通知","開啟失敗，請稍後再試",false,false);});
+ }).catch(pushFail);
 }
 function bindPush(){
  var b=root.querySelector("#pj-push");
