@@ -599,7 +599,7 @@
  .pj-budgetrow .pj-bar span{font-size:9.5px}
 }
 @media(max-width:520px){.pj-top .pj-title{flex:1 1 calc(100% - 52px);min-width:0}.pj-top .pj-tgl{flex:1 1 17%;min-width:0;padding:4px 1px}}
-/* v0.7.5 自適應+精細度：clamp 依螢幕寬自動縮放字體（無手動切換）、觸控>=40px、對比>=4.5:1 */
+/* v0.7.6 自適應+精細度：clamp 依螢幕寬自動縮放字體（無手動切換）、觸控>=40px、對比>=4.5:1 */
 .poetlion-jp{--green:#1f7a4d;--red:#c93b3b}
 .pj-title h1{color:#173a6b;text-shadow:2px 2px 0 #fff,4px 4px 0 #f8c94c}
 .pj-qtask{background:#fff;color:var(--ink);border-color:var(--ink)}
@@ -712,7 +712,7 @@
  .pj-member .pj-mimg{width:20px;height:20px}
  .pj-station .pj-lvimg{width:20px;height:20px}
 }
-/* v0.7.5b 選關高度預算：teamhead 單列、站卡內容<=列高（截圖實測修正） */
+/* v0.7.6b 選關高度預算：teamhead 單列、站卡內容<=列高（截圖實測修正） */
 @media(max-width:520px){
  .pj-teamhead{flex-wrap:nowrap;gap:6px}
  .pj-teamhead h2{font-size:clamp(12.5px,3.6vw,15.5px);white-space:nowrap}
@@ -731,6 +731,178 @@
  .pj-station small{line-height:1.2}
 }
 
+/* v0.7.6 Safari 可視高度自適應：全部元件/字型 clamp(min,min(vw,evh),max) 雙軸縮放、
+   矮螢幕收合次要資訊、列高公式>=內容公式、超出一屏捲動不重疊不裁字 */
+.pj-gear{display:none}
+@media(max-width:520px){
+ .poetlion-jp{height:var(--pj-vh,100dvh);max-height:var(--pj-vh,100dvh);
+  padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));
+  gap:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px);
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .poetlion-jp::before{top:calc(8px + env(safe-area-inset-top,0px))}
+ .pj-top{gap:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px)}
+ .pj-lion{width:clamp(28px,min(10.5vw,calc(var(--pj-evh,100dvh)*.054)),44px);
+  height:clamp(28px,min(10.5vw,calc(var(--pj-evh,100dvh)*.054)),44px)}
+ .pj-title h1{font-size:clamp(15px,min(5.2vw,calc(var(--pj-evh,100dvh)*.0267)),23px);line-height:1.15}
+ .pj-title p{font-size:clamp(9.5px,min(2.85vw,calc(var(--pj-evh,100dvh)*.0146)),12.5px)}
+ .pj-top .pj-tgl{font-size:clamp(11px,min(3.3vw,calc(var(--pj-evh,100dvh)*.0169)),14px);min-height:40px}
+ .pj-gear{background:#fff;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:3px;
+  font-weight:900;color:var(--ink);padding:4px 8px;white-space:nowrap;min-height:40px;min-width:44px;
+  font-size:clamp(11px,min(3.3vw,calc(var(--pj-evh,100dvh)*.0169)),14px)}
+ .pj-gear:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+ /* 矮螢幕收合：設定五鈕進第二層、副標/經驗bar/sub尾句收起 */
+ html.pj-short .pj-gear{display:block;flex:0 0 auto}
+ html.pj-short .pj-top .pj-title{flex:1 1 0;min-width:0}
+ html.pj-short.pj-settings-open .pj-top .pj-title{flex:1 1 calc(100% - 128px)}
+ html.pj-short .pj-subhead{display:none}
+ html.pj-short:not(.pj-settings-open) .pj-top .pj-tgl{display:none}
+ html.pj-short .pj-title p{display:none}
+ html.pj-short .pj-panel .pj-bar{display:none}
+ html.pj-short .pj-subtail{display:none}
+ /* 選關 panel：可捲動保底、子項不收縮、journey 拿剩餘但不小於內容 */
+ .pj-panel{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:clamp(5px,calc(var(--pj-evh,100dvh)*.009),9px)}
+ .pj-panel>*{flex:0 0 auto}
+ .pj-panel h2{font-size:clamp(12.5px,min(3.9vw,calc(var(--pj-evh,100dvh)*.02)),16.5px);line-height:1.2}
+ .pj-sub{font-size:clamp(10.5px,min(3.15vw,calc(var(--pj-evh,100dvh)*.0162)),13.5px);line-height:1.3}
+ html.pj-short .pj-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pj-panel .pj-bar{height:clamp(14px,calc(var(--pj-evh,100dvh)*.023),18px)}
+ .pj-bar span,.pj-panel .pj-bar span{font-size:clamp(10px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px)}
+ .pj-pushrow{margin:clamp(1px,calc(var(--pj-evh,100dvh)*.004),3px) 0}
+ .pj-pushbtn{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14px);min-height:40px}
+ .pj-pushmsg{font-size:clamp(10px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px)}
+ .pj-teamhead h2{font-size:clamp(12px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15.5px)}
+ .pj-teamhead .pj-souvenir-btn,.pj-teamhead .pj-skillinfo-btn{
+  font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px);min-height:40px}
+ .pj-member{font-size:clamp(10px,min(3.2vw,calc(var(--pj-evh,100dvh)*.0164)),13.5px)}
+ .pj-member .pj-mimg{width:clamp(18px,min(6.2vw,calc(var(--pj-evh,100dvh)*.032)),27px);
+  height:clamp(18px,min(6.2vw,calc(var(--pj-evh,100dvh)*.032)),27px)}
+ /* 矮螢幕隊員單列 8 人：名字兩行完整顯示不裁字，高度還給行程地圖 */
+ html.pj-short .pj-team{grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px);margin:2px 0 4px}
+ html.pj-short .pj-member{min-height:44px;padding:2px 0}
+ html.pj-short .pj-member .pj-mimg{width:clamp(16px,min(5.4vw,calc(var(--pj-evh,100dvh)*.028)),22px);
+  height:clamp(16px,min(5.4vw,calc(var(--pj-evh,100dvh)*.028)),22px)}
+ html.pj-short .pj-mname{display:block;width:2.1em;margin:0 auto;word-break:break-all;
+  line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;
+  font-size:clamp(9.5px,min(2.8vw,calc(var(--pj-evh,100dvh)*.0144)),11px)}
+ /* 行程地圖：列高公式 >= 站卡內容公式，永遠不重疊 */
+ .pj-journey{flex:1 0 auto;gap:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px)}
+ .pj-day{flex:1 1 auto;min-height:clamp(64px,calc(var(--pj-evh,100dvh)*.098 + 10px),80px);
+  gap:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px)}
+ .pj-daylabel{flex-basis:clamp(38px,min(11.5vw,calc(var(--pj-evh,100dvh)*.06)),48px)}
+ .pj-daylabel b{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14.5px);line-height:1.15;white-space:nowrap}
+ .pj-daylabel small{font-size:clamp(9.5px,min(2.8vw,calc(var(--pj-evh,100dvh)*.0144)),12px);line-height:1.15}
+ .pj-stations{gap:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px)}
+ .pj-station{height:100%;min-height:0;overflow:hidden;padding:2px}
+ .pj-station .pj-lvimg{width:clamp(18px,min(6vw,calc(var(--pj-evh,100dvh)*.031)),26px);
+  height:clamp(18px,min(6vw,calc(var(--pj-evh,100dvh)*.031)),26px)}
+ .pj-station b{font-size:clamp(11.5px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15.5px);line-height:1.15}
+ .pj-station small{font-size:clamp(9.5px,min(2.9vw,calc(var(--pj-evh,100dvh)*.0149)),12px);line-height:1.15}
+ .pj-stamp{width:clamp(18px,min(5.6vw,calc(var(--pj-evh,100dvh)*.029)),24px);
+  height:clamp(18px,min(5.6vw,calc(var(--pj-evh,100dvh)*.029)),24px);
+  font-size:clamp(9px,min(2.6vw,calc(var(--pj-evh,100dvh)*.0133)),11px);line-height:1.7}
+ /* 戰鬥：arena/技能/題目/手牌/回合列全部雙軸自適應，手牌列高公式保底 */
+ .pj-arena{gap:clamp(4px,calc(var(--pj-evh,100dvh)*.008),7px)}
+ .pj-side{padding:clamp(4px,calc(var(--pj-evh,100dvh)*.008),7px)}
+ .pj-avatar{width:clamp(28px,min(9.5vw,calc(var(--pj-evh,100dvh)*.049)),42px);
+  height:clamp(28px,min(9.5vw,calc(var(--pj-evh,100dvh)*.049)),42px)}
+ .pj-side h3{font-size:clamp(13px,min(4.1vw,calc(var(--pj-evh,100dvh)*.021)),17.5px);line-height:1.2}
+ .pj-side .pj-desc{font-size:clamp(10px,min(3vw,calc(var(--pj-evh,100dvh)*.0154)),12.5px);line-height:1.25}
+ .pj-bar{height:clamp(15px,calc(var(--pj-evh,100dvh)*.024),19px);margin:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px) 0}
+ .pj-bar span{line-height:1.15}
+ .pj-rage{height:clamp(13px,calc(var(--pj-evh,100dvh)*.021),16px)}
+ .pj-rage span,.pj-budgetrow .pj-bar span{font-size:clamp(9.5px,min(2.9vw,calc(var(--pj-evh,100dvh)*.0149)),12px)}
+ .pj-intent{font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px);line-height:1.3;
+  padding:clamp(2px,calc(var(--pj-evh,100dvh)*.005),4px) 6px}
+ .pj-chip{font-size:clamp(9.5px,min(2.8vw,calc(var(--pj-evh,100dvh)*.0144)),11.5px)}
+ .pj-skills{gap:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px)}
+ .pj-skill{font-size:clamp(10.5px,min(3.2vw,calc(var(--pj-evh,100dvh)*.0164)),13.5px);min-height:44px;line-height:1.25}
+ .pj-skill .pj-mimg{width:clamp(16px,min(5.4vw,calc(var(--pj-evh,100dvh)*.028)),24px);
+  height:clamp(16px,min(5.4vw,calc(var(--pj-evh,100dvh)*.028)),24px)}
+ .pj-ultrage{font-size:clamp(9.5px,min(2.9vw,calc(var(--pj-evh,100dvh)*.0149)),12px)}
+ .pj-cd{font-size:clamp(9.5px,min(2.8vw,calc(var(--pj-evh,100dvh)*.0144)),12px)}
+ .pj-skills .pj-skillinfo-btn{min-height:44px;font-size:clamp(10px,min(3vw,calc(var(--pj-evh,100dvh)*.0154)),12.5px)}
+ .pj-skillclose-x{width:clamp(40px,calc(var(--pj-evh,100dvh)*.055),44px);height:clamp(40px,calc(var(--pj-evh,100dvh)*.055),44px);font-size:clamp(16px,min(5vw,calc(var(--pj-evh,100dvh)*.0257)),20px)}
+ .pj-question{padding:clamp(5px,calc(var(--pj-evh,100dvh)*.01),9px)}
+ .pj-qbanner{gap:5px;padding:2px 7px;margin-bottom:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px)}
+ .pj-qname{font-size:clamp(14px,min(4.3vw,calc(var(--pj-evh,100dvh)*.0221)),18.5px)}
+ .pj-qtask{font-size:clamp(11.5px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15.5px)}
+ .pj-qicon{font-size:clamp(13px,min(4vw,calc(var(--pj-evh,100dvh)*.0205)),17px)}
+ .pj-qtype,.pj-reviewbadge{font-size:clamp(9.5px,min(2.7vw,calc(var(--pj-evh,100dvh)*.0139)),11.5px)}
+ .pj-combo{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),15px)}
+ .pj-qprompt{font-size:clamp(15.5px,min(4.9vw,calc(var(--pj-evh,100dvh)*.0251)),21px);line-height:1.28}
+ .pj-qkana{font-size:clamp(11px,min(3.3vw,calc(var(--pj-evh,100dvh)*.0169)),14px);line-height:1.25}
+ .pj-qsit{font-size:clamp(11.5px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14.5px);line-height:1.3}
+ .pj-bubble{padding:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px) 9px}
+ .pj-wordzh{font-size:clamp(26px,min(9vw,calc(var(--pj-evh,100dvh)*.0462)),40px);line-height:1.2}
+ .poetlion-jp.pj-has-feedback .pj-wordzh{font-size:clamp(16px,min(5vw,calc(var(--pj-evh,100dvh)*.0257)),21px)}
+ .pj-grammartarget{font-size:clamp(14px,min(4.4vw,calc(var(--pj-evh,100dvh)*.0226)),19px);line-height:1.3}
+ .pj-answerline{font-size:clamp(15px,min(4.6vw,calc(var(--pj-evh,100dvh)*.0236)),20px);
+  min-height:clamp(36px,calc(var(--pj-evh,100dvh)*.06),50px);line-height:1.3}
+ .pj-hintbox{font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px);line-height:1.35}
+ .pj-listenbig{font-size:clamp(22px,min(7vw,calc(var(--pj-evh,100dvh)*.0359)),30px);min-height:48px}
+ .pj-waves{font-size:clamp(17px,min(5.4vw,calc(var(--pj-evh,100dvh)*.0277)),23px)}
+ .pj-question .pj-tgl{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14px);min-height:40px}
+ .pj-timer{height:clamp(5px,calc(var(--pj-evh,100dvh)*.009),8px)}
+ .pj-hand{flex:1 0 auto;grid-template-rows:repeat(2,minmax(clamp(72px,calc(var(--pj-evh,100dvh)*.115),104px),1fr));
+  gap:clamp(4px,calc(var(--pj-evh,100dvh)*.008),7px);
+  padding:clamp(4px,calc(var(--pj-evh,100dvh)*.008),7px) 2px 2px}
+ .pj-card{height:100%;overflow:hidden;padding:clamp(5px,calc(var(--pj-evh,100dvh)*.01),9px) 7px}
+ .pj-jp{font-size:clamp(13.5px,min(4.2vw,calc(var(--pj-evh,100dvh)*.0215)),18px);line-height:1.28}
+ .pj-kana{font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px);line-height:1.25}
+ .pj-zh{font-size:clamp(11px,min(3.3vw,calc(var(--pj-evh,100dvh)*.0169)),14px);line-height:1.25}
+ .pj-eff{font-size:clamp(10.5px,min(3.2vw,calc(var(--pj-evh,100dvh)*.0164)),13.5px);line-height:1.3}
+ .pj-meta{font-size:clamp(10px,min(3vw,calc(var(--pj-evh,100dvh)*.0154)),12.5px);line-height:1.3}
+ .pj-card .pj-type{font-size:clamp(9.5px,min(2.9vw,calc(var(--pj-evh,100dvh)*.0149)),11.5px)}
+ .pj-weak{font-size:clamp(10px,min(3vw,calc(var(--pj-evh,100dvh)*.0154)),12.5px)}
+ .pj-frag{gap:clamp(4px,calc(var(--pj-evh,100dvh)*.008),7px)}
+ .pj-fragbtn{font-size:clamp(15px,min(4.6vw,calc(var(--pj-evh,100dvh)*.0236)),20px);min-height:46px;
+  padding:clamp(5px,calc(var(--pj-evh,100dvh)*.01),9px) 11px}
+ .pj-frag .pj-tgl{min-height:44px}
+ .pj-feedback{font-size:clamp(12px,min(3.7vw,calc(var(--pj-evh,100dvh)*.019)),15.5px);line-height:1.38;
+  padding:clamp(5px,calc(var(--pj-evh,100dvh)*.01),9px)}
+ .pj-bigbtn{font-size:clamp(13px,min(3.9vw,calc(var(--pj-evh,100dvh)*.02)),16px);min-height:40px}
+ .pj-feedback .pj-tgl{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14px);min-height:40px}
+ .pj-turnbar{padding:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px) 7px;
+  gap:clamp(3px,calc(var(--pj-evh,100dvh)*.006),5px) 7px}
+ .pj-turnbar>b{font-size:clamp(11px,min(3.3vw,calc(var(--pj-evh,100dvh)*.0169)),14px)}
+ .pj-energy i{width:clamp(11px,calc(var(--pj-evh,100dvh)*.019),15px);
+  height:clamp(11px,calc(var(--pj-evh,100dvh)*.019),15px)}
+ .pj-log{font-size:clamp(11px,min(3.2vw,calc(var(--pj-evh,100dvh)*.0164)),13.5px);line-height:1.32}
+ .pj-end{font-size:clamp(13.5px,min(4vw,calc(var(--pj-evh,100dvh)*.0205)),16.5px);min-height:40px}
+ .pj-float{font-size:clamp(20px,min(7vw,calc(var(--pj-evh,100dvh)*.0359)),30px)}
+ .pj-cost{font-size:clamp(14px,min(4.6vw,calc(var(--pj-evh,100dvh)*.0236)),20px)}
+ .pj-talk,.pj-formula{font-size:clamp(11.5px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),14px)}
+ .pj-handtitle{font-size:clamp(14px,min(4.4vw,calc(var(--pj-evh,100dvh)*.0226)),18px)}
+ .pj-level b{font-size:clamp(12px,min(3.8vw,calc(var(--pj-evh,100dvh)*.0195)),15px)}
+ .pj-level small{font-size:clamp(9.5px,min(2.9vw,calc(var(--pj-evh,100dvh)*.0149)),12px)}
+ .pj-level .pj-lvimg{width:clamp(24px,min(8vw,calc(var(--pj-evh,100dvh)*.041)),40px);
+  height:clamp(24px,min(8vw,calc(var(--pj-evh,100dvh)*.041)),40px)}
+ /* modal/收藏/特技說明：高度跟真實可視走、清單內捲 */
+ .pj-box{max-height:calc(var(--pj-vh,100dvh) - 20px);overflow-y:auto;
+  padding:clamp(9px,calc(var(--pj-evh,100dvh)*.018),15px)}
+ .pj-box h2{font-size:clamp(17px,min(5.2vw,calc(var(--pj-evh,100dvh)*.0267)),22px);line-height:1.3}
+ .pj-box .pj-sub{font-size:clamp(12px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15px)}
+ .pj-skillbox{max-height:calc(var(--pj-vh,100dvh) - 24px)}
+ .pj-skillhead h2{font-size:clamp(16px,min(4.9vw,calc(var(--pj-evh,100dvh)*.0251)),21px)}
+ .pj-skillsub{font-size:clamp(11.5px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14px)}
+ .pj-skillname{font-size:clamp(13.5px,min(4vw,calc(var(--pj-evh,100dvh)*.0205)),16.5px)}
+ .pj-skilldesc{font-size:clamp(12px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15px);line-height:1.4}
+ .pj-skillmeta{font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px)}
+ .pj-souvicon{font-size:clamp(22px,min(7vw,calc(var(--pj-evh,100dvh)*.0359)),30px)}
+ .pj-statuschip{font-size:clamp(10px,min(3vw,calc(var(--pj-evh,100dvh)*.0154)),12px)}
+}
+/* 標題畫面字型/按鈕同樣雙軸自適應（高 specificity 蓋過後載入的標題 style） */
+html #pj-title-screen h1{font-size:clamp(24px,min(8.6vw,calc(var(--pj-evh,100dvh)*.044)),42px)}
+html #pj-title-screen .pj-tag{font-size:clamp(11px,min(3.4vw,calc(var(--pj-evh,100dvh)*.0174)),14px)}
+html #pj-title-screen .pj-sub{font-size:clamp(12px,min(3.9vw,calc(var(--pj-evh,100dvh)*.02)),16px)}
+html #pj-title-screen .pj-saveinfo{font-size:clamp(11.5px,min(3.6vw,calc(var(--pj-evh,100dvh)*.0185)),15px)}
+html #pj-start{font-size:clamp(18px,min(6vw,calc(var(--pj-evh,100dvh)*.031)),26px)}
+html #pj-restart{font-size:clamp(14px,min(4.3vw,calc(var(--pj-evh,100dvh)*.0221)),18px)}
+html #pj-title-screen .pj-resetconfirm p{font-size:clamp(12px,min(3.7vw,calc(var(--pj-evh,100dvh)*.019)),15px)}
+html #pj-reset-yes,html #pj-reset-no{font-size:clamp(13px,min(4vw,calc(var(--pj-evh,100dvh)*.0205)),16px)}
+html #pj-title-screen .pj-ver{font-size:clamp(10.5px,min(3.1vw,calc(var(--pj-evh,100dvh)*.0159)),13px)}
 </style>
 <style>html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
 <script>/* 鎖縮放：遊玩時雙擊/捏合不放大 */
@@ -1403,8 +1575,8 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.5</p></div>'+
- '<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.6</p></div>'+
+ '<button class="pj-gear" id="pj-gear" aria-label="設定">'+(document.documentElement.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定")+'</button>'+'<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-crt">CRT：'+(crtOn?"開":"關")+'</button>'+
@@ -1554,10 +1726,11 @@ function bindToggles(){
  root.querySelector("#pj-bgm").onclick=function(){bgmOn=!bgmOn;try{localStorage.setItem("poetlion-japanese-duel-bgm",bgmOn?"1":"0");}catch(e){}if(bgmOn)bgmStart();else bgmStop();render();};
  root.querySelector("#pj-voice").onclick=function(){voiceOn=!voiceOn;if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();render();};
  root.querySelector("#pj-crt").onclick=function(){crtOn=!crtOn;render();};
+ var gear=root.querySelector("#pj-gear");if(gear)gear.onclick=function(){var de=document.documentElement;de.classList.toggle("pj-settings-open");gear.textContent=de.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定";};
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.5）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.6）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→麥當勞→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費</b>，旅費歸零該站失敗重打。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1664,15 +1837,15 @@ function renderSelect(){
    '<small>'+(save.souvenirs[i]?lv.souvenir.icon+" "+lv.souvenir.name:"🎁 "+lv.souvenir.name)+'</small></button>';}).join("")+
   '</div></div>';}).join("");
  var h=headerHTML()+'<div class="pj-panel"><h2>🗾 五天自由行・行程地圖</h2>'+
- '<p class="pj-sub">日語學習隊 Lv.'+save.lv+'｜經驗 '+save.exp+'/'+expNeed+
- '｜站章 <b>'+stampCount+'/11</b>｜紀念品 <b>'+souvCount+'/11</b>｜待複習 <b>'+save.review.length+'</b> 題。答對往下一站！</p>'+
+ '<p class="pj-sub"><span class="pj-subhead">日語學習隊 </span>Lv.'+save.lv+'｜經驗 '+save.exp+'/'+expNeed+
+ '｜站章 <b>'+stampCount+'/11</b>｜紀念品 <b>'+souvCount+'/11</b>｜待複習 <b>'+save.review.length+'</b> 題。<span class="pj-subtail">答對往下一站！</span></p>'+
  '<div class="pj-bar pj-conf"><i style="width:'+Math.min(100,save.exp/expNeed*100)+'%\"></i><span>經驗 '+save.exp+' / '+expNeed+'</span></div>'+
  pushHTML()+
  '<div class="pj-teamhead"><h2>出戰隊員（選 2 位）</h2>'+
  '<span><button type="button" class="pj-souvenir-btn" id="pj-souvbtn">🎁 紀念品 '+souvCount+'/11</button> '+
  '<button type="button" class="pj-skillinfo-btn" aria-label="特技說明" title="特技說明">ⓘ 特技說明</button></span></div><div class="pj-team">'+MEMBERS.map(function(m){
    var sel=save.team.indexOf(m.id)>=0;
-   return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div><span>'+m.name+'</span><span>'+m.skill+'</span></button>';}).join("")+'</div>'+
+   return '<button class="pj-member'+(sel?" sel":"")+'" data-member="'+m.id+'"><div class="pj-mimg">'+spriteSVG(m.id)+'</div><span class="pj-mname">'+m.name+'</span><span>'+m.skill+'</span></button>';}).join("")+'</div>'+
  '<div class="pj-journey">'+days+'</div>'+
  '<h2 style="margin-top:16px">玩法說明</h2>'+howHTML()+'</div>';
  root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(souvenirOpen?souvenirHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();bindPush();bindSkillHelp();
@@ -1873,6 +2046,29 @@ function resultHTML(){
  '<button class="pj-bigbtn alt" id="pj-again">再玩一次</button><button class="pj-bigbtn alt" id="pj-back">回行程地圖</button></div></div>';
 }
 function render(){if(state)renderBattle();else renderSelect();}
+/* v0.7.6 真實可視高度：visualViewport 同步 --pj-vh/--pj-evh（扣 safe-area），
+   有效高度 <810px 進入 pj-short 收合模式（Safari 工具列/standalone safe-area 都涵蓋） */
+(function(){
+ var probe=document.createElement("div");
+ probe.style.cssText="position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;"+
+  "padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+ document.body.appendChild(probe);
+ function syncViewport(){
+  var vv=window.visualViewport;
+  var vh=vv?vv.height:window.innerHeight;
+  var cs=getComputedStyle(probe);
+  var safe=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  var evh=Math.max(320,vh-safe);
+  var de=document.documentElement;
+  de.style.setProperty("--pj-vh",vh+"px");
+  de.style.setProperty("--pj-evh",evh+"px");
+  de.classList.toggle("pj-short",evh<810);
+ }
+ syncViewport();
+ window.addEventListener("resize",syncViewport);
+ window.addEventListener("orientationchange",syncViewport);
+ if(window.visualViewport)window.visualViewport.addEventListener("resize",syncViewport);
+})();
 render();
 </script>
 <script>
@@ -1925,7 +2121,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <div class="pj-titlebtns"><button id="pj-start" type="button">▶ 開始遊戲</button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
- <div class="pj-ver">v0.7.5・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.6・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){
@@ -1933,7 +2129,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  var PAL={K:"#1d1206",M:"#8a5426",m:"#6b3f1a",Y:"#f8c94a",N:"#9c6633",W:"#ffffff",B:"#2456c8",C:"#bfe3ff",G:"#3c414d",S:"#14161c",R:"#d64550",r:"#a83240",T:"#ffd166"};
  var c=document.getElementById("pj-ryan"),x=c.getContext("2d");
  ROWS.forEach(function(row,j){row.split("").forEach(function(ch,i){if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1);}});});
- /* v0.7.5 接續/重新開始：載入即 persist 預設值，故以實際進度判斷有無存檔 */
+ /* v0.7.6 接續/重新開始：載入即 persist 預設值，故以實際進度判斷有無存檔 */
  function pjProgress(){var s=window.save||{};
   var stamps=Object.keys(s.stamps||{}).filter(function(k){return s.stamps[k];}).length;
   var souv=Object.keys(s.souvenirs||{}).filter(function(k){return s.souvenirs[k];}).length;
