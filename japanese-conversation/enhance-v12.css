@@ -50,3 +50,243 @@
 }
 
 .pj12-title .pj12-btn{min-height:42px;padding:8px 10px}
+
+/* ===== v1.2.3 自適應版面（行大運實機截圖修正）=====
+   字體不用手動切換：clamp() 依螢幕寬/高自動縮放（設定裡本來就沒有字大小切換）。
+   對話中：提示/語速列整合進對話框頂部、隱藏底部主按鈕列與推播 footer、
+   場景保留可見高度、選項一屏完整顯示。保留原深色 RPG 風格。 */
+:root{
+  --pj-fs-clerk:clamp(16px,min(4.9vw,2.35dvh),19px);
+  --pj-fs-jp:clamp(14.5px,min(4.35vw,2.1dvh),17px);
+  --pj-fs-sub:clamp(11.5px,min(3.35vw,1.65dvh),13px);
+  --pj-fs-ui:clamp(13px,min(3.8vw,1.85dvh),15px);
+}
+body{--dim:#b7c5dd}
+#root button,.pj-footer button{min-height:40px}
+.pj-pushbtn{min-height:40px;border-radius:9px}
+.pj-pushmsg{font-size:clamp(11.5px,3.3vw,12.5px)}
+.pj-version{color:#a9bcd8;font-size:clamp(11px,3vw,12px)}
+
+/* 對話中隱藏底部主按鈕列（直接開始/一趟日本行/小抄）與推播 footer，空間還給場景+對話 */
+body.pj-in-dialogue .pj-footer,
+body.pj-in-dialogue #pj12-title,
+body.pj-in-dialogue #pj12-mapbar{display:none !important}
+
+/* 提示/語速列：對話框內頂部一列，不再 fixed 壓場景 */
+#pj12-dock{position:static;left:auto;top:auto;max-width:none;width:100%;flex-wrap:nowrap;
+  justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px;padding:5px 7px;
+  border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.35)}
+.pj12-seg{gap:3px;font-size:clamp(12px,3.4vw,13px);white-space:nowrap;flex-shrink:0}
+.pj12-seg button{min-width:40px;min-height:40px;padding:5px 6px;border-radius:9px;
+  font-size:clamp(12px,3.5vw,13.5px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.pj12-seg button:focus-visible{outline:3px solid #f6c945;outline-offset:1px}
+
+/* 對話框容器：至少留 84px 場景可見，內容一屏放得下不內捲 */
+body.pj-in-dialogue [class*="max-h-[80%]"]{max-height:calc(100% - 84px) !important;bottom:6px !important}
+body.pj-in-dialogue .dialogue-box{position:relative;padding:10px clamp(10px,3.6vw,16px) 12px;border-radius:10px}
+
+/* 店員列：進度點換到第二列靠右，店員句寬度還給文字（原被點點擠成 136px 三行） */
+body.pj-in-dialogue .dialogue-box div.items-start{flex-wrap:wrap;gap:4px 8px}
+body.pj-in-dialogue .dialogue-box div.items-start>span.font-pixel{
+  font-size:clamp(12.5px,3.6vw,14px);padding:3px 8px;border-radius:6px}
+body.pj-in-dialogue .dialogue-box div.items-start>button{width:42px;height:42px;min-height:42px;border-radius:10px}
+body.pj-in-dialogue .dialogue-box div.items-start>span.shrink-0.text-xs{
+  order:4;flex:1 0 100%;text-align:right;font-size:10px;line-height:1.25;letter-spacing:1px}
+body.pj-in-dialogue .dialogue-box div.items-start p.font-pixel{
+  font-size:var(--pj-fs-clerk);line-height:1.35}
+body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{
+  font-size:var(--pj-fs-sub);line-height:1.35}
+
+/* 目標句 */
+body.pj-in-dialogue .dialogue-box>p{
+  font-size:clamp(13.5px,min(3.95vw,1.95dvh),15px);line-height:1.4;margin-top:6px;padding-top:7px}
+.dialogue-box>p{font-size:var(--pj-fs-ui);line-height:1.55}
+
+/* 選項：完整顯示、觸控足夠、字 clamp */
+body.pj-in-dialogue .dialogue-box>div.flex.flex-col{gap:6px;margin-top:7px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{
+  padding:7px 10px;gap:8px;border-radius:10px;min-height:52px;align-items:center}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]>span.font-pixel{
+  width:26px;height:26px;flex:0 0 26px;font-size:13px;border-radius:7px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.font-pixel.block{
+  font-size:var(--pj-fs-jp);line-height:1.32}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.block:not(.font-pixel){
+  font-size:var(--pj-fs-sub);line-height:1.32}
+.pj12-zh{font-size:var(--pj-fs-sub);line-height:1.35;margin-top:1px;color:#ffd95e}
+body.pj-in-dialogue .dialogue-box button:has(.pj12-listen){padding-right:96px}
+.pj12-listen{right:8px;font-size:clamp(12.5px,3.6vw,14px);border-radius:9px}
+
+/* 答錯卡/跟讀列/結果卡：精簡但觸控≥40、字 clamp */
+.pj12-card{padding:10px 12px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pj12-card h3{font-size:clamp(14.5px,4.2vw,16px);margin-bottom:4px}
+.pj12-card p{font-size:clamp(12.5px,3.7vw,14px);line-height:1.45;margin:4px 0}
+.pj12-sentence{padding:5px 0;gap:8px}
+.pj12-sentence .pj12-jp{font-size:clamp(14.5px,4.2vw,16px);line-height:1.35}
+.pj12-sentence .pj12-zh2{font-size:var(--pj-fs-sub)}
+.pj12-speak{min-width:42px;min-height:42px;border-radius:10px}
+.pj12-shadowbar{padding:8px 10px;margin-top:8px}
+.pj12-shadowbar .pj12-shadow-jp{font-size:clamp(13.5px,4vw,15px)}
+.pj12-btn{font-size:var(--pj-fs-ui);border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.pj12-panel{max-height:92dvh;border-radius:16px}
+.pj12-panel h2{font-size:clamp(18px,5.2vw,20px)}
+.pj12-panel .pj12-sub{font-size:clamp(12.5px,3.7vw,14px)}
+.pj12-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);font-size:var(--pj-fs-ui)}
+
+/* 地圖/標題按鈕列：一列不換行、字 clamp、觸控≥44 */
+.pj12-mapbar{gap:6px}
+.pj12-mapbar .pj12-btn{font-size:clamp(12px,3.65vw,14px);padding:8px 3px;min-height:44px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj12-title .pj12-btn{font-size:var(--pj-fs-ui);min-height:44px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:380px){
+  .pj12-mapbar .pj12-btn{font-size:clamp(11.5px,3.6vw,13px);padding:8px 2px}
+  #pj12-dock{padding:4px 5px;gap:4px}
+  .pj12-seg{font-size:11.5px;gap:2px}
+  .pj12-seg button{min-width:40px;padding:5px 5px;font-size:12px}
+}
+
+/* v1.2.3b 精簡：假名+中文同行流排、目標句藏重複小字、答錯卡一屏放得下 */
+:root{--pj-fs-clerk:clamp(15.5px,min(4.7vw,2.25dvh),18px);
+  --pj-fs-jp:clamp(14px,min(4.15vw,2dvh),16px);
+  --pj-fs-sub:clamp(11px,min(3.2vw,1.6dvh),12.5px)}
+body.pj-in-dialogue .dialogue-box div.items-start{gap:3px 6px}
+body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{display:inline}
+body.pj-in-dialogue .dialogue-box .pj12-clerkzh{display:inline;margin-left:8px}
+body.pj-in-dialogue .dialogue-box>p>span{display:none}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{padding:6px 9px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.block:not(.font-pixel){display:inline}
+body.pj-in-dialogue .dialogue-box .pj12-zh{display:inline;margin-left:8px}
+.pj12-card .pj12-sentence .pj12-jp{display:inline}
+.pj12-card .pj12-sentence .pj12-zh2{display:inline;margin-left:6px}
+.pj12-card p{font-size:clamp(12px,3.5vw,13px)}
+
+/* v1.2.3c 答錯狀態一屏：進度點移到發音鈕下方、解說與求救卡精簡、場景留 40px */
+body.pj-in-dialogue .dialogue-box div.items-start>span.shrink-0.text-xs{
+  position:absolute;top:112px;right:14px;flex:none;order:0}
+body.pj-in-dialogue .dialogue-box>div.mt-2\.5{padding:6px 9px;margin-top:6px;border-radius:10px}
+body.pj-in-dialogue .dialogue-box>div.mt-2\.5 p{font-size:clamp(12.5px,3.7vw,13.5px);line-height:1.45}
+#pj12-wrong{margin-top:6px;padding:8px 10px}
+#pj12-wrong h3{margin-bottom:2px}
+#pj12-wrong .pj12-sentence{padding:3px 0}
+body.pj-wrong [class*="max-h-[80%]"]{max-height:calc(100% - 40px) !important}
+body.pj-in-dialogue .dialogue-box>div.mt-2\.5>p{font-size:12px;margin-top:2px;line-height:1.4}
+#pj12-wrong .pj12-speak{min-width:40px;min-height:40px}
+/* 答錯當下暫藏中文提示換一屏完整（選對進下一題自動恢復），解說與求救句優先 */
+body.pj-wrong .dialogue-box .pj12-zh{display:none !important}
+body.pj-wrong .dialogue-box{padding-top:8px;padding-bottom:8px}
+body.pj-wrong #pj12-dock{margin-bottom:5px}
+body.pj-wrong [class*="max-h-[80%]"]{max-height:calc(100% - 32px) !important}
+
+/* v1.2.3 標題接續/重新開始 + 地圖建築鈕字級 */
+#pj-title-screen .pj-summary{margin-top:10px;font-size:clamp(13px,3.8vw,15px);font-weight:900;color:#173a6b;
+  background:rgba(255,255,255,.82);border:3px solid #1d1206;box-shadow:3px 3px 0 #1d1206;padding:6px 14px}
+#pj-title-screen .pj-reset{margin-top:12px;font:inherit;font-size:clamp(14px,4vw,16px);font-weight:900;
+  color:#173a6b;background:#fff;border:3px solid #1d1206;box-shadow:0 4px 0 #1d1206;
+  padding:9px 26px;min-height:44px;cursor:pointer}
+#pj-title-screen .pj-reset:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1206}
+.pj12-btn-danger{background:#b91c1c;border-color:#fecaca;color:#fff}
+#root div.grid.grid-cols-6 button{font-size:clamp(11px,3.1vw,12.5px);padding-left:1px;padding-right:1px}
+body.pj-in-dialogue .dialogue-box div.items-start>span.shrink-0.text-xs{font-size:9px;right:10px;letter-spacing:0}
+
+/* ===== v1.2.4 實機自適應（Safari 工具列可視高度 640–760）=====
+   原則（行大運 2026-12-30）：任何元件與字型都要自適應；對話視窗儘量不遮蔽
+   主題——場景/NPC 保留上半可見，對話框在下半部且半透明。
+   根因複查：線上 v1.2.3 的 index/sw/title 已更新，但 enhance-v12.css/js 仍是
+   舊版（dock position:fixed 浮層），部署漏檔；且 v1.2.3 只驗 800–932 高，
+   在 640–680 下場景只剩 23–29%、答錯/答對狀態還會裁切。本層一併修。 */
+html,body{height:100%;height:100dvh}
+:root{
+  --pj-fs-clerk:clamp(14.5px,min(4.4vw,2.3dvh),17px);
+  --pj-fs-jp:clamp(13.5px,min(4.05vw,2.1dvh),15.5px);
+  --pj-fs-sub:clamp(10.5px,min(3.05vw,1.6dvh),12px);
+  --pj-fs-ui:clamp(12.5px,min(3.7vw,1.9dvh),14.5px);
+}
+/* 場景框與對話框加寬，減少文字換行造成的高度膨脹；底部留 safe-area */
+body.pj-in-dialogue [class*="max-h-[80%]"]{
+  left:4px !important;right:4px !important;
+  bottom:calc(4px + env(safe-area-inset-bottom,0px)) !important;
+  max-height:calc(100% - 6px) !important}
+body.pj-wrong [class*="max-h-[80%]"]{max-height:calc(100% - 6px) !important}
+/* 對話框半透明，場景透得出來；深底維持文字對比 */
+body.pj-in-dialogue .dialogue-box{
+  background:rgba(18,30,54,.94);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  padding:8px 10px 10px}
+/* 提示/語速列：對話框流內一列，精簡但觸控仍 ≥40 */
+#pj12-dock{padding:2px 5px;margin:0 0 6px;border-radius:9px}
+.pj12-seg{font-size:clamp(11.5px,3.3vw,12.5px)}
+.pj12-seg button{min-height:40px;padding:4px 6px;font-size:clamp(12px,3.5vw,13px)}
+/* 店員列精簡；進度點與標題列「第 x/5 題」重複，短高度收合 */
+body.pj-in-dialogue .dialogue-box div.items-start{gap:2px 6px}
+body.pj-in-dialogue .dialogue-box div.items-start>button{width:40px;height:40px;min-height:40px}
+body.pj-in-dialogue .dialogue-box div.items-start p.font-pixel{line-height:1.28}
+body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{line-height:1.28}
+@media (max-height:820px){
+  body.pj-in-dialogue .dialogue-box div.items-start>span.shrink-0.text-xs{display:none}
+}
+/* 目標句 */
+body.pj-in-dialogue .dialogue-box>p{
+  font-size:clamp(13px,min(3.85vw,2dvh),14.5px);line-height:1.32;margin-top:5px;padding-top:5px}
+/* 選項精簡：日語一行優先、假名+中文同行小字，觸控 ≥48 */
+body.pj-in-dialogue .dialogue-box>div.flex.flex-col{gap:5px;margin-top:6px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{
+  padding:5px 8px;gap:7px;min-height:48px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]>span.font-pixel{
+  width:24px;height:24px;flex:0 0 24px;font-size:12.5px}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.font-pixel.block{line-height:1.28}
+body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.block:not(.font-pixel){line-height:1.28}
+/* 解說/答錯卡/跟讀列精簡 */
+body.pj-in-dialogue .dialogue-box>div.mt-2\.5{padding:6px 9px;margin-top:6px}
+body.pj-in-dialogue .dialogue-box>div.mt-2\.5 p{font-size:clamp(12px,3.6vw,13px);line-height:1.4}
+#pj12-wrong{margin-top:5px;padding:7px 9px}
+#pj12-wrong h3{font-size:clamp(13px,3.8vw,14.5px)}
+#pj12-wrong .pj12-sentence{padding:2px 0}
+.pj12-shadowbar{padding:6px 8px;margin-top:6px;gap:6px}
+.pj12-shadowbar .pj12-btn{min-height:40px;padding:6px 10px}
+/* 答錯/答對當下收合次要資訊（店員假名+中文、目標句），換一屏完整+場景可見；
+   進下一題自動恢復（class 由 scan 切換）。 */
+body.pj-wrong .dialogue-box div.items-start p.mt-0\.5,
+body.pj-wrong .dialogue-box .pj12-clerkzh,
+body.pj-wrong .dialogue-box>p,
+body.pj-correct .dialogue-box div.items-start p.mt-0\.5,
+body.pj-correct .dialogue-box .pj12-clerkzh,
+body.pj-correct .dialogue-box>p{display:none !important}
+/* 全元件自適應：短高度下標題/地圖/面板/結果卡一併精簡，字級 clamp 依 dvh */
+@media (max-height:800px){
+  .pj12-title{gap:6px;margin-top:4px}
+  .pj12-title .pj12-btn{min-height:42px;padding:7px 8px}
+  .pj12-mapbar{margin-bottom:4px}
+  .pj12-mapbar .pj12-btn{min-height:42px;padding:6px 3px}
+  .pj12-overlay{padding:8px}
+  .pj12-panel{max-height:94dvh;padding:12px}
+  .pj12-panel h2{font-size:clamp(17px,5vw,19px)}
+  .pj12-card{padding:8px 10px}
+  .pj12-sentence{padding:4px 0}
+  #pj-title-screen .pj-summary{margin-top:6px;padding:5px 10px}
+  #pj-title-screen .pj-reset{margin-top:8px;padding:7px 20px}
+  .pj-footer{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:700px){
+  :root{--pj-fs-clerk:clamp(14px,4.3vw,16px);--pj-fs-jp:clamp(13px,3.95vw,15px)}
+  body.pj-in-dialogue .dialogue-box{padding:7px 9px 8px}
+  #pj12-dock{margin-bottom:5px}
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{min-height:46px;padding:4px 8px}
+}
+
+/* 場景框加寬+標題列精簡（對話中），場景與文字寬度都受益 */
+body.pj-in-dialogue #root div[class*="mx-3"]{margin-left:6px;margin-right:6px;margin-bottom:6px}
+body.pj-in-dialogue #root>div>div:first-child{padding-top:6px;padding-bottom:2px}
+@media (max-width:380px){
+  :root{--pj-fs-jp:clamp(13px,3.9vw,14.5px);--pj-fs-clerk:clamp(14px,4.2vw,15.5px);
+    --pj-fs-sub:clamp(10px,3vw,11px)}
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]>span.font-pixel{
+    width:22px;height:22px;flex-basis:22px}
+}
+body.pj-wrong .dialogue-box{padding-top:6px;padding-bottom:7px}
+body.pj-wrong #pj12-dock{margin-bottom:4px}
+body.pj-wrong .dialogue-box>div.mt-2\.5{padding:5px 8px;margin-top:5px}
+body.pj-wrong #pj12-wrong .pj12-sentence{padding:1px 0}
+@media (max-height:700px){
+  body.pj-in-dialogue .dialogue-box>div.flex.flex-col{gap:4px;margin-top:5px}
+  body.pj-in-dialogue .dialogue-box>p{margin-top:4px;padding-top:4px}
+}

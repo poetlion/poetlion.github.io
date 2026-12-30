@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.1 enhancement layer.
+/* 賴恩的日本會話 v1.2.3 enhancement layer.
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -7,7 +7,7 @@
    wrong-answer NPC reaction + rescue phrases, speech-rate toggle. */
 (function () {
   "use strict";
-  var VERSION = "v1.2.1";
+  var VERSION = "v1.2.4";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -251,6 +251,81 @@
     panel.appendChild(actions2);
   }
 
+  /* ---------- title screen: continue / restart (v1.2.3) ---------- */
+  function saveSummary() {
+    var prog = progress();
+    var stars = prog.reduce(function (sum, r) {
+      var ratio = r.totalScore > 0 ? r.bestScore / r.totalScore : 0;
+      return sum + (ratio >= 0.9 ? 3 : ratio >= 0.65 ? 2 : ratio >= 0.4 ? 1 : 0);
+    }, 0);
+    var done = prog.filter(function (r) { return r.bestScore > 0; }).length;
+    var stamps = ROUTE.filter(stationDone).length;
+    var xp = 0, vocab = 0;
+    try {
+      var sv = JSON.parse(localStorage.getItem("poetlion-japanese-conversation-save-v1") || "null");
+      if (sv) { xp = sv.xp || 0; vocab = (sv.vocabCollected || []).length; }
+    } catch (e) {}
+    var cheats = Object.keys(state.cheats || {}).length;
+    var has = done > 0 || stamps > 0 || xp > 0 || vocab > 0 || cheats > 0 ||
+      Object.keys(state.noHint || {}).length > 0;
+    return { has: has, stars: stars, done: done, stamps: stamps, xp: xp, vocab: vocab, cheats: cheats };
+  }
+  function resetProgress() {
+    // Clear progress only; keep game settings, speech rate and push token.
+    var settings = null;
+    try {
+      var sv = JSON.parse(localStorage.getItem("poetlion-japanese-conversation-save-v1") || "null");
+      if (sv && sv.settings) settings = sv.settings;
+    } catch (e) {}
+    var rate = state.rate;
+    try {
+      localStorage.removeItem("poetlion-japanese-conversation-progress-v1");
+      localStorage.removeItem(KEY);
+      localStorage.setItem("poetlion-japanese-conversation-save-v1", JSON.stringify({
+        version: 1,
+        settings: settings || { showKana: true, showZh: false, voiceOn: true, sfxOn: true, bgmOn: true },
+        xp: 0, bestStreak: 0, vocabCollected: [], lastLevel: "konbini"
+      }));
+      if (rate && rate !== "normal")
+        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [] }));
+    } catch (e) {}
+  }
+  function openResetConfirm(sum) {
+    var panel = openPanel("重新開始？",
+      "會清除：星星 " + sum.stars + " 顆、完成任務 " + sum.done + " 個、護照章 " + sum.stamps + "/6、" +
+      "我的小抄 " + sum.cheats + " 份、單字圖鑑 " + sum.vocab + " 個、經驗值與提示等級。" +
+      "會保留：發音／BGM 等設定、店員語速、通知設定。清除後無法復原。");
+    panel.parentElement.style.zIndex = "10000";
+    var actions = el("div", "pj12-actions");
+    actions.appendChild(btn("pj12-btn", "取消", closeOverlay));
+    var danger = btn("pj12-btn pj12-btn-danger", "確定清除，重新開始", function () {
+      resetProgress();
+      location.reload();
+    });
+    actions.appendChild(danger);
+    panel.appendChild(actions);
+  }
+  function injectTitleScreen() {
+    var screen = document.getElementById("pj-title-screen");
+    var start = document.getElementById("pj-start");
+    if (!screen || !start || document.getElementById("pj-title-summary")) return;
+    var sum = saveSummary();
+    var summary = el("div", "pj-summary"); summary.id = "pj-title-summary";
+    if (!sum.has) {
+      start.textContent = "▶ 開始";
+      summary.textContent = "第一次玩：走地圖、開口說，出國前先練一次";
+      start.insertAdjacentElement("afterend", summary);
+      return;
+    }
+    start.textContent = "▶ 接續進度";
+    summary.textContent = "護照章 " + sum.stamps + "/6・星星 " + sum.stars +
+      "・完成任務 " + sum.done + "/" + MISSIONS.length + (sum.cheats ? "・小抄 " + sum.cheats + " 份" : "");
+    start.insertAdjacentElement("afterend", summary);
+    var reset = btn("pj-reset", "重新開始", function () { openResetConfirm(saveSummary()); });
+    reset.id = "pj-title-reset";
+    summary.insertAdjacentElement("afterend", reset);
+  }
+
   /* ---------- screen injections ---------- */
   function injectTitle(startBtn) {
     var mission = recommendedMission();
@@ -279,7 +354,7 @@
       panel.insertAdjacentElement("beforebegin", bar);
     }
     var doneCount = ROUTE.filter(stationDone).length;
-    document.getElementById("pj12-map-route").textContent = "🧭 日本行護照 " + doneCount + "/6";
+    document.getElementById("pj12-map-route").textContent = "🧭 日本行 " + doneCount + "/6";
     missionBtns.forEach(function (b) {
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
       if (m && state.noHint[m.id] && !b.querySelector(".pj12-badge")) {
@@ -289,6 +364,8 @@
   }
   function dialogueBox() { return document.querySelector(".dialogue-box"); }
   function injectDock(mission) {
+    var box = dialogueBox();
+    if (!box) return;
     var dock = document.getElementById("pj12-dock");
     if (!dock) {
       dock = el("div"); dock.id = "pj12-dock";
@@ -303,8 +380,10 @@
         b.dataset.rate = pair[0]; rateSeg.appendChild(b);
       });
       dock.appendChild(hintSeg); dock.appendChild(rateSeg);
-      document.body.appendChild(dock);
     }
+    // v1.2.3: dock lives at the top inside the dialogue box (was position:fixed
+    // over the scene/header). React may recreate the box, so re-home if needed.
+    if (dock.parentElement !== box) box.insertBefore(dock, box.firstChild);
     dock.style.display = "flex";
     var lv = hintLevel(mission);
     dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
@@ -326,7 +405,7 @@
       var zhLine = b.querySelector(".pj12-zh");
       if (lv === 1 && data) {
         if (!zhLine) { zhLine = el("span", "pj12-zh"); b.querySelector("span.min-w-0") ? b.querySelector("span.min-w-0").appendChild(zhLine) : b.appendChild(zhLine); }
-        zhLine.textContent = data.zh; zhLine.style.display = "block";
+        zhLine.textContent = data.zh; zhLine.style.display = "";
       } else if (zhLine) zhLine.style.display = "none";
       var chip = b.querySelector(".pj12-listen");
       if (lv === 3 && data) {
@@ -372,12 +451,12 @@
     if (!expl) return;
     if (document.getElementById("pj12-wrong")) return;
     var card = el("div", "pj12-card"); card.id = "pj12-wrong";
-    card.appendChild(el("h3", null, "😕 " + mission.speaker + "歪著頭：「えっ？」"));
-    card.appendChild(el("p", null, "沒關係，出國聽不懂時就用求救句，再選一次就好："));
+    card.appendChild(el("h3", null, "😕 " + mission.speaker + "歪著頭：「えっ？」求救句："));
     card.appendChild(sentenceRow({ jp: "もう一度お願いします。", kana: "もういちどおねがいします。", zh: "請再說一次。" }));
     card.appendChild(sentenceRow({ jp: "ゆっくり話してください。", kana: "ゆっくりはなしてください。", zh: "請慢慢說。" }));
     boxChildOf(expl).insertAdjacentElement("afterend", card);
-    setTimeout(function () { card.scrollIntoView({ block: "nearest" }); }, 60);
+    document.body.classList.add("pj-wrong");
+    // v1.2.3: no scrollIntoView — card is sized to fit one screen with choices.
   }
   function injectShadow(mission) {
     var box = dialogueBox(); if (!box) return;
@@ -448,14 +527,25 @@
         if (e.children.length === 0 && e.textContent.indexOf("v1.0.0-pwa") >= 0)
           e.textContent = e.textContent.replace("v1.0.0-pwa", VERSION);
       });
+      injectTitleScreen();
       var startBtn = startButton();
       var missionBtns = buttons().filter(function (b) { return aria(b).indexOf("進入任務：") === 0; });
       var choiceBtns = buttons().filter(function (b) { return aria(b).indexOf("選項 ") === 0; });
       var isResult = document.body.innerText.indexOf("任務完成・得分") >= 0;
       var mission = currentMission();
+      // v1.2.3: the title quick-start box was appended outside React's tree and
+      // survived as an orphan flex item at the bottom of every screen (map and
+      // dialogue included), stealing ~98px. Remove it once START is gone; the
+      // map bar provides the same three entries. Same for a stale map bar.
       if (startBtn) injectTitle(startBtn);
+      else { var staleTitle = document.getElementById("pj12-title"); if (staleTitle) staleTitle.remove(); }
       if (missionBtns.length) injectMap(missionBtns);
+      else { var staleMap = document.getElementById("pj12-mapbar"); if (staleMap) staleMap.remove(); }
       var inDialogue = choiceBtns.length > 0 || !!findBtn(function (b) { return aria(b) === "再聽一次正解發音"; });
+      document.body.classList.toggle("pj-in-dialogue", inDialogue || isResult);
+      document.body.classList.toggle("pj-wrong", !!document.getElementById("pj12-wrong"));
+      var _box = dialogueBox();
+      document.body.classList.toggle("pj-correct", !!(_box && _box.textContent.indexOf("正解！") >= 0));
       var dock = document.getElementById("pj12-dock");
       if (inDialogue && !isResult) {
         injectDock(mission);
@@ -492,7 +582,8 @@
     speak: speak, navigateToMission: navigateToMission,
     openRoute: openRoute, openCheats: openCheats, openShadow: openShadow,
     recommended: function () { return recommendedMission().id; },
-    hintLevel: function () { return hintLevel(currentMission()); }
+    hintLevel: function () { return hintLevel(currentMission()); },
+    saveSummary: saveSummary, resetProgress: resetProgress
   };
   scan();
 })();
