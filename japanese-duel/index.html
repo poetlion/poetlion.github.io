@@ -598,6 +598,7 @@
  .pj-budgetrow{gap:4px}
  .pj-budgetrow .pj-bar span{font-size:9.5px}
 }
+@media(max-width:520px){.pj-top .pj-title{flex:1 1 calc(100% - 52px);min-width:0}.pj-top .pj-tgl{flex:1 1 17%;min-width:0;padding:4px 1px}}
 </style>
 </head>
 <body>
@@ -1131,19 +1132,121 @@ var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null
 var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
 var AC=null;
+
+/* v0.7.1 BGM：WebAudio 合成原創循環（地圖/戰鬥/魔王三氛圍），發音時降音 */
+var bgmOn=true;try{bgmOn=localStorage.getItem("poetlion-japanese-duel-bgm")!=="0";}catch(e){}
+var bgmMode="map",bgmGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmDucked=false,bgmStarted=false,bgmNoise=null;
+var BGM_TRACKS={
+ map:{bpm:112,vol:.050,leadType:"triangle",leadVol:.55,bassVol:.50,hatVol:.05,
+  lead:[72,0,76,79, 81,0,79,76, 74,0,76,79, 76,0,0,0, 72,0,76,79, 84,0,81,79, 76,74,72,74, 76,0,0,0],
+  bass:[48,0,55,0,53,0,60,0,48,0,55,0,55,0,59,0,48,0,55,0,53,0,60,0,50,0,57,0,55,0,59,0]},
+ battle:{bpm:132,vol:.055,leadType:"square",leadVol:.20,bassVol:.62,hatVol:.10,
+  lead:[69,0,69,72, 0,69,0,76, 74,0,72,74, 69,0,0,0, 69,0,69,72, 0,69,0,79, 76,74,72,74, 69,0,0,0],
+  bass:[45,45,0,45,48,0,45,0,43,43,0,43,47,0,43,0,41,41,0,41,45,0,41,0,43,43,0,43,47,50,47,43]},
+ boss:{bpm:146,vol:.060,leadType:"sawtooth",leadVol:.13,bassVol:.66,hatVol:.12,
+  lead:[74,0,73,74, 0,77,0,76, 74,0,73,74, 81,0,79,77, 74,0,73,74, 0,77,0,76, 74,73,70,73, 74,0,0,0],
+  bass:[38,38,38,0,38,0,41,38,36,36,36,0,36,0,40,36,34,34,34,0,34,0,38,34,36,36,40,43,41,40,38,36]}
+};
+function bgmFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function bgmNote(midi,t,dur,type,vol){
+ var o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.value=bgmFreq(midi);
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(Math.max(vol,0.0002),t+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+dur+0.02);
+}
+function bgmKick(t,vol){
+ var o=AC.createOscillator(),g=AC.createGain();
+ o.type="sine";o.frequency.setValueAtTime(130,t);
+ o.frequency.exponentialRampToValueAtTime(48,t+0.11);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+ o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+0.14);
+}
+function bgmHat(t,vol){
+ if(!bgmNoise){bgmNoise=AC.createBuffer(1,AC.sampleRate*0.05,AC.sampleRate);
+  var d=bgmNoise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ var src=AC.createBufferSource();src.buffer=bgmNoise;
+ var f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
+ var g=AC.createGain();g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.04);
+ src.connect(f);f.connect(g);g.connect(bgmGain);src.start(t);src.stop(t+0.05);
+}
+function bgmSchedule(){
+ if(!AC||!bgmGain)return;
+ var tr=BGM_TRACKS[bgmMode],stepDur=60/tr.bpm/2;
+ while(bgmNext<AC.currentTime+0.28){
+  var s=bgmStep%32,t=Math.max(bgmNext,AC.currentTime+0.01);
+  if(tr.lead[s])bgmNote(tr.lead[s],t,stepDur*1.8,tr.leadType,tr.leadVol);
+  if(tr.bass[s])bgmNote(tr.bass[s],t,stepDur*1.6,"triangle",tr.bassVol);
+  if(s%8===0||s%8===4)bgmKick(t,bgmMode==="map"?0.35:0.55);
+  if(s%2===1)bgmHat(t,tr.hatVol);
+  bgmStep++;bgmNext+=stepDur;
+ }
+}
+function bgmApplyGain(){
+ if(!AC||!bgmGain)return;
+ var tr=BGM_TRACKS[bgmMode];
+ var target=!bgmOn?0:(bgmDucked?tr.vol*0.15:tr.vol);
+ bgmGain.gain.cancelScheduledValues(AC.currentTime);
+ bgmGain.gain.setTargetAtTime(target,AC.currentTime,0.06);
+}
+function bgmStart(){
+ if(!bgmOn)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  if(!bgmGain){bgmGain=AC.createGain();bgmGain.gain.value=0;bgmGain.connect(AC.destination);}
+  if(!bgmTimer){bgmStep=0;bgmNext=AC.currentTime+0.06;bgmTimer=setInterval(bgmSchedule,80);bgmSchedule();}
+  bgmStarted=true;bgmApplyGain();
+ }catch(e){}
+}
+function bgmStop(){
+ if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+ bgmApplyGain();
+}
+function bgmSetMode(m){
+ if(m===bgmMode)return;
+ bgmMode=m;
+ if(AC&&bgmTimer){bgmStep=0;bgmNext=AC.currentTime+0.05;}
+ bgmApplyGain();
+}
+function bgmDuck(on){bgmDucked=!!on;bgmApplyGain();}
+document.addEventListener("pointerdown",function(){bgmStart();},true);
+document.addEventListener("keydown",function(){bgmStart();},true);
+document.addEventListener("visibilitychange",function(){
+ try{
+  if(document.hidden){if(AC&&AC.state==="running")AC.suspend();}
+  else if(bgmOn&&bgmStarted&&AC&&AC.state==="suspended")AC.resume();
+ }catch(e){}
+});
+window.addEventListener("pagehide",function(){try{if(AC&&AC.state==="running")AC.suspend();}catch(e){}});
+window.__pjBgm={info:function(){return{on:bgmOn,mode:bgmMode,playing:!!bgmTimer,ducked:bgmDucked,
+ gain:bgmGain?bgmGain.gain.value:0,ctx:AC?AC.state:"none",step:bgmStep};}};
+
 function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
 function speak(text){if(!voiceOn||!("speechSynthesis" in window)||!text)return;try{
- var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+ var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;
+ var holdUntil=Date.now()+Math.min(6000,Math.max(1200,text.length*200));
+ var unduck=function(){var wait=holdUntil-Date.now();
+  if(wait>50){setTimeout(unduck,wait);return;}
+  if(speechSynthesis.speaking){setTimeout(unduck,400);return;}
+  bgmDuck(false);};
+ u.onstart=function(){bgmDuck(true);};u.onend=unduck;u.onerror=unduck;
+ bgmDuck(true);speechSynthesis.cancel();speechSynthesis.speak(u);
+ setTimeout(unduck,Math.max(1200,text.length*320));
+ }catch(e){bgmDuck(false);}}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.0</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.1</p></div>'+
  '<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
+ '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-crt">CRT：'+(crtOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-fullscreen">'+(isFsActive()?"回復":"全螢幕")+'</button></div>';
@@ -1289,12 +1392,13 @@ function bindPush(){
 }
 function bindToggles(){
  root.querySelector("#pj-sound").onclick=function(){soundOn=!soundOn;render();};
+ root.querySelector("#pj-bgm").onclick=function(){bgmOn=!bgmOn;try{localStorage.setItem("poetlion-japanese-duel-bgm",bgmOn?"1":"0");}catch(e){}if(bgmOn)bgmStart();else bgmStop();render();};
  root.querySelector("#pj-voice").onclick=function(){voiceOn=!voiceOn;if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();render();};
  root.querySelector("#pj-crt").onclick=function(){crtOn=!crtOn;render();};
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.0）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.1）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→麥當勞→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費</b>，旅費歸零該站失敗重打。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1384,6 +1488,7 @@ function souvenirHTML(){
  '</div></div>';
 }
 function renderSelect(){
+ bgmSetMode("map");
  stopTimer();
  var expNeed=save.lv*100;
  var stampCount=LEVELS.filter(function(lv,i){return save.stamps[i];}).length;
@@ -1516,6 +1621,7 @@ function feedbackHTML(){
  '<button class="pj-tgl" id="pj-listen2">🔊 跟讀一次</button></div>';
 }
 function renderBattle(){
+ bgmSetMode(state.level>=LEVELS.length-1?"boss":"battle");
  var lv=LEVELS[state.level],mv=nextMove(state);
  var energy="";for(var i=0;i<3;i++)energy+='<i class="'+(i<state.energy?"on":"")+'"></i>';
  var skills='<button class="pj-skill ult'+(state.rage>=100&&!state.over?" ready":"")+'" id="pj-ult" title="'+(state.rage>=100?"怒氣滿了，可施放":"怒氣未滿（"+state.rage+"/100）")+'" '+(state.rage<100||state.over?"disabled":"")+'>🦁 獅吼日語衝擊<span class="pj-ultrage">怒氣 '+state.rage+'/100'+(state.rage>=100?" 可施放":"")+'</span></button>';
