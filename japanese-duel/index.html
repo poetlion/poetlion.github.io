@@ -617,7 +617,7 @@ var TYPE_QICON={"情境":"💬","聽力":"🎧","單字":"🃏","文法":"🧩"}
 var TYPE_TASK={"情境":"へんじは？","聽力":"きいて！","單字":"ことばは？","文法":"ならべて！"};
 /* 題目：opts[0] 為正解（UI 顯示時洗牌）；grammar 題 frags 為正確順序 */
 function Q(id,type,sit,prompt,kana,zh,opts,why){
- return {id:id,type:type,sit:sit,prompt:prompt,kana:kana,zh:zh,speak:prompt,
+ return {id:id,type:type,sit:sit,prompt:prompt,kana:kana,zh:zh,speak:(kana||prompt),
   opts:opts.map(function(o){return {jp:o[0],kana:o[1],zh:o[2]};}),why:why};}
 function G(id,sit,frags,zh,why){
  return {id:id,type:"文法",sit:sit,prompt:"",kana:"",zh:zh,speak:frags.join(""),
@@ -1133,7 +1133,7 @@ var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
 var AC=null;
 
-/* v0.7.2 BGM：WebAudio 合成原創循環（地圖/戰鬥/魔王三氛圍），發音時降音 */
+/* v0.7.3 BGM：WebAudio 合成原創循環（地圖/戰鬥/魔王三氛圍），發音時降音 */
 var bgmOn=true;try{bgmOn=localStorage.getItem("poetlion-japanese-duel-bgm")!=="0";}catch(e){}
 var bgmMode="map",bgmGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmDucked=false,bgmStarted=false,bgmNoise=null;
 var BGM_TRACKS={
@@ -1228,15 +1228,32 @@ function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||
  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+/* v0.7.3 發音修復：iOS Safari 在 cancel() 後同 tick 立即 speak() 會丟棄該句（聽力題按喇叭沒聲音根因）；
+   改為有播放中才 cancel 並延遲 90ms 再 speak；明確挑 ja-JP voice（voices 未載入時等 voiceschanged）；
+   TTS 一律假名輸入（Q speak 改用 kana）；START 點擊時先解鎖 speechSynthesis。 */
+var jaVoice=null,voiceUnlocked=false;
+function pickJaVoice(){try{var vs=speechSynthesis.getVoices()||[];
+ for(var i=0;i<vs.length;i++){if(/^ja([-_]|$)/i.test(vs[i].lang||"")){jaVoice=vs[i];break;}}}catch(e){}}
+if("speechSynthesis" in window){pickJaVoice();
+ try{speechSynthesis.addEventListener("voiceschanged",pickJaVoice);}catch(e){speechSynthesis.onvoiceschanged=pickJaVoice;}}
+window.__pjUnlockVoice=function(){if(voiceUnlocked||!("speechSynthesis" in window))return;voiceUnlocked=true;
+ try{pickJaVoice();var u=new SpeechSynthesisUtterance("　");u.lang="ja-JP";u.volume=0;
+  if(jaVoice)u.voice=jaVoice;speechSynthesis.speak(u);}catch(e){}};
 function speak(text){if(!voiceOn||!("speechSynthesis" in window)||!text)return;try{
- var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;
+ if(!jaVoice)pickJaVoice();
+ var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;u.volume=1;
+ if(jaVoice)u.voice=jaVoice;
  var holdUntil=Date.now()+Math.min(6000,Math.max(1200,text.length*200));
  var unduck=function(){var wait=holdUntil-Date.now();
   if(wait>50){setTimeout(unduck,wait);return;}
   if(speechSynthesis.speaking){setTimeout(unduck,400);return;}
   bgmDuck(false);};
  u.onstart=function(){bgmDuck(true);};u.onend=unduck;u.onerror=unduck;
- bgmDuck(true);speechSynthesis.cancel();speechSynthesis.speak(u);
+ bgmDuck(true);
+ try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
+ if(speechSynthesis.speaking||speechSynthesis.pending){
+  speechSynthesis.cancel();setTimeout(function(){try{speechSynthesis.speak(u);}catch(e){unduck();}},90);
+ }else{speechSynthesis.speak(u);}
  setTimeout(unduck,Math.max(1200,text.length*320));
  }catch(e){bgmDuck(false);}}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
@@ -1244,7 +1261,7 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.2</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.3</p></div>'+
  '<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
@@ -1398,7 +1415,7 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.2）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.3）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→麥當勞→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費</b>，旅費歸零該站失敗重打。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1720,7 +1737,7 @@ render();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 
-<!-- START 標題畫面 v0.7.2（系列首頁 /japanese/） -->
+<!-- START 標題畫面 v0.7.3（系列首頁 /japanese/） -->
 <style>
 #pj-title-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);
@@ -1754,7 +1771,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <button id="pj-start" type="button">▶ PRESS START</button>
- <div class="pj-ver">v0.7.2・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.3・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){
@@ -1767,6 +1784,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   var t=document.getElementById("pj-title-screen");t.classList.add("pj-hide");
   setTimeout(function(){t.remove();},320);
   if(typeof bgmStart==="function")bgmStart();
+  if(window.__pjUnlockVoice)window.__pjUnlockVoice();
  });
 })();
 </script>
