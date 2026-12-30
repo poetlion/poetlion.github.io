@@ -1,5 +1,5 @@
-// v0.7.4 原生 push SW：不依賴外部 importScripts，逐檔快取容錯（單檔 404 不拖垮 install）
-const CACHE="poetlion-japanese-duel-v074";
+// v0.7.5 原生 push SW：不依賴外部 importScripts，逐檔快取容錯（單檔 404 不拖垮 install）
+const CACHE="poetlion-japanese-duel-v075";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icons/icon.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE)
