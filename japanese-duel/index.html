@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>賴恩的日語情境對決｜獅人賴恩</title>
 <meta name="theme-color" content="#5fc0e8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -600,6 +600,16 @@
 }
 @media(max-width:520px){.pj-top .pj-title{flex:1 1 calc(100% - 52px);min-width:0}.pj-top .pj-tgl{flex:1 1 17%;min-width:0;padding:4px 1px}}
 </style>
+<style>html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
+<script>/* 鎖縮放：遊玩時雙擊/捏合不放大 */
+["gesturestart","gesturechange","gestureend"].forEach(function(t){
+ document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
+(function(){var last=0;document.addEventListener("touchend",function(e){
+ var now=Date.now();
+ if(now-last<320&&!(e.target.closest&&e.target.closest("button,a,input,select,textarea")))e.preventDefault();
+ last=now;},{passive:false});})();
+window.__zoomGuard=true;</script>
 </head>
 <body>
 <div id="poetlion-jp-game" class="poetlion-jp crt"></div>
@@ -1261,7 +1271,7 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.3</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.4</p></div>'+
  '<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
@@ -1415,7 +1425,7 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.3）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.4）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→麥當勞→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費</b>，旅費歸零該站失敗重打。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1771,7 +1781,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <button id="pj-start" type="button">▶ PRESS START</button>
- <div class="pj-ver">v0.7.3・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.4・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){

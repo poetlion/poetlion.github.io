@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>賴恩的日語自由行</title>
 <meta name="description" content="獅人賴恩的日語自由行系列：會話篇出發前演練、記憶篇一路過關斬將。跟賴恩去日本自由行，答對才能往下一站。">
 <meta name="theme-color" content="#0b2a4a">
@@ -64,6 +64,16 @@ footer .sp{flex:1}
 #pushmsg{font-size:11px;font-weight:800;color:#173a6b}
 @media (max-height:760px){h1{font-size:clamp(26px,8.5vw,36px)}body.started #hero{flex-basis:84px}.card{padding:9px 12px}.card p{font-size:12px}}
 </style>
+<style>html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
+<script>/* 鎖縮放：遊玩時雙擊/捏合不放大 */
+["gesturestart","gesturechange","gestureend"].forEach(function(t){
+ document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
+(function(){var last=0;document.addEventListener("touchend",function(e){
+ var now=Date.now();
+ if(now-last<320&&!(e.target.closest&&e.target.closest("button,a,input,select,textarea")))e.preventDefault();
+ last=now;},{passive:false});})();
+window.__zoomGuard=true;</script>
 </head>
 <body class="started">
 <div id="app">
@@ -98,7 +108,7 @@ footer .sp{flex:1}
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.2.0</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.1</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
