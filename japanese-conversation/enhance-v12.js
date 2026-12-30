@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.0 enhancement layer.
+/* 賴恩的日本會話 v1.2.1 enhancement layer.
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -7,7 +7,7 @@
    wrong-answer NPC reaction + rescue phrases, speech-rate toggle. */
 (function () {
   "use strict";
-  var VERSION = "v1.2.0";
+  var VERSION = "v1.2.1";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
