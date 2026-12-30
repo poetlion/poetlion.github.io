@@ -212,8 +212,8 @@ html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-a
   <div id="topbar">
     <a class="tbtn" href="../japanese/" title="系列首頁">← 首頁</a>
     <span class="chip" id="chipLv">Lv.0</span>
-    <span class="chip" id="chipCoin">🪙 0</span>
-    <span class="chip" id="chipPot">🧪 0</span>
+    <button class="chip" id="chipCoin" type="button" title="金幣說明">🪙 0</button>
+    <button class="chip" id="chipPot" type="button" title="藥水說明">🧪 0</button>
     <span class="sp"></span>
     <button class="tbtn" id="fontBtn" type="button" title="字體大小">字</button>
     <button class="tbtn" id="crtBtn" type="button" title="CRT 復古濾鏡">CRT</button>
@@ -691,7 +691,10 @@ function answer(btn,choice){
  if(B.kind==="review")trackReview(q,ok);
  $("hpEnemy").style.width=Math.max(0,B.enemyHp/B.enemyMax*100)+"%";
  $("hpParty").style.width=Math.max(0,B.partyHp)+"%";
- $("fb").innerHTML=(ok?"⭕ 答對！敵人 -20，🪙+10。":"❌ 答錯，隊伍 -14。")+"<br>"+q.fb;
+ var coinHint="";
+ if(ok&&!S.seenCoinHint){S.seenCoinHint=true;
+  coinHint="<br>🪙 第一次賺到金幣！答對 +10，存到 30 就能去商店買藥水（點上方金幣看說明）。";}
+ $("fb").innerHTML=(ok?"⭕ 答對！敵人 -20，🪙+10。":"❌ 答錯，隊伍 -14。")+"<br>"+q.fb+coinHint;
  $("fb").className="on";
  speak(q.speak);
  $("btnNext").style.display="";
@@ -780,15 +783,31 @@ function fusionInfo(){
 }
 function openShop(){
  var f=fusionInfo();
- showList("🛒 商店",[
-  {b:"🧪 藥水 ×1（目前 "+S.potions+"）",s:"刪去一個錯誤選項・🪙30",
+ showList("🛒 商店（🪙"+S.coins+"・🧪"+S.potions+"）",[
+  {b:"🪙 持有 "+S.coins,s:"答對 1 題 +10・BOSS 首通 +200・開局 60",btn:"說明",fn:openEconomy},
+  {b:"🧪 藥水 ×1（目前 "+S.potions+" 瓶）",s:"刪去一個錯誤選項・🪙30（答對 3 題賺回）",
    btn:"買",fn:function(){if(S.coins>=30){S.coins-=30;S.potions++;save();openShop();}}},
-  {b:"🔗 融合兌換（可換 "+f.available+" 瓶）",s:"會話任務 "+f.convDone+"＋記憶紀念品 "+f.souv+"<details><summary>說明</summary><small>唯讀那兩邊存檔，不會改動。</small></details>",
+  {b:"🔗 融合兌換（可換 "+f.available+" 瓶）",s:"會話篇完成任務 "+f.convDone+"/32＋記憶篇紀念品 "+f.souv+"/11，每 1 個換 1 瓶；只讀存檔不改動那兩邊",
    btn:"兌換",fn:function(){if(f.available>0){S.potions+=f.available;S.claimedFusion+=f.available;save();openShop();}}},
-  {b:"🪙 "+S.coins,s:"答對 +10・BOSS 首通 +200",btn:"",fn:null}
  ]);
 }
 /* ===== 狀態 ===== */
+
+/* ===== v0.2.1 貨幣說明：賺多少花多少算得出來 ===== */
+function openEconomy(){
+ var f=fusionInfo();
+ showList("🪙 金幣與藥水",[
+  {b:"🪙 持有金幣 "+S.coins,s:"開局就有 60，之後靠答題賺",btn:"",fn:null},
+  {b:"⚔️ 怎麼賺金幣",s:"野外/任務/BOSS 每答對 1 題 +10；BOSS 首通 +200。答錯不扣金幣",btn:"",fn:null},
+  {b:"🧪 藥水 "+S.potions+" 瓶・🪙30/瓶",s:"商店買，戰鬥中用：刪去一個錯誤選項（答對 3 題賺回一瓶）",btn:"商店",fn:openShop},
+  {b:"🔗 融合兌換（可換 "+f.available+" 瓶）",
+   s:"會話篇完成任務 "+f.convDone+"/32＋記憶篇紀念品 "+f.souv+"/11，每 1 個換 1 瓶藥水；只讀那兩邊存檔，不會改動星星與紀念品",
+   btn:"兌換",fn:openShop},
+  {b:"📊 經濟循環",s:"答對賺金幣 → 商店買藥水 → 藥水幫你答對更多題。金幣不用課金、不能買",btn:"",fn:null}
+ ]);
+}
+$("chipCoin").onclick=openEconomy;
+$("chipPot").onclick=openEconomy;
 function openStatus(){
  var f=fusionInfo(),m=masteredCount();
  var rows=[
