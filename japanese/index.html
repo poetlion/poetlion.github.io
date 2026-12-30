@@ -65,7 +65,7 @@ footer .sp{flex:1}
 @media (max-height:760px){h1{font-size:clamp(26px,8.5vw,36px)}body.started #hero{flex-basis:84px}.card{padding:9px 12px}.card p{font-size:12px}}
 </style>
 </head>
-<body>
+<body class="started">
 <div id="app">
   <div id="scene"><canvas id="bg" width="260" height="460"></canvas></div>
   <header>
@@ -74,7 +74,6 @@ footer .sp{flex:1}
     <div class="sub">跟賴恩去日本自由行，答對才能往下一站</div>
   </header>
   <div id="hero"><canvas id="ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
-  <div id="press"><button id="pressBtn" type="button">▶ PRESS START</button></div>
   <nav id="cards" aria-label="選擇遊戲">
     <a class="card conv" href="../japanese-conversation/">
       <div class="row"><div class="badge">🗣️</div>
@@ -99,7 +98,7 @@ footer .sp{flex:1}
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.1.0</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.0</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -153,7 +152,7 @@ function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).
  else{var mastered=countTrue(rpg.mastered);
   rpgEl.textContent="🐲 第1章"+(rpg.bossClear?"通關済":"挑戰中")+"・掌握 "+mastered+"/800 字";}
 })();
-/* BGM：WebAudio 合成輕快旅行風，按 START 後才播 */
+/* BGM：WebAudio 合成輕快旅行風，第一次互動後播 */
 var bgmOn=true;try{bgmOn=localStorage.getItem("poetlion-japanese-series-bgm")!=="0";}catch(e){}
 var AC=null,bgmGain=null,bgmTimer=null,bgmStep=0,bgmNext=0;
 var LEAD=[72,0,76,79,81,0,79,76,74,0,76,79,76,0,0,0,72,0,76,79,84,0,81,79,76,74,72,74,76,0,0,0];
@@ -180,8 +179,8 @@ bgmBtn.onclick=function(){bgmOn=!bgmOn;try{localStorage.setItem("poetlion-japane
  bgmLabel();if(bgmOn&&document.body.classList.contains("started"))bgmStart();else bgmStop();};
 document.addEventListener("visibilitychange",function(){if(document.hidden)bgmStop();
  else if(document.body.classList.contains("started"))bgmStart();});
-document.getElementById("pressBtn").onclick=function(){
- document.body.classList.add("started");bgmStart();};
+/* 無 PRESS START：三卡直接顯示，第一次點任何地方啟動 BGM（iPhone 音訊規則） */
+document.addEventListener("pointerdown",function(){bgmStart();},{once:true});
 /* 推播：與兩款同一組（同一 GAS 入口、Topic 群發），裝置標記系列首頁 */
 var FIREBASE_CONFIG={apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"};
 var FCM_VAPID_KEY="BKNRv0wcJ47TmcwzmQcPWEFn33vAXaxkuUCPv3A1UOBCMqytssQoQFYYB3mrV0blZp6K1imuGTP-4zJzJabjY-Q";
