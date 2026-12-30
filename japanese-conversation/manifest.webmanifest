@@ -1,7 +1,7 @@
 {
   "name": "賴恩的日本會話",
   "short_name": "日本會話",
-  "description": "獅人賴恩陪你用日語完成生活會話任務：便利商店、麥當勞、行人與公車、HOTEL 旅店、澀谷站、機場，六主題 32 任務。",
+  "description": "獅人賴恩陪你用日語完成生活會話任務：便利商店、麥當勞、行人與公車、HOTEL 旅店、澀谷站、機場，六主題 32 任務。出國前先練一次。",
   "lang": "zh-Hant",
   "start_url": ".",
   "scope": ".",
@@ -11,10 +11,28 @@
   "background_color": "#0b1220",
   "icons": [
     {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

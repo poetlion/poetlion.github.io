@@ -1,0 +1,52 @@
+/* v1.2 enhancement layer — matches the game's dark RPG dialogue-box style */
+.pj12-btn{min-height:44px;padding:10px 14px;border-radius:10px;border:2px solid #4a6b94;background:#16283f;color:#fff;font-size:15px;font-weight:700;cursor:pointer;line-height:1.25}
+.pj12-btn:active{transform:translateY(1px)}
+.pj12-btn:focus-visible{outline:3px solid #f6c945;outline-offset:2px}
+.pj12-btn-gold{background:#f6c945;border-color:#fff3c4;color:#1a1405}
+.pj12-btn-green{background:#147a5c;border-color:#7be0bd;color:#fff}
+.pj12-btn[disabled]{opacity:.55;cursor:default}
+.pj12-title{width:min(320px,90vw);margin:6px auto 0;display:flex;flex-direction:column;gap:8px;position:relative;z-index:31}
+.pj12-title .pj12-row{display:flex;gap:8px}
+.pj12-title .pj12-row .pj12-btn{flex:1}
+.pj12-mapbar{display:flex;gap:6px;margin:0 2px 6px;position:relative;z-index:31}
+.pj12-mapbar .pj12-btn{flex:1;padding:8px 4px;font-size:14px}
+.pj12-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#f6c945;color:#1a1405;font-size:11px;font-weight:900;vertical-align:middle}
+#pj12-dock{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:45;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 16px);background:rgba(10,22,38,.94);border:2px solid #4a6b94;border-radius:12px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.pj12-seg{display:flex;align-items:center;gap:4px;color:#e8f1fc;font-size:13px;font-weight:700}
+.pj12-seg button{min-width:40px;min-height:40px;padding:6px 9px;border-radius:8px;border:2px solid #4a6b94;background:#16283f;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.pj12-seg button[aria-pressed="true"]{background:#f6c945;border-color:#fff3c4;color:#1a1405}
+.pj12-card{margin-top:10px;border:2px solid #f6c945;border-radius:12px;background:#122540;color:#fff;padding:12px;text-align:left}
+.pj12-card h3{margin:0 0 8px;font-size:16px;color:#ffd95e}
+.pj12-card p{margin:6px 0;font-size:14px;line-height:1.5;color:#e8f1fc}
+.pj12-sentence{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #33506f}
+.pj12-sentence:first-of-type{border-top:none}
+.pj12-sentence .pj12-jp{font-size:16px;font-weight:700;color:#fff}
+.pj12-sentence .pj12-zh2{font-size:13px;color:#c7d5e8}
+.pj12-speak{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:10px;border:2px solid #4a6b94;background:#1d3a5c;color:#fff;font-size:16px;cursor:pointer}
+.pj12-zh{display:block;font-size:12px;color:#ffd95e;margin-top:2px}
+.pj12-mask{visibility:hidden !important}
+.pj12-listen{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:44px;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:2px solid #f6c945;background:#1d3a5c;color:#fff;font-size:15px;font-weight:800;padding:0 8px;z-index:2}
+.pj12-overlay{position:fixed;inset:0;z-index:80;background:rgba(4,10,20,.78);display:flex;align-items:center;justify-content:center;padding:12px}
+.pj12-panel{width:min(440px,94vw);max-height:88dvh;overflow-y:auto;background:#0d1f36;border:3px solid #4a6b94;border-radius:16px;color:#fff;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.pj12-panel h2{margin:0 0 4px;font-size:20px;color:#ffd95e}
+.pj12-panel .pj12-sub{margin:0 0 12px;font-size:14px;color:#c7d5e8;line-height:1.5}
+.pj12-panel .pj12-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pj12-panel .pj12-actions .pj12-btn{flex:1}
+.pj12-station{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #33506f}
+.pj12-stamp{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:3px solid #7d93ad;color:#9fb4ca;transform:rotate(-8deg)}
+.pj12-stamp.done{background:#b91c1c;border-color:#fecaca;color:#fff}
+.pj12-station .pj12-st-name{font-size:16px;font-weight:800;color:#fff}
+.pj12-station .pj12-st-mission{font-size:13px;color:#c7d5e8}
+.pj12-status{min-height:24px;font-size:14px;color:#ffd95e;line-height:1.5;margin-top:10px}
+.pj12-recording{color:#ff9d9d !important;font-weight:800}
+.pj12-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:90;background:#122540;color:#fff;border:2px solid #f6c945;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.pj12-shadowbar{margin-top:10px;display:flex;align-items:center;gap:8px;border:2px solid #7be0bd;border-radius:12px;background:#0f2c26;color:#fff;padding:10px}
+.pj12-shadowbar .pj12-shadow-jp{flex:1;font-size:15px;font-weight:700;line-height:1.4}
+@media (max-width:380px){
+  .pj12-mapbar .pj12-btn{font-size:13px;padding:8px 2px}
+  #pj12-dock{top:calc(env(safe-area-inset-top,0px) + 60px);padding:5px;gap:4px}
+  .pj12-seg button{min-width:36px;padding:6px 6px;font-size:13px}
+  .pj12-seg{font-size:12px}
+}
+
+.pj12-title .pj12-btn{min-height:42px;padding:8px 10px}

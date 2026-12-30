@@ -1,0 +1,498 @@
+/* 賴恩的日本會話 v1.2.0 enhancement layer.
+   The original game ships as a bundled index.html (Space source removed),
+   so v1.1+v1.2 features live here and hook the game's DOM / localStorage
+   without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
+   Features: quick start, shadow recording, hint levels, cheat sheet,
+   PNG icons (via generate_icons.py), Japan-trip route + passport stamps,
+   wrong-answer NPC reaction + rescue phrases, speech-rate toggle. */
+(function () {
+  "use strict";
+  var VERSION = "v1.2.0";
+  var MISSIONS = window.__PJ_MISSIONS__ || [];
+  var byId = {}, byTitleZh = {};
+  MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
+  var LEVELS = {
+    airport: { name: "機場", mapLabel: "機場" },
+    shibuya: { name: "澀谷站", mapLabel: "澀谷站" },
+    hotel: { name: "旅店", mapLabel: "旅店" },
+    konbini: { name: "便利商店", mapLabel: "便利商店" },
+    mcdonald: { name: "麥當勞", mapLabel: "麥當勞" },
+    machi: { name: "行人與公車", mapLabel: "行人公車" }
+  };
+  var ROUTE = ["airport", "shibuya", "hotel", "konbini", "mcdonald", "machi"];
+  var KEY = "poetlion-japanese-conversation-v12";
+  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [] };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function progress() {
+    try { return JSON.parse(localStorage.getItem("poetlion-japanese-conversation-progress-v1") || "[]"); } catch (e) { return []; }
+  }
+  function progOf(id) { return progress().find(function (r) { return r.scenarioId === id; }) || null; }
+  function completed(id) { var p = progOf(id); return !!(p && p.bestScore > 0); }
+  function plays(id) { var p = progOf(id); return p ? (p.plays || 0) : 0; }
+
+  /* ---------- speech (rate toggle applies to game + our lines) ---------- */
+  function rateValue() { return state.rate === "slow" ? 0.62 : 0.9; }
+  if ("speechSynthesis" in window && !window.__pjSpeakWrapped) {
+    window.__pjSpeakWrapped = true;
+    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function (utt) {
+      try { utt.rate = rateValue(); } catch (e) {}
+      window.__pjLastRate = utt.rate; window.__pjLastSpoken = utt.text;
+      return origSpeak(utt);
+    };
+  }
+  function speak(jp, kana) {
+    if (!("speechSynthesis" in window)) { toast("這個瀏覽器不支援發音"); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(kana || jp);
+    u.lang = "ja-JP"; u.rate = rateValue();
+    try {
+      var v = window.speechSynthesis.getVoices().find(function (x) { return (x.lang || "").toLowerCase().indexOf("ja") === 0; });
+      if (v) u.voice = v;
+    } catch (e) {}
+    window.speechSynthesis.speak(u);
+  }
+
+  /* ---------- small helpers ---------- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function buttons() { return Array.prototype.slice.call(document.querySelectorAll("button")); }
+  function findBtn(pred) { return buttons().find(pred); }
+  function aria(b) { return (b && b.getAttribute("aria-label")) || ""; }
+  function startButton() { return findBtn(function (b) { return b.innerText.indexOf("START") >= 0 || b.innerText.indexOf("つづきから") >= 0; }); }
+  function toast(msg) {
+    var old = document.querySelector(".pj12-toast"); if (old) old.remove();
+    var t = el("div", "pj12-toast", msg); document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+  function waitFor(fn, timeout) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function poll() {
+        var v = null; try { v = fn(); } catch (e) {}
+        if (v) return resolve(v);
+        if (Date.now() - t0 > (timeout || 9000)) return resolve(null);
+        setTimeout(poll, 120);
+      })();
+    });
+  }
+
+  /* ---------- mission / route logic ---------- */
+  function stationMissions(level) { return MISSIONS.filter(function (m) { return m.level === level; }); }
+  function stationDone(level) {
+    if (state.stamps[level]) return true;
+    return stationMissions(level).some(function (m) { return completed(m.id); });
+  }
+  function nextStationMission(level) {
+    var list = stationMissions(level);
+    return list.find(function (m) { return !completed(m.id); }) || list[0];
+  }
+  function recommendedMission() {
+    for (var i = 0; i < ROUTE.length; i++) if (!stationDone(ROUTE[i])) return nextStationMission(ROUTE[i]);
+    return MISSIONS.find(function (m) { return !completed(m.id); }) || MISSIONS[0];
+  }
+  function currentMission() {
+    if (state.currentMissionId && byId[state.currentMissionId]) return byId[state.currentMissionId];
+    return recommendedMission();
+  }
+  function hintLevel(mission) {
+    var h = state.hint[mission.id];
+    if (h && h.level) return h.level;
+    return Math.min(3, plays(mission.id) + 1);
+  }
+  function setHint(mission, level, manual) {
+    state.hint[mission.id] = { level: level, manual: !!manual };
+    if (state.run && state.run.missionId === mission.id) state.run.level = level;
+    save(); scan();
+  }
+
+  async function navigateToMission(mission) {
+    if (!mission) return;
+    state.currentMissionId = mission.id; save();
+    closeOverlay();
+    var start = startButton();
+    if (start) { start.click(); await waitFor(function () { return findBtn(function (b) { return aria(b).indexOf("進入任務：") === 0; }); }); }
+    var exit = findBtn(function (b) { return aria(b).indexOf("出口：離開這一關") === 0; });
+    var inDialogue = findBtn(function (b) { return aria(b).indexOf("選項 ") === 0; });
+    if (exit && !inDialogue && !findBtn(function (b) { return aria(b).indexOf("進入任務：") === 0; })) {
+      exit.click();
+      await waitFor(function () { return findBtn(function (b) { return aria(b).indexOf("進入任務：") === 0; }); });
+    }
+    var levelBtn = findBtn(function (b) { return aria(b).indexOf("前往" + LEVELS[mission.level].mapLabel) === 0; });
+    if (levelBtn) levelBtn.click();
+    var missionBtn = await waitFor(function () {
+      return findBtn(function (b) { return aria(b).indexOf("進入任務：" + mission.titleZh) === 0; });
+    }, 12000);
+    if (!missionBtn) { toast("找不到任務「" + mission.titleZh + "」，請從地圖進入"); return; }
+    missionBtn.click();
+    var startLabel = await waitFor(function () {
+      return findBtn(function (b) { return b.innerText.indexOf(mission.startLabel) >= 0; });
+    });
+    if (startLabel) startLabel.click();
+    await waitFor(function () { return findBtn(function (b) { return aria(b).indexOf("選項 ") === 0; }); });
+    scan();
+  }
+
+  /* ---------- overlays ---------- */
+  function closeOverlay() { var o = document.querySelector(".pj12-overlay"); if (o) o.remove(); }
+  function openPanel(title, sub) {
+    closeOverlay();
+    var overlay = el("div", "pj12-overlay");
+    var panel = el("div", "pj12-panel");
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", title);
+    panel.appendChild(el("h2", null, title));
+    if (sub) panel.appendChild(el("p", "pj12-sub", sub));
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) closeOverlay(); });
+    document.body.appendChild(overlay);
+    return panel;
+  }
+  function sentenceRow(s) {
+    var row = el("div", "pj12-sentence");
+    var sp = btn("pj12-speak", "🔊", function () { speak(s.jp, s.kana); });
+    sp.setAttribute("aria-label", "發音：" + s.jp);
+    var mid = el("div"); mid.style.flex = "1";
+    mid.appendChild(el("div", "pj12-jp", s.jp));
+    mid.appendChild(el("div", "pj12-zh2", s.zh));
+    row.appendChild(sp); row.appendChild(mid);
+    return row;
+  }
+  function openCheats() {
+    var panel = openPanel("我的小抄", "任務完成時存下的關鍵句，點 🔊 聽發音，出國前打開複習。");
+    var ids = Object.keys(state.cheats);
+    if (!ids.length) panel.appendChild(el("p", "pj12-sub", "還沒有小抄。完成一個任務後，在完成畫面按「存入我的小抄」。"));
+    ids.forEach(function (id) {
+      var c = state.cheats[id];
+      panel.appendChild(el("h3", null, c.titleZh + "（" + (LEVELS[c.level] ? LEVELS[c.level].name : c.level) + "）"));
+      c.sentences.forEach(function (s) { panel.appendChild(sentenceRow(s)); });
+    });
+    var actions = el("div", "pj12-actions");
+    actions.appendChild(btn("pj12-btn pj12-btn-gold", "關閉", closeOverlay));
+    panel.appendChild(actions);
+  }
+  function openRoute() {
+    var doneCount = ROUTE.filter(stationDone).length;
+    var panel = openPanel("一趟日本行", "機場 → 澀谷站 → 旅店 → 便利商店 → 麥當勞 → 行人與公車。完成每站一個任務就蓋護照章（已蓋 " + doneCount + " / 6）。");
+    ROUTE.forEach(function (level, idx) {
+      var done = stationDone(level);
+      var mission = nextStationMission(level);
+      var row = el("div", "pj12-station");
+      row.appendChild(el("div", "pj12-stamp" + (done ? " done" : ""), done ? "済" : "未"));
+      var mid = el("div"); mid.style.flex = "1";
+      mid.appendChild(el("div", "pj12-st-name", (idx + 1) + ". " + LEVELS[level].name + (done ? "・已蓋章" : "")));
+      mid.appendChild(el("div", "pj12-st-mission", done && completed(mission.id) ? "本站任務已完成" : "推薦任務：" + mission.titleZh));
+      row.appendChild(mid);
+      row.appendChild(btn("pj12-btn", "進入任務", function () { navigateToMission(mission); }));
+      panel.appendChild(row);
+    });
+    var actions = el("div", "pj12-actions");
+    var next = ROUTE.find(function (l) { return !stationDone(l); });
+    if (next) actions.appendChild(btn("pj12-btn pj12-btn-gold", "前往下一站：" + LEVELS[next].name, function () { navigateToMission(nextStationMission(next)); }));
+    else actions.appendChild(btn("pj12-btn pj12-btn-gold", "六站全蓋章，旅途愉快！", closeOverlay));
+    actions.appendChild(btn("pj12-btn", "關閉", closeOverlay));
+    panel.appendChild(actions);
+  }
+
+  /* ---------- shadow recording ---------- */
+  function openShadow(sentence) {
+    var panel = openPanel("跟讀練習", "先聽範例，再錄自己的聲音回放對照。錄音只留在這台裝置，不會上傳。");
+    panel.appendChild(sentenceRow(sentence));
+    var status = el("div", "pj12-status", "準備好了就按「開始錄音」。");
+    status.setAttribute("aria-live", "polite");
+    var recorder = null, chunks = [], audioUrl = null, stream = null;
+    var recordBtn, playBtn;
+    function setStatus(msg, recording) { status.textContent = msg; status.className = "pj12-status" + (recording ? " pj12-recording" : ""); }
+    function stopTracks() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+    recordBtn = btn("pj12-btn pj12-btn-green", "● 開始錄音", async function () {
+      if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        setStatus("這個瀏覽器不支援錄音（或需要 HTTPS）。沒關係，先大聲跟讀一次，再按「聽範例」對照。");
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        setStatus("麥克風權限被拒絕或無法使用。請在瀏覽器設定允許麥克風，或先大聲跟讀、聽範例對照，不會卡關。");
+        return;
+      }
+      chunks = [];
+      try { recorder = new MediaRecorder(stream); } catch (e) {
+        stopTracks(); setStatus("這個瀏覽器不支援錄音格式。先大聲跟讀一次，再聽範例對照。"); return;
+      }
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () {
+        stopTracks();
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+        playBtn.disabled = false;
+        recordBtn.textContent = "● 再錄一次";
+        setStatus("錄好了！按「回放我的錄音」聽聽看，再跟範例比一比。");
+      };
+      recorder.start();
+      recordBtn.textContent = "■ 停止錄音";
+      setStatus("錄音中…大聲唸出來吧！唸完按「停止錄音」。", true);
+    });
+    playBtn = btn("pj12-btn", "▶ 回放我的錄音", function () {
+      if (audioUrl) { var a = new Audio(audioUrl); a.play().catch(function () { setStatus("回放失敗，請再錄一次。"); }); }
+    });
+    playBtn.disabled = true;
+    var actions = el("div", "pj12-actions");
+    actions.appendChild(btn("pj12-btn", "🔊 聽範例", function () { speak(sentence.jp, sentence.kana); }));
+    actions.appendChild(recordBtn);
+    actions.appendChild(playBtn);
+    panel.appendChild(status);
+    panel.appendChild(actions);
+    var actions2 = el("div", "pj12-actions");
+    actions2.appendChild(btn("pj12-btn pj12-btn-gold", "完成，繼續任務", function () {
+      if (recorder && recorder.state === "recording") recorder.stop();
+      stopTracks(); closeOverlay();
+    }));
+    panel.appendChild(actions2);
+  }
+
+  /* ---------- screen injections ---------- */
+  function injectTitle(startBtn) {
+    var mission = recommendedMission();
+    var box = document.getElementById("pj12-title");
+    if (!box) {
+      box = el("div", "pj12-title"); box.id = "pj12-title";
+      var quick = btn("pj12-btn pj12-btn-gold", "", function () { navigateToMission(recommendedMission()); });
+      quick.id = "pj12-quick";
+      var row = el("div", "pj12-row");
+      row.appendChild(btn("pj12-btn", "🧭 一趟日本行", openRoute));
+      row.appendChild(btn("pj12-btn", "📒 我的小抄", openCheats));
+      box.appendChild(quick); box.appendChild(row);
+      startBtn.parentElement.parentElement.appendChild(box);
+    }
+    document.getElementById("pj12-quick").textContent = "⚡ 直接開始：" + mission.titleZh + "（" + LEVELS[mission.level].name + "）";
+  }
+  function injectMap(missionBtns) {
+    if (!document.getElementById("pj12-mapbar")) {
+      var grid = missionBtns[0].parentElement;
+      var panel = grid.parentElement;
+      var bar = el("div", "pj12-mapbar"); bar.id = "pj12-mapbar";
+      var routeBtn = btn("pj12-btn", "", openRoute); routeBtn.id = "pj12-map-route";
+      bar.appendChild(routeBtn);
+      bar.appendChild(btn("pj12-btn", "📒 我的小抄", openCheats));
+      bar.appendChild(btn("pj12-btn pj12-btn-gold", "⚡ 直接開始", function () { navigateToMission(recommendedMission()); }));
+      panel.insertAdjacentElement("beforebegin", bar);
+    }
+    var doneCount = ROUTE.filter(stationDone).length;
+    document.getElementById("pj12-map-route").textContent = "🧭 日本行護照 " + doneCount + "/6";
+    missionBtns.forEach(function (b) {
+      var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
+      if (m && state.noHint[m.id] && !b.querySelector(".pj12-badge")) {
+        b.appendChild(el("span", "pj12-badge", "無提示★"));
+      }
+    });
+  }
+  function dialogueBox() { return document.querySelector(".dialogue-box"); }
+  function injectDock(mission) {
+    var dock = document.getElementById("pj12-dock");
+    if (!dock) {
+      dock = el("div"); dock.id = "pj12-dock";
+      var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "提示"));
+      [1, 2, 3].forEach(function (lv) {
+        var b = btn("", "Lv" + lv, function () { setHint(currentMission(), lv, true); toast(lv === 1 ? "提示 Lv1：中文＋假名齊全" : lv === 2 ? "提示 Lv2：藏中文" : "提示 Lv3：只聽聲音，完成有額外星星"); });
+        b.dataset.hint = lv; hintSeg.appendChild(b);
+      });
+      var rateSeg = el("div", "pj12-seg"); rateSeg.appendChild(el("span", null, "語速"));
+      [["normal", "正常"], ["slow", "慢速"]].forEach(function (pair) {
+        var b = btn("", pair[1], function () { state.rate = pair[0]; save(); scan(); toast(pair[0] === "slow" ? "店員語速：慢速" : "店員語速：正常"); });
+        b.dataset.rate = pair[0]; rateSeg.appendChild(b);
+      });
+      dock.appendChild(hintSeg); dock.appendChild(rateSeg);
+      document.body.appendChild(dock);
+    }
+    dock.style.display = "flex";
+    var lv = hintLevel(mission);
+    dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
+    dock.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rate === state.rate)); });
+  }
+  function applyHints(mission, choiceBtns) {
+    var lv = hintLevel(mission);
+    if (!state.run || state.run.missionId !== mission.id) {
+      state.run = { missionId: mission.id, level: lv, startedPlays: plays(mission.id) }; save();
+    }
+    choiceBtns.forEach(function (b) {
+      var jp = aria(b).replace(/^選項 [ABC]：/, "");
+      var data = mission.choices.find(function (c) { return c.jp === jp; });
+      var spans = b.querySelectorAll("span span, span");
+      var textSpans = Array.prototype.slice.call(b.querySelectorAll("span")).filter(function (s) {
+        return s.children.length === 0 && (s.textContent === jp || (data && s.textContent === data.kana));
+      });
+      textSpans.forEach(function (s) { s.classList.toggle("pj12-mask", lv === 3); });
+      var zhLine = b.querySelector(".pj12-zh");
+      if (lv === 1 && data) {
+        if (!zhLine) { zhLine = el("span", "pj12-zh"); b.querySelector("span.min-w-0") ? b.querySelector("span.min-w-0").appendChild(zhLine) : b.appendChild(zhLine); }
+        zhLine.textContent = data.zh; zhLine.style.display = "block";
+      } else if (zhLine) zhLine.style.display = "none";
+      var chip = b.querySelector(".pj12-listen");
+      if (lv === 3 && data) {
+        b.style.position = "relative";
+        if (!chip) {
+          chip = el("span", "pj12-listen", "🔊 聽選項");
+          chip.setAttribute("role", "button"); chip.setAttribute("aria-label", "聽這個選項的發音");
+          chip.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); speak(data.jp, data.kana); }, true);
+          b.appendChild(chip);
+        }
+      } else if (chip) chip.remove();
+    });
+    // clerk line: level1 add Chinese, level3 mask text (listen only)
+    var box = dialogueBox();
+    if (box) {
+      var clerk = mission.sentences.find(function (s) {
+        return Array.prototype.some.call(box.querySelectorAll("*"), function (e) { return e.children.length === 0 && e.textContent.trim() === s.clerkJp; });
+      });
+      if (clerk) {
+        Array.prototype.forEach.call(box.querySelectorAll("*"), function (e) {
+          if (e.children.length === 0 && (e.textContent.trim() === clerk.clerkJp || e.textContent.trim() === clerk.clerkKana)) {
+            e.classList.toggle("pj12-mask", lv === 3);
+            if (lv === 1 && e.textContent.trim() === clerk.clerkKana && !box.querySelector(".pj12-clerkzh")) {
+              var z = el("div", "pj12-zh pj12-clerkzh", clerk.clerkZh);
+              e.insertAdjacentElement("afterend", z);
+            }
+          }
+        });
+        if (lv !== 1) { var old = box.querySelector(".pj12-clerkzh"); if (old) old.remove(); }
+      }
+    }
+  }
+  function boxChildOf(node) {
+    var box = dialogueBox(); var e = node;
+    while (e && e.parentElement && e.parentElement !== box) e = e.parentElement;
+    return e;
+  }
+  function injectWrong(mission) {
+    var box = dialogueBox(); if (!box) return;
+    var expl = Array.prototype.slice.call(box.querySelectorAll("*")).filter(function (e) {
+      return e.textContent.indexOf("あれ？") >= 0 && e.textContent.indexOf("再選一次") >= 0;
+    }).sort(function (a, b) { return a.textContent.length - b.textContent.length; })[0];
+    if (!expl) return;
+    if (document.getElementById("pj12-wrong")) return;
+    var card = el("div", "pj12-card"); card.id = "pj12-wrong";
+    card.appendChild(el("h3", null, "😕 " + mission.speaker + "歪著頭：「えっ？」"));
+    card.appendChild(el("p", null, "沒關係，出國聽不懂時就用求救句，再選一次就好："));
+    card.appendChild(sentenceRow({ jp: "もう一度お願いします。", kana: "もういちどおねがいします。", zh: "請再說一次。" }));
+    card.appendChild(sentenceRow({ jp: "ゆっくり話してください。", kana: "ゆっくりはなしてください。", zh: "請慢慢說。" }));
+    boxChildOf(expl).insertAdjacentElement("afterend", card);
+    setTimeout(function () { card.scrollIntoView({ block: "nearest" }); }, 60);
+  }
+  function injectShadow(mission) {
+    var box = dialogueBox(); if (!box) return;
+    if (box.textContent.indexOf("正解！") < 0) return;
+    var correctBtn = buttons().find(function (b) { return aria(b).indexOf("選項 ") === 0 && b.innerText.indexOf("○") >= 0; });
+    if (!correctBtn) return;
+    var jp = aria(correctBtn).replace(/^選項 [ABC]：/, "");
+    var data = mission.sentences.find(function (s) { return s.jp === jp; }) || mission.choices.find(function (c) { return c.jp === jp; });
+    if (!data) return;
+    var existing = document.getElementById("pj12-shadow");
+    if (existing && existing.dataset.jp === jp) return;
+    if (existing) existing.remove();
+    var expl = Array.prototype.slice.call(box.querySelectorAll("*")).filter(function (e) {
+      return e.textContent.indexOf("正解！") >= 0;
+    }).sort(function (a, b) { return a.textContent.length - b.textContent.length; })[0];
+    var bar = el("div", "pj12-shadowbar"); bar.id = "pj12-shadow"; bar.dataset.jp = jp;
+    bar.appendChild(el("div", "pj12-shadow-jp", "🎤 跟讀這句：" + jp));
+    bar.appendChild(btn("pj12-btn pj12-btn-green", "開始跟讀", function () { openShadow(data); }));
+    if (expl) boxChildOf(expl).insertAdjacentElement("afterend", bar); else box.appendChild(bar);
+  }
+  function injectResult(mission) {
+    var replayBtn = findBtn(function (b) { return b.innerText.indexOf("再玩一次") >= 0; });
+    if (!replayBtn) return;
+    // process completion once per (mission, plays)
+    var key = mission.id + ":" + plays(mission.id);
+    var justStamped = false, justNoHint = false;
+    if (state.processed.indexOf(key) < 0 && plays(mission.id) > 0) {
+      state.processed.push(key);
+      if (!state.stamps[mission.level]) { state.stamps[mission.level] = true; justStamped = true; }
+      if (state.run && state.run.missionId === mission.id && state.run.level === 3 && !state.noHint[mission.id]) {
+        state.noHint[mission.id] = true; justNoHint = true;
+      }
+      state.hint[mission.id] = { level: Math.min(3, plays(mission.id) + 1), manual: false };
+      save();
+    }
+    if (document.getElementById("pj12-result")) return;
+    var card = el("div", "pj12-card"); card.id = "pj12-result";
+    card.style.margin = "10px 12px";
+    var notes = [];
+    if (stationDone(mission.level)) notes.push("🧭 護照章：" + LEVELS[mission.level].name + " 已蓋章（" + ROUTE.filter(stationDone).length + "/6）");
+    if (state.noHint[mission.id]) notes.push("★ 無提示完成獎勵星星已保存");
+    if (justStamped || justNoHint) notes.push("新獎勵入帳！");
+    card.appendChild(el("h3", null, "📒 本關三句小抄"));
+    if (notes.length) card.appendChild(el("p", null, notes.join("・")));
+    var three = mission.sentences.slice(0, 3);
+    three.forEach(function (s) { card.appendChild(sentenceRow(s)); });
+    var actions = el("div", "pj12-actions");
+    var already = !!state.cheats[mission.id];
+    var saveBtn = btn("pj12-btn pj12-btn-gold", already ? "✓ 已在我的小抄" : "存入我的小抄", function () {
+      state.cheats[mission.id] = { titleZh: mission.titleZh, level: mission.level, sentences: three, savedAt: Date.now() };
+      save(); saveBtn.textContent = "✓ 已在我的小抄"; toast("已存入我的小抄");
+    });
+    actions.appendChild(saveBtn);
+    actions.appendChild(btn("pj12-btn", "🧭 看日本行路線", openRoute));
+    card.appendChild(actions);
+    var container = replayBtn.parentElement;
+    if (container && container.querySelectorAll("button").length >= 2) container.insertAdjacentElement("beforebegin", card);
+    else replayBtn.insertAdjacentElement("beforebegin", card);
+  }
+
+  /* ---------- main scan ---------- */
+  var scanning = false;
+  function scan() {
+    if (scanning) return; scanning = true;
+    try {
+      // version text inside the bundle
+      document.querySelectorAll("span,div,p").forEach(function (e) {
+        if (e.children.length === 0 && e.textContent.indexOf("v1.0.0-pwa") >= 0)
+          e.textContent = e.textContent.replace("v1.0.0-pwa", VERSION);
+      });
+      var startBtn = startButton();
+      var missionBtns = buttons().filter(function (b) { return aria(b).indexOf("進入任務：") === 0; });
+      var choiceBtns = buttons().filter(function (b) { return aria(b).indexOf("選項 ") === 0; });
+      var isResult = document.body.innerText.indexOf("任務完成・得分") >= 0;
+      var mission = currentMission();
+      if (startBtn) injectTitle(startBtn);
+      if (missionBtns.length) injectMap(missionBtns);
+      var inDialogue = choiceBtns.length > 0 || !!findBtn(function (b) { return aria(b) === "再聽一次正解發音"; });
+      var dock = document.getElementById("pj12-dock");
+      if (inDialogue && !isResult) {
+        injectDock(mission);
+        applyHints(mission, choiceBtns);
+        injectWrong(mission);
+        injectShadow(mission);
+      } else if (dock) dock.style.display = "none";
+      if (isResult) {
+        var m2 = MISSIONS.find(function (m) { return document.body.innerText.indexOf(m.titleZh + "・得分") >= 0; }) || mission;
+        state.currentMissionId = m2.id;
+        injectResult(m2);
+      }
+    } catch (e) { /* enhancement must never break the game */ }
+    scanning = false;
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (b && aria(b).indexOf("進入任務：") === 0) {
+      var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
+      if (m) { state.currentMissionId = m.id; state.run = null; save(); }
+    }
+  }, true);
+  var timer = null;
+  function scheduleScan() {
+    if (timer) return; // throttle, not debounce: typewriter mutations must not starve scan
+    timer = setTimeout(function () { timer = null; scan(); }, 150);
+  }
+  new MutationObserver(scheduleScan)
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  setInterval(scan, 900);
+  window.__pjV12 = {
+    version: VERSION, missions: MISSIONS,
+    state: function () { return JSON.parse(JSON.stringify(state)); },
+    speak: speak, navigateToMission: navigateToMission,
+    openRoute: openRoute, openCheats: openCheats, openShadow: openShadow,
+    recommended: function () { return recommendedMission().id; },
+    hintLevel: function () { return hintLevel(currentMission()); }
+  };
+  scan();
+})();
