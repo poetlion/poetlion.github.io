@@ -33,7 +33,7 @@ h1 .hl{color:#b13e53}
 #hero{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;transition:flex .45s ease}
 #hero canvas{height:min(100%,340px);max-width:78vw;image-rendering:pixelated;animation:bob 1.6s steps(2) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-body.started #hero{flex:0 0 clamp(96px,17dvh,150px)}
+body.started #hero{flex:0 0 clamp(58px,10dvh,104px)}
 #press{position:relative;z-index:3;text-align:center;padding:10px 0 4px}
 #pressBtn{font:inherit;font-size:clamp(20px,6vw,26px);font-weight:900;letter-spacing:3px;color:#fff;background:#b13e53;
  border:4px solid #1d1206;box-shadow:0 6px 0 #1d1206;padding:12px 34px;cursor:pointer;animation:blink 1.1s steps(2) infinite}
@@ -43,12 +43,12 @@ body.started #press{display:none}
 #cards{position:relative;z-index:3;display:none;flex-direction:column;gap:10px;padding-top:8px}
 body.started #cards{display:flex}
 .card{display:block;text-decoration:none;color:#1d1206;background:#fff8ea;border:4px solid #1d1206;
- box-shadow:0 6px 0 #1d1206;padding:12px 14px}
+ box-shadow:0 6px 0 #1d1206;padding:9px 12px}
 .card:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
 .card .row{display:flex;align-items:center;gap:12px}
 .card .badge{flex:0 0 auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
  font-size:26px;border:3px solid #1d1206}
-.card.conv .badge{background:#2e9e6b}.card.duel .badge{background:#b13e53}
+.card.conv .badge{background:#2e9e6b}.card.duel .badge{background:#b13e53}.card.rpg .badge{background:#2456c8}
 .card h2{font-size:19px;font-weight:900}
 .card h2 small{font-size:12px;color:#b13e53;letter-spacing:1px;margin-left:6px}
 .card p{font-size:13px;font-weight:700;color:#4a3a28;margin-top:2px;line-height:1.45}
@@ -90,9 +90,16 @@ footer .sp{flex:1}
         <div class="go">▶</div></div>
       <span class="prog" id="progDuel">進度讀取中…</span>
     </a>
+    <a class="card rpg" href="../japanese-rpg/">
+      <div class="row"><div class="badge">🐲</div>
+        <div><h2>RPG 大冒險<small>全破學完 N5</small></h2>
+        <p>城鎮是文法章節、野外打單字怪，12 章 DLC 陸續更新。</p></div>
+        <div class="go">▶</div></div>
+      <span class="prog" id="progRpg">進度讀取中…</span>
+    </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.0.0</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.1.0</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -140,6 +147,11 @@ function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).
  var save=readJSON("poetlion-japanese-save-v05")||readJSON("poetlion-japanese-save-v04");
  if(!save){duelEl.textContent="尚未開始 — 點我開始旅程";}
  else{duelEl.textContent="済 蓋章 "+countTrue(save.stamps)+"/11・紀念品 "+countTrue(save.souvenirs)+"/11";}
+ var rpgEl=document.getElementById("progRpg");
+ var rpg=readJSON("poetlion-japanese-rpg-save-v01");
+ if(!rpg){rpgEl.textContent="尚未開始 — 第1章 はじめ町開放中";}
+ else{var mastered=countTrue(rpg.mastered);
+  rpgEl.textContent="🐲 第1章"+(rpg.bossClear?"通關済":"挑戰中")+"・掌握 "+mastered+"/800 字";}
 })();
 /* BGM：WebAudio 合成輕快旅行風，按 START 後才播 */
 var bgmOn=true;try{bgmOn=localStorage.getItem("poetlion-japanese-series-bgm")!=="0";}catch(e){}
