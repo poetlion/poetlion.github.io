@@ -61,7 +61,7 @@ h1 .hl{color:#ffd166}
 .npc span{font-size:10px;font-weight:900;background:#fff;border:2px solid #1d1206;border-radius:5px;padding:0 4px}
 #avatar{position:absolute;width:40px;height:40px;transform:translate(-50%,-100%);transition:left .35s,top .35s;z-index:4;pointer-events:none}
 #avatar canvas{image-rendering:pixelated;width:40px;height:40px}
-#townBar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+#townBar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
 #townBar .btn{padding:8px 2px;font-size:13px}
 #questLine{margin-top:6px;font-size:13px;font-weight:900}
 /* 對話 */
@@ -108,6 +108,26 @@ h2{margin:2px 0 8px;font-size:20px}
 #crt{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;
  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
 body.crt #crt{display:block}
+/* 世界地圖 */
+#worldMap{position:relative;flex:1;min-height:0;border:3px solid #1d1206;border-radius:10px;overflow:hidden;
+ background:linear-gradient(#8fd0f7 0 30%,#a8dcf5 30% 38%,#79b873 38% 100%)}
+#worldGrid{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:7px}
+.node{border:3px solid #1d1206;border-radius:10px;background:#fff8e7;box-shadow:0 3px 0 #1d1206;
+ font-weight:900;color:#173a6b;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0}
+.node .ic{font-size:clamp(18px,5.5vw,26px);line-height:1}
+.node .nm{font-size:12px;line-height:1.15;text-align:center}
+.node .ch{font-size:10px;color:#5a6b84}
+.node.locked{background:#cfd6cf;color:#7a857a;filter:grayscale(1);opacity:.72;box-shadow:none}
+.node.locked .ch{color:#8a948a}
+.node.done{background:#ffe9a8}
+.node .stamp{color:#c73e4e;font-size:11px}
+#worldHint{margin-top:6px;font-size:13px;font-weight:900;text-align:center;padding:7px}
+/* 對話鎖定 */
+#scrTown{position:relative}
+#mapLock{position:absolute;inset:0;z-index:20;display:none;background:rgba(11,42,74,.28);border-radius:10px}
+#mapLock.on{display:block}
+#dlg{position:relative;z-index:30}
+details small{color:#5a6b84;font-weight:700}
 @media (max-height:760px){.fighter canvas{width:82px;height:82px}.fighter.enemy canvas{width:94px;height:94px}
  #titleFaces canvas{width:76px;height:76px}h1{font-size:clamp(26px,8vw,36px)}}
 </style>
@@ -116,36 +136,42 @@ body.crt #crt{display:block}
 <div id="crt"></div>
 <div id="app">
   <div id="topbar">
-    <a class="tbtn" href="../japanese/">← 系列首頁</a>
+    <a class="tbtn" href="../japanese/" title="系列首頁">← 首頁</a>
     <span class="chip" id="chipLv">Lv.0</span>
     <span class="chip" id="chipCoin">🪙 0</span>
     <span class="chip" id="chipPot">🧪 0</span>
     <span class="sp"></span>
-    <button class="tbtn" id="fontBtn" type="button">字：標準</button>
-    <button class="tbtn" id="crtBtn" type="button">CRT：關</button>
-    <button class="tbtn" id="bgmBtn" type="button">🎵 開</button>
+    <button class="tbtn" id="fontBtn" type="button" title="字體大小">字</button>
+    <button class="tbtn" id="crtBtn" type="button" title="CRT 復古濾鏡">CRT</button>
+    <button class="tbtn" id="bgmBtn" type="button" title="背景音樂">🎵</button>
   </div>
   <div id="readiness" class="panel">
-    <div class="lab"><span>🎯 N5 準備度（覆蓋率估計）</span><span id="readyTxt">掌握 0/800 字</span></div>
+    <div class="lab"><span>🎯 N5 準備度</span><span id="readyTxt">0/800 字</span></div>
     <div class="bar"><i id="readyBar"></i></div>
   </div>
 
   <section class="screen on" id="scrTitle">
-    <span class="tag">POETLION 日語系列・第三款 RPG</span>
+    <span class="tag">日語大冒險 RPG</span>
     <h1>賴恩的<span class="hl">日語大冒險</span></h1>
-    <div class="sub">全破學完 N5・第 1 章 はじめ町</div>
+    <div class="sub">全破學完 N5</div>
     <div id="titleFaces">
       <canvas id="faceOldbookT" class="sm" width="16" height="16"></canvas>
       <canvas id="faceRyanT" width="16" height="16"></canvas>
       <canvas id="faceMingzhuT" class="sm" width="16" height="16"></canvas>
     </div>
     <button id="pressBtn" class="btn" type="button">▶ PRESS START</button>
-    <div class="ver">v0.1.0 第1章原型・進度存在這台裝置</div>
+    <div class="ver">v0.1.1・第1章 はじめ町</div>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <div class="ver" id="pushmsg"></div>
   </section>
 
+  <section class="screen" id="scrWorld">
+    <div id="worldMap"><div id="worldGrid"></div></div>
+    <div id="worldHint" class="panel">點亮的城鎮出發！</div>
+  </section>
+
   <section class="screen" id="scrTown">
+    <div id="mapLock"></div>
     <div id="townMap"></div>
     <div id="dlg" class="panel">
       <canvas id="dlgFace" width="16" height="16"></canvas>
@@ -154,10 +180,11 @@ body.crt #crt{display:block}
     </div>
     <div id="questLine" class="panel"></div>
     <div id="townBar">
-      <button class="btn" id="btnWild" type="button">🌿 野外遭遇</button>
-      <button class="btn" id="btnQuest" type="button">📋 任務板</button>
-      <button class="btn red" id="btnBoss" type="button">👑 城主 BOSS</button>
-      <button class="btn alt" id="btnStatus" type="button">🎒 狀態・融合</button>
+      <button class="btn alt" id="btnWorld" type="button">🗺 地圖</button>
+      <button class="btn" id="btnWild" type="button">🌿 野外</button>
+      <button class="btn" id="btnQuest" type="button">📋 任務</button>
+      <button class="btn red" id="btnBoss" type="button">👑 BOSS</button>
+      <button class="btn alt" id="btnStatus" type="button">🎒 狀態</button>
     </div>
   </section>
 
@@ -181,8 +208,8 @@ body.crt #crt{display:block}
       <div id="opts"></div>
       <div id="fb"></div>
       <div id="battleBar">
-        <button class="btn alt" id="btnSpeak" type="button">🔊 聽發音</button>
-        <button class="btn alt" id="btnPotion" type="button">🧪 藥水提示</button>
+        <button class="btn alt" id="btnSpeak" type="button">🔊 發音</button>
+        <button class="btn alt" id="btnPotion" type="button">🧪 提示</button>
         <button class="btn" id="btnNext" type="button" style="display:none">下一題 ▶</button>
         <button class="btn alt" id="btnFlee" type="button">逃跑</button>
       </div>
@@ -201,7 +228,7 @@ body.crt #crt{display:block}
 </div>
 <script>
 "use strict";
-var VERSION="0.1.0";
+var VERSION="0.1.1";
 var WORDS=[{"cat": "人物", "ch": 1, "disp": "私", "kana": "わたし", "zh": "我"}, {"cat": "人物", "ch": 1, "disp": "あなた", "kana": "あなた", "zh": "你"}, {"cat": "人物", "ch": 1, "disp": "彼", "kana": "かれ", "zh": "他"}, {"cat": "人物", "ch": 1, "disp": "彼女", "kana": "かのじょ", "zh": "她"}, {"cat": "職業", "ch": 1, "disp": "先生", "kana": "せんせい", "zh": "老師"}, {"cat": "職業", "ch": 1, "disp": "学生", "kana": "がくせい", "zh": "學生"}, {"cat": "職業", "ch": 1, "disp": "会社員", "kana": "かいしゃいん", "zh": "公司職員"}, {"cat": "職業", "ch": 1, "disp": "医者", "kana": "いしゃ", "zh": "醫生"}, {"cat": "職業", "ch": 1, "disp": "研究者", "kana": "けんきゅうしゃ", "zh": "研究員"}, {"cat": "職業", "ch": 1, "disp": "エンジニア", "kana": "エンジニア", "zh": "工程師"}, {"cat": "國籍", "ch": 1, "disp": "台湾人", "kana": "たいわんじん", "zh": "台灣人"}, {"cat": "國籍", "ch": 1, "disp": "日本人", "kana": "にほんじん", "zh": "日本人"}, {"cat": "國籍", "ch": 1, "disp": "アメリカ人", "kana": "アメリカじん", "zh": "美國人"}, {"cat": "國籍", "ch": 1, "disp": "韓国人", "kana": "かんこくじん", "zh": "韓國人"}, {"cat": "國籍", "ch": 1, "disp": "中国人", "kana": "ちゅうごくじん", "zh": "中國人"}, {"cat": "人物", "ch": 1, "disp": "友達", "kana": "ともだち", "zh": "朋友"}, {"cat": "家族", "ch": 1, "disp": "家族", "kana": "かぞく", "zh": "家人"}, {"cat": "家族", "ch": 1, "disp": "父", "kana": "ちち", "zh": "父親"}, {"cat": "家族", "ch": 1, "disp": "母", "kana": "はは", "zh": "母親"}, {"cat": "家族", "ch": 1, "disp": "兄", "kana": "あに", "zh": "哥哥"}, {"cat": "家族", "ch": 1, "disp": "姉", "kana": "あね", "zh": "姐姐"}, {"cat": "家族", "ch": 1, "disp": "弟", "kana": "おとうと", "zh": "弟弟"}, {"cat": "家族", "ch": 1, "disp": "妹", "kana": "いもうと", "zh": "妹妹"}, {"cat": "人物", "ch": 1, "disp": "子供", "kana": "こども", "zh": "小孩"}, {"cat": "人物", "ch": 1, "disp": "男", "kana": "おとこ", "zh": "男性"}, {"cat": "人物", "ch": 1, "disp": "女", "kana": "おんな", "zh": "女性"}, {"cat": "人物", "ch": 1, "disp": "人", "kana": "ひと", "zh": "人"}, {"cat": "人物", "ch": 1, "disp": "皆さん", "kana": "みなさん", "zh": "大家"}, {"cat": "疑問詞", "ch": 1, "disp": "誰", "kana": "だれ", "zh": "誰"}, {"cat": "疑問詞", "ch": 1, "disp": "何", "kana": "なん", "zh": "什麼"}, {"cat": "數字", "ch": 1, "disp": "一", "kana": "いち", "zh": "一"}, {"cat": "數字", "ch": 1, "disp": "二", "kana": "に", "zh": "二"}, {"cat": "數字", "ch": 1, "disp": "三", "kana": "さん", "zh": "三"}, {"cat": "數字", "ch": 1, "disp": "四", "kana": "よん", "zh": "四"}, {"cat": "數字", "ch": 1, "disp": "五", "kana": "ご", "zh": "五"}, {"cat": "數字", "ch": 1, "disp": "六", "kana": "ろく", "zh": "六"}, {"cat": "數字", "ch": 1, "disp": "七", "kana": "なな", "zh": "七"}, {"cat": "數字", "ch": 1, "disp": "八", "kana": "はち", "zh": "八"}, {"cat": "數字", "ch": 1, "disp": "九", "kana": "きゅう", "zh": "九"}, {"cat": "數字", "ch": 1, "disp": "十", "kana": "じゅう", "zh": "十"}, {"cat": "數字", "ch": 1, "disp": "百", "kana": "ひゃく", "zh": "百"}, {"cat": "數字", "ch": 1, "disp": "千", "kana": "せん", "zh": "千"}, {"cat": "數字", "ch": 1, "disp": "万", "kana": "まん", "zh": "萬"}, {"cat": "數字", "ch": 1, "disp": "円", "kana": "えん", "zh": "日圓"}, {"cat": "數字", "ch": 1, "disp": "歳", "kana": "さい", "zh": "歲"}, {"cat": "數字", "ch": 1, "disp": "年", "kana": "ねん", "zh": "年"}, {"cat": "場所", "ch": 1, "disp": "学校", "kana": "がっこう", "zh": "學校"}, {"cat": "場所", "ch": 1, "disp": "大学", "kana": "だいがく", "zh": "大學"}, {"cat": "場所", "ch": 1, "disp": "病院", "kana": "びょういん", "zh": "醫院"}, {"cat": "場所", "ch": 1, "disp": "銀行", "kana": "ぎんこう", "zh": "銀行"}, {"cat": "場所", "ch": 1, "disp": "郵便局", "kana": "ゆうびんきょく", "zh": "郵局"}, {"cat": "場所", "ch": 1, "disp": "図書館", "kana": "としょかん", "zh": "圖書館"}, {"cat": "場所", "ch": 1, "disp": "教室", "kana": "きょうしつ", "zh": "教室"}, {"cat": "教室", "ch": 1, "disp": "本", "kana": "ほん", "zh": "書"}, {"cat": "教室", "ch": 1, "disp": "辞書", "kana": "じしょ", "zh": "字典"}, {"cat": "教室", "ch": 1, "disp": "雑誌", "kana": "ざっし", "zh": "雜誌"}, {"cat": "教室", "ch": 1, "disp": "新聞", "kana": "しんぶん", "zh": "報紙"}, {"cat": "教室", "ch": 1, "disp": "ノート", "kana": "ノート", "zh": "筆記本"}, {"cat": "教室", "ch": 1, "disp": "鉛筆", "kana": "えんぴつ", "zh": "鉛筆"}, {"cat": "日常", "ch": 1, "disp": "かばん", "kana": "かばん", "zh": "包包"}, {"cat": "日常", "ch": 1, "disp": "時計", "kana": "とけい", "zh": "時鐘・手錶"}, {"cat": "日常", "ch": 1, "disp": "傘", "kana": "かさ", "zh": "雨傘"}, {"cat": "日常", "ch": 1, "disp": "鍵", "kana": "かぎ", "zh": "鑰匙"}, {"cat": "日常", "ch": 1, "disp": "電話", "kana": "でんわ", "zh": "電話"}, {"cat": "日常", "ch": 1, "disp": "車", "kana": "くるま", "zh": "車"}, {"cat": "教室", "ch": 1, "disp": "机", "kana": "つくえ", "zh": "桌子"}, {"cat": "教室", "ch": 1, "disp": "椅子", "kana": "いす", "zh": "椅子"}, {"cat": "日常", "ch": 1, "disp": "チョコレート", "kana": "チョコレート", "zh": "巧克力"}, {"cat": "日常", "ch": 1, "disp": "コーヒー", "kana": "コーヒー", "zh": "咖啡"}, {"cat": "語言", "ch": 1, "disp": "英語", "kana": "えいご", "zh": "英語"}, {"cat": "語言", "ch": 1, "disp": "日本語", "kana": "にほんご", "zh": "日語"}, {"cat": "日常", "ch": 1, "disp": "名前", "kana": "なまえ", "zh": "名字"}, {"cat": "國籍", "ch": 1, "disp": "国", "kana": "くに", "zh": "國家"}, {"cat": "場所", "ch": 1, "disp": "町", "kana": "まち", "zh": "鎮・城市"}, {"cat": "場所", "ch": 1, "disp": "部屋", "kana": "へや", "zh": "房間"}, {"cat": "場所", "ch": 1, "disp": "家", "kana": "いえ", "zh": "家"}, {"cat": "場所", "ch": 1, "disp": "会社", "kana": "かいしゃ", "zh": "公司"}, {"cat": "日常", "ch": 1, "disp": "仕事", "kana": "しごと", "zh": "工作"}, {"cat": "日常", "ch": 1, "disp": "旅行", "kana": "りょこう", "zh": "旅行"}, {"cat": "日常", "ch": 1, "disp": "桜", "kana": "さくら", "zh": "櫻花"}];
 var LESSONS=[
  {id:"wa",name:"〜は〜です",npc:"老書",face:"oldbook",jp:"わたしは ライオンです。",zh:"「A は B です」＝A 是 B。は 唸作 wa，是主題標記。例：我是獅人。"},
@@ -278,22 +305,22 @@ function refreshTop(){
  $("chipCoin").textContent="🪙 "+S.coins;
  $("chipPot").textContent="🧪 "+S.potions;
  var m=masteredCount();
- $("readyTxt").textContent="掌握 "+m+"/800 字・第1章 "+Math.min(m,80)+"/80";
+ $("readyTxt").textContent=m+"/800 字";
  $("readyBar").style.width=Math.min(100,m/800*100)+"%";
  document.body.classList.toggle("big",!!S.settings.big);
  document.body.classList.toggle("crt",!!S.settings.crt);
- $("fontBtn").textContent="字："+(S.settings.big?"大字":"標準");
- $("crtBtn").textContent="CRT："+(S.settings.crt?"開":"關");
- $("bgmBtn").textContent="🎵 "+(S.settings.bgm?"開":"關");
+ $("fontBtn").textContent=S.settings.big?"字・大":"字";
+ $("crtBtn").style.opacity=S.settings.crt?"1":".45";
+ $("bgmBtn").style.opacity=S.settings.bgm?"1":".45";
  $("questLine").innerHTML=questLineHTML();
 }
 function questLineHTML(){
  var les=LESSONS.filter(function(l){return S.lessons[l.id];}).length;
- if(S.bossClear)return "🏆 第1章通關！明珠姐入隊。第2章 これそれ港 — DLC 即將更新，敬請期待。";
- return "📜 目標：跟 NPC 學文法（"+les+"/6）→ 任務板（"+S.questDone+"/20）→ 野外遭遇（"+Object.keys(S.wildSeen).length+"/40）→ 城主 BOSS";
+ if(S.bossClear)return "🏆 第1章通關済・第2章 DLC 即將更新";
+ return "📜 招式 "+les+"/6 → 任務 "+S.questDone+"/20 → 👑 BOSS";
 }
 /* ===== 畫面切換 ===== */
-function show(id){["scrTitle","scrTown","scrBattle","scrList"].forEach(function(s){$(s).classList.toggle("on",s===id);});}
+function show(id){["scrTitle","scrWorld","scrTown","scrBattle","scrList"].forEach(function(s){$(s).classList.toggle("on",s===id);});}
 /* ===== TTS：鐵則一律假名 ===== */
 function speak(kana){try{
  if(!window.speechSynthesis)return;
@@ -325,58 +352,93 @@ function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
 function duckBgm(ms){duckUntil=Date.now()+ms;}
 /* ===== 城鎮地圖 ===== */
 var LOCS=[
- {id:"inn",label:"🏨 旅店・複習",x:18,y:30,act:openInn},
+ {id:"inn",label:"🏨 旅店",x:18,y:30,act:openInn},
  {id:"shop",label:"🛒 商店",x:50,y:22,act:openShop},
- {id:"board",label:"📋 任務板",x:82,y:30,act:startQuest},
- {id:"castle",label:"👑 城主館",x:50,y:52,act:startBoss},
+ {id:"board",label:"📋 任務",x:82,y:30,act:startQuest},
+ {id:"castle",label:"👑 城主",x:50,y:52,act:startBoss},
  {id:"wild",label:"🌿 野外",x:16,y:76,act:startWild},
- {id:"exit",label:"🚧 第2章 DLC",x:84,y:76,act:dlcPreview}
+ {id:"exit",label:"🚧 出口",x:84,y:76,act:dlcPreview}
 ];
 var NPCS=[
  {name:"老書",face:"oldbook",x:36,y:66,lessons:["wa","ja","no"]},
  {name:"明珠姐",face:"mingzhu",x:64,y:66,lessons:["mo","ka","dare"]},
- {name:"村民・たなか",face:"npc1",x:26,y:50,talk:"たなかさんは かいしゃいんです。"},
- {name:"村民・やまだ",face:"npc2",x:74,y:50,talk:"やまださんも がくせいです。"}
+ {name:"たなか",face:"npc1",x:26,y:50,talk:"たなかさんは かいしゃいんです。"},
+ {name:"やまだ",face:"npc2",x:74,y:50,talk:"やまださんも がくせいです。"}
 ];
 function buildTown(){
  var map=$("townMap");map.innerHTML='<div class="road" style="left:44%;top:0;width:12%;height:100%"></div>'+
   '<div class="road" style="left:0;top:60%;width:100%;height:11%"></div>';
  LOCS.forEach(function(l){var b=document.createElement("button");b.className="bld";b.type="button";
   b.style.left=l.x+"%";b.style.top=l.y+"%";b.innerHTML='<span class="roof">'+l.label.split(" ")[0]+'</span>'+l.label.split(" ").slice(1).join(" ");
-  b.onclick=function(){moveAvatar(l.x,l.y+9);setTimeout(l.act,380);};map.appendChild(b);});
+  b.onclick=function(){if(dialogOpen())return;moveAvatar(l.x,l.y+9);setTimeout(l.act,380);};map.appendChild(b);});
  NPCS.forEach(function(n,i){var b=document.createElement("button");b.className="npc";b.type="button";
   b.style.left=n.x+"%";b.style.top=n.y+"%";
   b.innerHTML='<canvas width="16" height="16" id="npcFace'+i+'"></canvas><span>'+n.name+'</span>';
-  b.onclick=function(){moveAvatar(n.x,n.y+9);setTimeout(function(){talkNPC(n);},380);};map.appendChild(b);
+  b.onclick=function(){if(dialogOpen())return;moveAvatar(n.x,n.y+9);setTimeout(function(){talkNPC(n);},380);};map.appendChild(b);
   drawFace("npcFace"+i,n.face);});
  var av=document.createElement("div");av.id="avatar";av.innerHTML='<canvas id="avatarFace" width="16" height="16"></canvas>';
  av.style.left="50%";av.style.top="92%";map.appendChild(av);drawFace("avatarFace","ryan");
 }
-function moveAvatar(x,y){var av=$("avatar");if(av){av.style.left=x+"%";av.style.top=y+"%";}}
+function moveAvatar(x,y){avPos.x=x;avPos.y=y;var av=$("avatar");if(av){av.style.left=x+"%";av.style.top=y+"%";}}
 function dialog(face,name,html,btns){
  drawFace("dlgFace",face);$("dlgName").textContent=name;$("dlgText").innerHTML=html;
  var box=$("dlgBtns");box.innerHTML="";
  (btns||[{t:"好",fn:closeDialog}]).forEach(function(b){var btn=document.createElement("button");
   btn.className="btn"+(b.alt?" alt":"");btn.type="button";btn.textContent=b.t;
   btn.onclick=b.fn;box.appendChild(btn);});
- $("dlg").classList.add("on");
+ $("dlg").classList.add("on");$("mapLock").classList.add("on");
 }
-function closeDialog(){$("dlg").classList.remove("on");}
+function closeDialog(){$("dlg").classList.remove("on");$("mapLock").classList.remove("on");}
+function dialogOpen(){return $("dlg").classList.contains("on");}
 function talkNPC(n){
  if(n.talk){dialog(n.face,n.name,'<span class="jp">'+n.talk+'</span>',
   [{t:"🔊 聽發音",alt:true,fn:function(){speak(n.talk);}},{t:"好",fn:closeDialog}]);return;}
  var next=n.lessons.filter(function(id){return !S.lessons[id];})[0];
- if(!next){dialog(n.face,n.name,"文法招式都學完了！去任務板或城主館試試身手吧。");return;}
+ if(!next){dialog(n.face,n.name,"招式學完了！去任務或 BOSS 試試吧。");return;}
  var les=LESSONS.filter(function(l){return l.id===next;})[0];
  dialog(n.face,n.name+"・文法教學",
   '<b>招式入手：'+les.name+'</b><br><span class="jp">'+les.jp+'</span><br>'+les.zh,
   [{t:"🔊 聽例句",alt:true,fn:function(){speak(les.jp);}},
    {t:"學會了！",fn:function(){S.lessons[les.id]=true;save();closeDialog();
-     dialog(n.face,n.name,"招式「"+les.name+"」入手！裝備欄更新，野外戰鬥用得上。");}}]);
+     dialog(n.face,n.name,"招式「"+les.name+"」入手！");}}]);
 }
 function dlcPreview(){dialog("mingzhu","明珠姐",
- S.bossClear?"第2章「これそれ港」DLC 即將更新：指示詞これ・それ・あれ，老書在港口等你。先把第1章單字複習畢業吧！"
- :"先通過城主 BOSS 測驗，第2章「これそれ港」DLC 就會開啟預告。");}
+ S.bossClear?"第2章「これそれ港」DLC 即將更新，先複習畢業吧！"
+ :"先打贏 BOSS，第2章 DLC 就開啟預告。");}
+/* ===== 世界地圖：12 章節點 ===== */
+var CHAPTERS=[
+ ["🏠","はじめ町","自我介紹"],["⚓","これそれ港","指示詞"],["🚦","助詞街道","助詞"],
+ ["🧺","形容詞市場","形容詞"],["🌾","ます形農場","動詞ます形"],["🔧","て形工房","て形"],
+ ["❄️","ない形雪村","ない形"],["♨️","た形溫泉鄉","た形"],["📚","辞書形圖書城","辞書形"],
+ ["🏔️","比較峽谷","比較"],["⛩️","授受神社","授受"],["🏯","條件關所","條件・總整理"]];
+function buildWorld(){
+ var g=$("worldGrid");g.innerHTML="";
+ CHAPTERS.forEach(function(c,i){
+  var b=document.createElement("button");b.type="button";
+  var open=i===0, done=i===0&&S.bossClear;
+  b.className="node"+(open?"":" locked")+(done?" done":"");
+  b.innerHTML='<span class="ic">'+(open?c[0]:"🔒")+'</span><span class="nm">'+c[1]+
+   (done?' <span class="stamp">済</span>':"")+'</span><span class="ch">第'+(i+1)+'章・'+c[2]+'</span>';
+  b.onclick=function(){
+   if(open){show("scrTown");
+     if(!S.lessons.wa)dialog("oldbook","老書","歡迎來到はじめ町！先點我和明珠姐學招式，再去野外練功，最後挑戰 BOSS。");}
+   else $("worldHint").textContent="🔒 第"+(i+1)+"章「"+c[1]+"」DLC 即將更新";
+  };
+  g.appendChild(b);
+ });
+ $("worldHint").textContent=S.bossClear?"🏆 第1章通關済・第2章 DLC 即將更新":"點亮的城鎮出發！";
+}
+/* 鍵盤方向鍵移動（對話開啟時鎖定） */
+var avPos={x:50,y:92};
+document.addEventListener("keydown",function(e){
+ if(dialogOpen())return;
+ if(!$("scrTown").classList.contains("on"))return;
+ var d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
+ if(!d)return;e.preventDefault();
+ avPos.x=Math.max(6,Math.min(94,avPos.x+d[0]));
+ avPos.y=Math.max(18,Math.min(98,avPos.y+d[1]));
+ moveAvatar(avPos.x,avPos.y);
+});
 /* ===== 題目產生 ===== */
 var QT={scene:["💬 情境","#b13e53"],listen:["🎧 聽力","#7c5cbf"],vocab:["🃏 單字","#2e9e6b"],grammar:["🧩 文法","#2456c8"],order:["🧩 文法排序","#2456c8"]};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -462,7 +524,7 @@ function trackReview(q,ok){
  else S.review[kana].streak=0;
 }
 $("btnNext").onclick=function(){
- if(B.partyHp<=0){endBattle(false,"隊伍倒下了…去旅店複習、買藥水再來挑戰！");return;}
+ if(B.partyHp<=0){endBattle(false,"倒下了…去旅店複習再來！");return;}
  B.i++;
  if(B.i>=B.qs.length)endBattle(B.enemyHp<=0||B.correct>=Math.ceil(B.qs.length*.6),null);
  else renderQ();
@@ -485,8 +547,8 @@ function endBattle(win,msg){
 function startWild(){
  var idx=shuffle(Array.apply(null,{length:40}).map(function(_,i){return i;})).slice(0,5);
  startBattle("wild",idx.map(wildQuestion),"野外單字怪","slime",function(win,c,t,msg){
-  dialog("ryan","賴恩",msg||(win?"野外勝利！答對 "+c+"/"+t+"，單字遭遇進度 "+Object.keys(S.wildSeen).length+"/40。"
-   :"這次答對 "+c+"/"+t+"，錯題進了旅店複習牌庫，休息一下再戰。"));});
+  dialog("ryan","賴恩",msg||(win?"勝利！"+c+"/"+t+"・遭遇 "+Object.keys(S.wildSeen).length+"/40"
+   :c+"/"+t+"・錯題進旅店複習了"));});
 }
 function startQuest(){
  var start=S.questDone%20;
@@ -495,30 +557,30 @@ function startQuest(){
   "任務板守衛","npc1",function(win,c,t,msg){
    if(win)S.questDone=Math.min(20,S.questDone+5);
    save();
-   dialog("oldbook","老書",msg||(win?"任務完成！答對 "+c+"/"+t+"，任務進度 "+S.questDone+"/20。"
-    :"答對 "+c+"/"+t+"，還差一點。錯題去旅店複習，文法招式再看一次。"));});
+   dialog("oldbook","老書",msg||(win?"任務完成！"+c+"/"+t+"・進度 "+S.questDone+"/20"
+    :c+"/"+t+"・差一點，去旅店複習"));});
 }
 function startBoss(){
  var les=LESSONS.filter(function(l){return S.lessons[l.id];}).length;
- if(les<6){dialog("mingzhu","鎮長明珠姐","先跟我和老書學完 6 個文法招式（目前 "+les+"/6），再來城主館測驗。");return;}
+ if(les<6){dialog("mingzhu","鎮長明珠姐","先學完招式（"+les+"/6）再來測驗。");return;}
  startBattle("boss",BOSS.map(function(r,i){return bankQuestion(r,"b"+i);}),
   "鎮長明珠姐","mingzhu",function(win,c,t,msg){
    if(win&&!S.bossClear){S.bossClear=true;S.stamp=true;S.coins+=200;save();fanfare();
-    dialog("mingzhu","鎮長明珠姐","🏆 測驗通過！答對 "+c+"/"+t+"，蓋章「済」入手，🪙+200。<br>我加入隊伍了！第2章「これそれ港」DLC 即將更新，先在はじめ町把單字複習畢業吧。");}
-   else dialog("mingzhu","鎮長明珠姐",msg||(win?"再次通過！答對 "+c+"/"+t+"，保持手感。"
-    :"答對 "+c+"/"+t+"，還沒過關。去旅店複習錯題、補藥水，再來挑戰。"));});
+    dialog("mingzhu","鎮長明珠姐","🏆 通過！"+c+"/"+t+"・蓋章済・🪙+200<br>我入隊了！第2章 DLC 即將更新。");}
+   else dialog("mingzhu","鎮長明珠姐",msg||(win?"再次通過！"+c+"/"+t
+    :c+"/"+t+"・未過關，去旅店複習"));});
 }
 /* ===== 旅店複習 ===== */
 function openInn(){
  var keys=Object.keys(S.review);
- if(!keys.length){dialog("mingzhu","旅店・明珠姐","複習牌庫是空的，狀態很好！野外答錯的單字會來這裡，連對兩次就畢業。");return;}
+ if(!keys.length){dialog("mingzhu","旅店・明珠姐","複習牌庫是空的，狀態很好！");return;}
  var qs=keys.slice(0,8).map(function(kana,i){
   var w=WORDS.filter(function(x){return x.kana===kana;})[0];
   return {id:"r"+i,type:"vocab",prompt:w.disp,sub:"複習：連對兩次畢業（目前連對 "+(S.review[kana].streak||0)+"）",
    opts:shuffle([w.zh].concat(pickDistractors(w,"zh",3))),ans:w.zh,
    fb:"「"+w.disp+"」（"+w.kana+"）＝"+w.zh+"。",speak:w.kana,word:w.kana};});
  startBattle("review",qs,"複習小怪","slime",function(win,c,t){
-  dialog("mingzhu","旅店・明珠姐","休息完成，答對 "+c+"/"+t+"。已掌握 "+masteredCount()+" 字，複習牌庫剩 "+Object.keys(S.review).length+" 字。");});
+  dialog("mingzhu","旅店・明珠姐","休息完成 "+c+"/"+t+"・掌握 "+masteredCount()+" 字・待複習 "+Object.keys(S.review).length+" 字");});
 }
 /* ===== 商店＋融合兌換 ===== */
 function fusionInfo(){
@@ -532,26 +594,26 @@ function fusionInfo(){
 }
 function openShop(){
  var f=fusionInfo();
- showList("🛒 商店・融合兌換",[
-  {b:"🧪 藥水提示 ×1",s:"戰鬥中刪去一個錯誤選項・🪙30（目前 "+S.potions+" 瓶）",
+ showList("🛒 商店",[
+  {b:"🧪 藥水 ×1（目前 "+S.potions+"）",s:"刪去一個錯誤選項・🪙30",
    btn:"買",fn:function(){if(S.coins>=30){S.coins-=30;S.potions++;save();openShop();}}},
-  {b:"🔗 系列融合兌換",s:"會話篇完成任務 "+f.convDone+"＋記憶篇紀念品 "+f.souv+"，可換藥水 "+f.available+" 瓶（唯讀那兩邊存檔，不會改動）",
+  {b:"🔗 融合兌換（可換 "+f.available+" 瓶）",s:"會話任務 "+f.convDone+"＋記憶紀念品 "+f.souv+"<details><summary>說明</summary><small>唯讀那兩邊存檔，不會改動。</small></details>",
    btn:"兌換",fn:function(){if(f.available>0){S.potions+=f.available;S.claimedFusion+=f.available;save();openShop();}}},
-  {b:"🪙 目前金幣 "+S.coins,s:"答對題目 +10，BOSS 首通 +200",btn:"",fn:null}
+  {b:"🪙 "+S.coins,s:"答對 +10・BOSS 首通 +200",btn:"",fn:null}
  ]);
 }
 /* ===== 狀態 ===== */
 function openStatus(){
  var f=fusionInfo(),m=masteredCount();
  var rows=[
-  {b:"🎯 N5 準備度（覆蓋率估計）",s:"掌握 "+m+"/800 字（"+(m/800*100).toFixed(1)+"%）。全破 12 章＝學完推估範圍，非官方保證、非合格保證。",btn:"",fn:null},
-  {b:"⚔️ 文法招式（裝備）",s:LESSONS.map(function(l){return (S.lessons[l.id]?"✅":"⬜")+l.name;}).join("　"),btn:"",fn:null},
-  {b:"👥 隊員",s:"賴恩（情境）＋老書（文法）"+(S.bossClear?"＋明珠姐（生活詞彙）":"・明珠姐通過 BOSS 後入隊"),btn:"",fn:null},
-  {b:"📈 進度",s:"野外遭遇 "+Object.keys(S.wildSeen).length+"/40・任務 "+S.questDone+"/20・BOSS "+(S.bossClear?"已通關済":"未通關")+"・累計答對 "+S.correct+"/"+S.answered,btn:"",fn:null},
-  {b:"🔗 融合",s:"會話篇完成任務 "+f.convDone+"/32・記憶篇紀念品 "+f.souv+"/11・可換藥水 "+f.available+" 瓶",btn:"去商店",fn:openShop},
-  {b:"🏨 複習牌庫",s:Object.keys(S.review).length+" 字待畢業（連對兩次畢業）",btn:"去旅店",fn:openInn}
+  {b:"🎯 N5 準備度 "+m+"/800 字（"+(m/800*100).toFixed(1)+"%）",s:"<details><summary>說明</summary><small>覆蓋率估計；800 字為推估範圍，非官方、非合格保證。</small></details>",btn:"",fn:null},
+  {b:"⚔️ 招式",s:LESSONS.map(function(l){return (S.lessons[l.id]?"✅":"⬜")+l.name;}).join("　"),btn:"",fn:null},
+  {b:"👥 隊員",s:"賴恩＋老書"+(S.bossClear?"＋明珠姐":"（明珠姐 BOSS 後入隊）"),btn:"",fn:null},
+  {b:"📈 進度",s:"遭遇 "+Object.keys(S.wildSeen).length+"/40・任務 "+S.questDone+"/20・BOSS "+(S.bossClear?"済":"未通關"),btn:"",fn:null},
+  {b:"🔗 融合（可換 "+f.available+" 瓶）",s:"會話 "+f.convDone+"/32・紀念品 "+f.souv+"/11",btn:"商店",fn:openShop},
+  {b:"🏨 複習 "+Object.keys(S.review).length+" 字",s:"連對兩次畢業",btn:"旅店",fn:openInn}
  ];
- showList("🎒 狀態・融合",rows);
+ showList("🎒 狀態",rows);
 }
 function showList(title,rows){
  show("scrList");$("listTitle").textContent=title;
@@ -566,13 +628,13 @@ $("listBack").onclick=function(){show("scrTown");};
 /* ===== 推播註冊（同一 GAS 入口同一 Topic） ===== */
 var PUSH_API="https://script.google.com/macros/s/AKfycbztNDYq1Qfc4FhamwStKJJE9EbLGsS2JE3OvDlZtQxYqLpjs1cgz2lt_nSLUcaDPwiStA/exec";
 $("pushBtn").onclick=function(){
- $("pushmsg").textContent="通知功能與系列同一組：請從系列首頁開啟通知，更新推播會一起收到。";
+ $("pushmsg").textContent="請從系列首頁開啟通知（同一組）。";
 };
 /* ===== 初始化 ===== */
 drawFace("faceRyanT","ryan");drawFace("faceOldbookT","oldbook");drawFace("faceMingzhuT","mingzhu");
 buildTown();refreshTop();
-$("pressBtn").onclick=function(){fanfare();bgmStart();show("scrTown");
- if(!S.lessons.wa)dialog("oldbook","老書","歡迎來到はじめ町！先點我和明珠姐學 6 個文法招式，再去野外和任務板練功，最後挑戰鎮長明珠姐的 BOSS 測驗。");};
+$("pressBtn").onclick=function(){fanfare();bgmStart();buildWorld();show("scrWorld");};
+$("btnWorld").onclick=function(){if(dialogOpen())return;buildWorld();show("scrWorld");};
 $("btnWild").onclick=startWild;
 $("btnQuest").onclick=startQuest;
 $("btnBoss").onclick=startBoss;
@@ -584,7 +646,7 @@ $("bgmBtn").onclick=function(){S.settings.bgm=!S.settings.bgm;save();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 window.__rpg={S:S,WORDS:WORDS,QUEST:QUEST,BOSS:BOSS,LESSONS:LESSONS,wildQuestion:wildQuestion,
  startWild:startWild,startQuest:startQuest,startBoss:startBoss,openInn:openInn,openShop:openShop,
- openStatus:openStatus,fusionInfo:fusionInfo,VERSION:VERSION};
+ openStatus:openStatus,fusionInfo:fusionInfo,buildWorld:buildWorld,CHAPTERS:CHAPTERS,dialogOpen:dialogOpen,VERSION:VERSION};
 </script>
 </body>
 </html>
