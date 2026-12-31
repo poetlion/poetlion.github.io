@@ -17,52 +17,65 @@
 html,body{height:100%}
 body{font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#0b2a4a;color:#fff;overflow:hidden}
 #app{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
- padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+ padding:calc(env(safe-area-inset-top,0px) + clamp(6px,1.6dvh,12px)) clamp(12px,4vw,16px) calc(env(safe-area-inset-bottom,0px) + clamp(8px,1.8dvh,12px));
  background:linear-gradient(180deg,#7ec8f7 0%,#a8dcf7 34%,#fde8c8 62%,#f7c8d8 100%)}
 #scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .petal{position:absolute;width:8px;height:6px;background:#ffb7d5;border-radius:60% 0 60% 0;opacity:.9;animation:fall linear infinite}
 @keyframes fall{0%{transform:translate(0,-4vh) rotate(0)}100%{transform:translate(-12vw,104vh) rotate(540deg)}}
 header{position:relative;text-align:center;z-index:2}
-.series-tag{display:inline-block;background:#b13e53;color:#fff;font-weight:900;font-size:12px;letter-spacing:2px;
- padding:3px 12px;border:3px solid #1d1206;box-shadow:3px 3px 0 #1d1206}
-h1{margin-top:8px;font-size:clamp(30px,9.5vw,44px);font-weight:900;color:#173a6b;letter-spacing:1px;
+.series-tag{display:inline-block;background:#b13e53;color:#fff;font-weight:900;font-size:clamp(10px,min(3.2vw,1.8dvh),12px);letter-spacing:2px;
+ padding:clamp(2px,.5dvh,3px) 12px;border:3px solid #1d1206;box-shadow:3px 3px 0 #1d1206}
+h1{margin-top:clamp(4px,1dvh,8px);font-size:clamp(26px,min(9.5vw,5.4dvh),44px);line-height:1.15;font-weight:900;color:#173a6b;letter-spacing:1px;
  text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff}
 h1 .hl{color:#b13e53}
-.sub{margin-top:4px;font-size:13px;font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
-#hero{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;transition:flex .45s ease}
+.sub{margin-top:clamp(2px,.6dvh,4px);font-size:clamp(11px,min(3.5vw,2dvh),13px);font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
+#hero{position:relative;z-index:2;flex:1 1 clamp(44px,8dvh,88px);min-height:44px;display:flex;align-items:flex-end;justify-content:center}
 #hero canvas{height:min(100%,340px);max-width:78vw;image-rendering:pixelated;animation:bob 1.6s steps(2) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-body.started #hero{flex:0 0 clamp(58px,10dvh,104px)}
-#press{position:relative;z-index:3;text-align:center;padding:10px 0 4px}
-#pressBtn{font:inherit;font-size:clamp(20px,6vw,26px);font-weight:900;letter-spacing:3px;color:#fff;background:#b13e53;
- border:4px solid #1d1206;box-shadow:0 6px 0 #1d1206;padding:12px 34px;cursor:pointer;animation:blink 1.1s steps(2) infinite}
-#pressBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
-@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.35}}
-body.started #press{display:none}
-#cards{position:relative;z-index:3;display:none;flex-direction:column;gap:10px;padding-top:8px}
-body.started #cards{display:flex}
-.card{display:block;text-decoration:none;color:#1d1206;background:#fff8ea;border:4px solid #1d1206;
- box-shadow:0 6px 0 #1d1206;padding:9px 12px}
+/* 賴恩今日推薦：整條是直達連結，首頁只佔 1 次點擊（無中間步驟） */
+#todayRec{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(8px,2.5vw,12px);
+ text-decoration:none;color:#1d1206;background:#fff3b0;border:4px solid #1d1206;
+ box-shadow:0 5px 0 #1d1206;padding:clamp(6px,1.2dvh,10px) clamp(10px,3vw,14px);
+ margin-top:clamp(6px,1.2dvh,10px)}
+#todayRec:active{transform:translateY(3px);box-shadow:0 2px 0 #1d1206}
+.rec-tag{flex:0 0 auto;background:#b13e53;color:#fff;font-weight:900;letter-spacing:1px;
+ font-size:clamp(11px,min(3.4vw,2dvh),13px);padding:clamp(3px,.7dvh,5px) 8px;border:3px solid #1d1206;text-align:center;line-height:1.3}
+.rec-text{flex:1;min-width:0;font-weight:900;line-height:1.4;
+ font-size:clamp(12px,min(3.7vw,2.15dvh),14.5px)}
+#cards{position:relative;z-index:3;display:flex;flex-direction:column;gap:clamp(6px,1.4dvh,10px);padding-top:clamp(6px,1.2dvh,10px)}
+.card{position:relative;display:block;text-decoration:none;color:#1d1206;background:#fff8ea;border:4px solid #1d1206;
+ box-shadow:0 6px 0 #1d1206;padding:clamp(6px,1.1dvh,10px) clamp(10px,3vw,12px)}
+.card.recommended{outline:3px solid #f2b705;outline-offset:-7px}
+.card.recommended::after{content:"今日推薦";position:absolute;right:10px;bottom:8px;
+ background:#f2b705;color:#1d1206;font-size:clamp(10px,min(3vw,1.7dvh),11px);font-weight:900;
+ border:2px solid #1d1206;padding:1px 7px}
 .card:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
-.card .row{display:flex;align-items:center;gap:12px}
-.card .badge{flex:0 0 auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
- font-size:26px;border:3px solid #1d1206}
+.card .row{display:flex;align-items:center;gap:clamp(8px,3vw,12px)}
+.card .badge{flex:0 0 auto;width:clamp(40px,min(12vw,7dvh),52px);height:clamp(40px,min(12vw,7dvh),52px);
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(20px,min(6.5vw,3.8dvh),26px);border:3px solid #1d1206}
 .card.conv .badge{background:#2e9e6b}.card.duel .badge{background:#b13e53}.card.rpg .badge{background:#2456c8}
-.card h2{font-size:19px;font-weight:900}
-.card h2 small{font-size:12px;color:#b13e53;letter-spacing:1px;margin-left:6px}
-.card p{font-size:13px;font-weight:700;color:#4a3a28;margin-top:2px;line-height:1.45}
-.card .prog{margin-top:8px;font-size:12.5px;font-weight:900;color:#173a6b;background:#e3f0ff;
- border:2px solid #173a6b;padding:4px 8px;display:inline-block}
-.card .go{margin-left:auto;flex:0 0 auto;font-size:22px;font-weight:900;color:#b13e53}
-footer{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:10px}
-footer .ver{font-size:11px;font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
+.card h2{font-size:clamp(16px,min(5vw,2.9dvh),19px);font-weight:900;line-height:1.25}
+.card h2 small{font-size:clamp(10.5px,min(3.2vw,1.9dvh),12px);color:#b13e53;letter-spacing:1px;margin-left:6px;white-space:nowrap}
+.card p{font-size:clamp(11.5px,min(3.5vw,2dvh),13px);font-weight:700;color:#4a3a28;margin-top:2px;line-height:1.4}
+.card .prog{margin-top:clamp(4px,.8dvh,8px);font-size:clamp(11px,min(3.4vw,2dvh),12.5px);font-weight:900;color:#173a6b;background:#e3f0ff;
+ border:2px solid #173a6b;padding:clamp(3px,.6dvh,4px) 8px;display:inline-block;max-width:calc(100% - 78px)}
+.card .go{margin-left:auto;flex:0 0 auto;font-size:clamp(18px,min(5.5vw,3.2dvh),22px);font-weight:900;color:#b13e53}
+footer{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(5px,2vw,8px);padding-top:clamp(6px,1.4dvh,10px)}
+footer .ver{font-size:clamp(10px,min(3vw,1.8dvh),11px);white-space:nowrap;font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
 footer .sp{flex:1}
-.tbtn{font:inherit;font-size:12px;font-weight:900;color:#173a6b;background:#fff;border:3px solid #1d1206;
- box-shadow:0 3px 0 #1d1206;padding:6px 10px;min-height:40px;cursor:pointer}
+.tbtn{font:inherit;font-size:clamp(11px,min(3.2vw,1.9dvh),12px);font-weight:900;color:#173a6b;background:#fff;border:3px solid #1d1206;
+ box-shadow:0 3px 0 #1d1206;padding:5px clamp(7px,2.4vw,10px);min-height:clamp(38px,6dvh,44px);cursor:pointer;white-space:nowrap}
 .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1206}
-#pushmsg{font-size:11px;font-weight:800;color:#173a6b}
-@media (max-height:760px){h1{font-size:clamp(26px,8.5vw,36px)}body.started #hero{flex-basis:84px}.card{padding:9px 12px}.card p{font-size:12px}}
+#pushmsg{font-size:clamp(10px,min(3vw,1.8dvh),11px);font-weight:800;color:#173a6b}
+@media (max-height:700px){#hero{flex-basis:clamp(40px,6.5dvh,52px);min-height:40px}
+ h1{font-size:clamp(24px,min(8.5vw,4.4dvh),34px)}
+ .card p{font-size:clamp(11px,min(3.2vw,1.85dvh),12px);line-height:1.35}
+ .card .badge{width:clamp(38px,min(11vw,6.2dvh),46px);height:clamp(38px,min(11vw,6.2dvh),46px)}
+ #todayRec{padding-top:5px;padding-bottom:5px}
+ .tbtn{min-height:38px}footer{padding-top:6px}}
+@media (max-width:380px){.rec-tag{letter-spacing:0;padding-left:6px;padding-right:6px}}
 </style>
 <style>html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
 <script>/* 鎖縮放：遊玩時雙擊/捏合不放大 */
@@ -84,6 +97,10 @@ window.__zoomGuard=true;</script>
     <div class="sub">跟賴恩去日本自由行，答對才能往下一站</div>
   </header>
   <div id="hero"><canvas id="ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
+  <a id="todayRec" href="../japanese-conversation/" aria-label="賴恩今日推薦：會話篇，點我直達">
+    <span class="rec-tag">🦁 賴恩<br>今日推薦</span>
+    <span class="rec-text" id="recText">今天先去會話篇「出發前演練」開口說一次 ▶</span>
+  </a>
   <nav id="cards" aria-label="選擇遊戲">
     <a class="card conv" href="../japanese-conversation/">
       <div class="row"><div class="badge">🗣️</div>
@@ -108,7 +125,7 @@ window.__zoomGuard=true;</script>
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.2.2</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.3</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -143,24 +160,68 @@ var PAL={K:"#1d1206",M:"#8a5426",m:"#6b3f1a",Y:"#f8c94a",N:"#9c6633",W:"#ffffff"
   p.style.left=(Math.random()*100)+"%";p.style.top="-4vh";
   p.style.animationDuration=(7+Math.random()*7)+"s";p.style.animationDelay=(-Math.random()*10)+"s";
   s.appendChild(p);}})();
-/* 進度：讀同網域兩款存檔，讀不到不假造 */
+/* 進度：讀同網域三款存檔，讀不到不假造。
+   賴恩今日推薦規則（簡單可解釋，夥伴一起定版）：
+   1) 三款都無存檔 → 預設會話篇「出發前演練」先開口；
+   2) 否則在「未完成里程碑」中，推薦進度比例最低者，同分依會話→記憶→RPG；
+      比例：會話＝(護照章/6＋完成任務/32)/2、記憶＝(蓋章/11＋紀念品/11)/2、
+      RPG＝第1章掌握/80（以目前章節為分母，避免全系列 800 字讓它永遠最低；通關＝1）；
+      里程碑完成＝會話護照章滿 6／記憶蓋章滿 11／RPG 第1章通關；
+   3) 三款里程碑全完成 → 依日期輪流複習一款。
+   推薦句只引用真實存檔數字，整條連結點一次直達該款（首頁佔 1 次點擊）。 */
 function readJSON(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).filter(function(k){return !!o[k];}).length;}
 (function progress(){
- var convEl=document.getElementById("progConv"),duelEl=document.getElementById("progDuel");
+ var convEl=document.getElementById("progConv"),duelEl=document.getElementById("progDuel"),rpgEl=document.getElementById("progRpg");
  var v12=readJSON("poetlion-japanese-conversation-v12");
  var prog=readJSON("poetlion-japanese-conversation-progress-v1");
  var stamps=v12?countTrue(v12.stamps):0;
  var done=Array.isArray(prog)?prog.filter(function(r){return r&&r.bestScore>0;}).length:0;
  convEl.textContent=(!v12&&!prog)?"尚未開始 — 點我出發演練":"🧭 護照章 "+stamps+"/6・完成任務 "+done+"/32";
  var save=readJSON("poetlion-japanese-save-v05")||readJSON("poetlion-japanese-save-v04");
+ var dStamps=save?countTrue(save.stamps):0,dSouv=save?countTrue(save.souvenirs):0;
  if(!save){duelEl.textContent="尚未開始 — 點我開始旅程";}
- else{duelEl.textContent="済 蓋章 "+countTrue(save.stamps)+"/11・紀念品 "+countTrue(save.souvenirs)+"/11";}
- var rpgEl=document.getElementById("progRpg");
+ else{duelEl.textContent="済 蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11";}
  var rpg=readJSON("poetlion-japanese-rpg-save-v01");
+ var mastered=rpg?countTrue(rpg.mastered):0,bossClear=!!(rpg&&rpg.bossClear);
  if(!rpg){rpgEl.textContent="尚未開始 — 第1章 はじめ町開放中";}
- else{var mastered=countTrue(rpg.mastered);
-  rpgEl.textContent="🐲 第1章"+(rpg.bossClear?"通關済":"挑戰中")+"・掌握 "+mastered+"/800 字";}
+ else{rpgEl.textContent="🐲 第1章"+(bossClear?"通關済":"挑戰中")+"・掌握 "+mastered+"/800 字";}
+ var games=[
+  {key:"conv",name:"會話篇",href:"../japanese-conversation/",hasSave:!!(v12||prog),
+   ratio:(Math.min(stamps,6)/6+Math.min(done,32)/32)/2,milestone:stamps>=6,
+   detail:"護照章 "+stamps+"/6・完成任務 "+done+"/32",action:"開口演練一次"},
+  {key:"duel",name:"記憶篇",href:"../japanese-duel/",hasSave:!!save,
+   ratio:(Math.min(dStamps,11)/11+Math.min(dSouv,11)/11)/2,milestone:dStamps>=11,
+   detail:"蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11",action:"打一站就好"},
+  {key:"rpg",name:"RPG 大冒險",href:"../japanese-rpg/",hasSave:!!rpg,
+   ratio:bossClear?1:Math.min(mastered,80)/80,milestone:bossClear,
+   detail:"掌握"+mastered+"/800字",action:"往前推一小段"}
+ ];
+ var recEl=document.getElementById("todayRec"),recText=document.getElementById("recText");
+ var pick,text;
+ if(!games.some(function(g){return g.hasSave;})){
+  pick=games[0];
+  text="今天先去會話篇「出發前演練」開口說一次 ▶";
+ }else{
+  var open=games.filter(function(g){return !g.milestone;});
+  if(!open.length){
+   var now=new Date(),start=new Date(now.getFullYear(),0,0);
+   var dayOfYear=Math.floor((now-start)/86400000);
+   pick=games[dayOfYear%games.length];
+   text="三款都完成一輪了，今天輪到"+pick.name+"複習一小段 ▶";
+  }else{
+   pick=open.slice().sort(function(a,b){return a.ratio-b.ratio;})[0];
+   if(pick.ratio<=0)text="今天先去"+pick.name+"："+(pick.hasSave?"還沒留下進度":"還沒開始")+"，"+pick.action+" ▶";
+   else text="今天去"+pick.name+"（"+pick.detail+"），這款還差一點，"+pick.action+" ▶";
+  }
+ }
+ recEl.setAttribute("href",pick.href);
+ recEl.setAttribute("aria-label","賴恩今日推薦："+pick.name+"，點我直達");
+ recText.textContent=text;
+ var card=document.querySelector(".card."+pick.key);
+ if(card)card.classList.add("recommended");
+ window.__todayRec={key:pick.key,href:pick.href,text:text,
+  ratios:games.map(function(g){return {key:g.key,ratio:Math.round(g.ratio*1000)/1000,hasSave:g.hasSave,milestone:g.milestone};})};
 })();
 /* BGM：WebAudio 合成輕快旅行風，第一次互動後播 */
 var bgmOn=true;try{bgmOn=localStorage.getItem("poetlion-japanese-series-bgm")!=="0";}catch(e){}
@@ -204,15 +265,15 @@ function storedToken(){try{return localStorage.getItem("poetlion-japanese-series
 function setPush(label,msg,dis){pushBtn.textContent=label;pushMsg.textContent=msg||"";pushBtn.disabled=!!dis;}
 function refreshPush(){
  if(isIOS()&&!standalone()){setPush("🔔 開啟通知","先加入主畫面再開啟",false);return;}
- if(!pushSupported()){setPush("🔔 開啟通知","此瀏覽器不支援推播",true);return;}
- if(Notification.permission==="denied"){setPush("🔔 通知已被封鎖","請到系統設定允許",true);return;}
+ if(!pushSupported()){setPush("🔔 開啟通知","這個瀏覽器沒辦法收通知",true);return;}
+ if(Notification.permission==="denied"){setPush("🔔 通知被關閉了","請到系統設定把通知打開",true);return;}
  if(storedToken()&&Notification.permission==="granted")setPush("🔔 通知已開啟（點此關閉）","新關卡與複習提醒會通知你",false);
  else setPush("🔔 開啟通知","",false);}
 function withTimeout(p,ms,step){return Promise.race([p,new Promise(function(_,rej){
  setTimeout(function(){rej(new Error("timeout:"+step));},ms);})]);}
 function loadScript(src){return withTimeout(new Promise(function(res,rej){
  var s=document.createElement("script");s.src=src;s.onload=res;
- s.onerror=function(){rej(new Error("SDK 載入失敗"));};document.head.appendChild(s);}),12000,"載入 SDK");}
+ s.onerror=function(){rej(new Error("通知暫時開不起來，請再試一次"));};document.head.appendChild(s);}),12000,"開啟通知");}
 function loadFcm(){if(fcmMessaging)return Promise.resolve(fcmMessaging);
  var base="https://www.gstatic.com/firebasejs/10.12.2/";
  return loadScript(base+"firebase-app-compat.js")
@@ -223,8 +284,8 @@ function postRegister(action,token){
  var deviceName="日語系列首頁-"+(navigator.platform||"web")+(standalone()?" PWA":" 瀏覽器");
  return withTimeout(fetch(PUSH_REGISTER_URL,{method:"POST",mode:"no-cors",
   headers:{"Content-Type":"text/plain;charset=utf-8"},
-  body:JSON.stringify({action:action,token:token,deviceName:deviceName,source:"日語系列首頁"})}),12000,"登記裝置").catch(function(){});}
-function pushFail(e){pushBusy=false;setPush("🔔 開啟通知","失敗："+((e&&e.message)||e)+"（請截圖回報）",false);}
+  body:JSON.stringify({action:action,token:token,deviceName:deviceName,source:"日語系列首頁"})}),12000,"開啟通知").catch(function(){});}
+function pushFail(e){pushBusy=false;setPush("🔔 開啟通知","沒開成功，再按一次試試",false);}
 pushBtn.onclick=function(){
  if(pushBusy)return;
  if(isIOS()&&!standalone()){setPush("🔔 開啟通知","Safari 分享 → 加入主畫面，再從圖示開啟",false);return;}
@@ -233,19 +294,19 @@ pushBtn.onclick=function(){
  var existing=storedToken();
  if(existing&&Notification.permission==="granted"){
   setPush("🔔 處理中…","關閉通知中",true);
-  withTimeout(loadFcm().then(function(m){return m.deleteToken();}),15000,"刪除代碼").catch(function(){})
+  withTimeout(loadFcm().then(function(m){return m.deleteToken();}),15000,"關閉通知").catch(function(){})
    .then(function(){return postRegister("unregister",existing);})
    .then(function(){try{localStorage.removeItem("poetlion-japanese-series-fcm-token");}catch(e){}
     pushBusy=false;refreshPush();}).catch(pushFail);
   return;}
  setPush("🔔 處理中…","請求通知授權",true);
- withTimeout(Notification.requestPermission(),30000,"通知授權").then(function(perm){
-  if(perm!=="granted"){pushBusy=false;setPush("🔔 開啟通知","未授權，請允許後再按一次",false);return null;}
+ withTimeout(Notification.requestPermission(),30000,"開啟通知").then(function(perm){
+  if(perm!=="granted"){pushBusy=false;setPush("🔔 開啟通知","通知還沒允許，請按「允許」後再試一次",false);return null;}
   return loadFcm().then(function(m){
    return withTimeout(navigator.serviceWorker.register("sw.js",{scope:"./"}),12000,"註冊 SW")
-    .then(function(reg){return withTimeout(m.getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:reg}),20000,"取得代碼");});
+    .then(function(reg){return withTimeout(m.getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:reg}),20000,"開啟通知");});
   }).then(function(token){
-   if(!token)throw new Error("FCM 未回傳裝置代碼");
+   if(!token)throw new Error("通知暫時開不起來，請再試一次");
    try{localStorage.setItem("poetlion-japanese-series-fcm-token",token);}catch(e){}
    return postRegister("register",token);
   }).then(function(){pushBusy=false;refreshPush();});
