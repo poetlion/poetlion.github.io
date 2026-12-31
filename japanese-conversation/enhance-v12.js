@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.10 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
+/* 賴恩的日本會話 v1.2.11 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -16,7 +16,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.10";
+  var VERSION = "v1.2.11";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -106,21 +106,25 @@
     if (state.currentMissionId && byId[state.currentMissionId]) return byId[state.currentMissionId];
     return recommendedMission();
   }
-  function hintLevel(mission) {
-    var h = state.hint[mission.id];
-    if (h && h.level) return h.level;
-    return Math.min(3, plays(mission.id) + 1);
-  }
+  /* v1.2.11 modes (行大運定案 + 大師評量): 日語/中文/發音 are modes, not
+     Lv1-3 difficulty steps. 1=日語 normal question (default on every entry),
+     2=中文 with Chinese shown, 3=發音 listen-only challenge. Mode choice is
+     session-only: entering a mission always starts in 日語; 中文 is support
+     the player picks, 發音 is the optional challenge (發音★ on completion).
+     Old saved hint levels are ignored for the default (no auto-progression),
+     so returning players also start on the normal question. */
+  var modeByMission = {};
+  function hintLevel(mission) { return modeByMission[mission.id] || 1; }
   function setHint(mission, level, manual) {
+    modeByMission[mission.id] = level;
     state.hint[mission.id] = { level: level, manual: !!manual };
+    if (level === 2) { state.hintUsed = state.hintUsed || {}; state.hintUsed[mission.id + ":zh-mode"] = true; }
     if (state.run && state.run.missionId === mission.id) state.run.level = level;
     save(); scan();
   }
-  /* v1.2.5 hint forecast: one fixed wording everywhere (mission cards, route
-     panel, dialogue top bar, title quick start) so a fading hint never looks
-     like a bug. Descriptions match what applyHints actually does. */
-  var HINT_DESC = { 1: "中文可查", 2: "藏中文", 3: "只聽聲音" };
-  function hintLabel(level) { return "提示 Lv" + level + "（" + HINT_DESC[level] + "）"; }
+  var HINT_DESC = { 1: "日語", 2: "中文", 3: "發音" };
+  var HINT_LABEL = { 1: "日語模式（正常題）", 2: "中文模式（帶中文）", 3: "發音模式（只聽聲音）" };
+  function hintLabel(level) { return HINT_LABEL[level] || HINT_LABEL[1]; }
   function missionHintLabel(mission) { return hintLabel(hintLevel(mission)); }
 
   async function navigateToMission(mission) {
@@ -652,7 +656,7 @@
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
       if (!m) return;
       if (state.noHint[m.id] && !b.querySelector(".pj12-badge")) {
-        b.appendChild(el("span", "pj12-badge", "無提示★"));
+        b.appendChild(el("span", "pj12-badge", "發音★"));
       }
       // v1.2.5: every mission card forecasts its hint level before entry.
       var hb = b.querySelector(".pj12-hintbadge");
@@ -680,9 +684,9 @@
       pauseBtn.setAttribute("aria-label", "暫停，存檔或離開");
       top.appendChild(pauseBtn);
       var row = el("div", "pj12-dock-row");
-      var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "提示"));
+      var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "模式"));
       [1, 2, 3].forEach(function (lv) {
-        var b = btn("", "Lv" + lv, function () { setHint(currentMission(), lv, true); toast(hintLabel(lv) + (lv === 3 ? "，完成拿無提示★" : "")); });
+        var b = btn("", HINT_DESC[lv], function () { setHint(currentMission(), lv, true); toast(hintLabel(lv) + (lv === 3 ? "，完成拿發音★" : lv === 2 ? "，中文都顯示出來了" : "，先自己聽懂看看")); });
         b.dataset.hint = lv; hintSeg.appendChild(b);
       });
       var rateSeg = el("div", "pj12-seg"); rateSeg.appendChild(el("span", null, "語速"));
@@ -703,10 +707,9 @@
     dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
     dock.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rate === state.rate)); });
   }
-  /* v1.2.10 Lv1 中文可查（大師A案，行大運：可查但不是遊戲必要環節）:
-     choice/clerk Chinese hidden by default, optional button reveals for
-     this step only; never gates progress, no penalty. Correct/wrong
-     answer auto-reveals for learning closure. */
+  /* v1.2.11 modes: 日語 (default, Chinese hidden) / 中文 (Chinese shown) /
+     發音 (text masked, listen only). After answering, Chinese shows in every
+     mode for learning closure. 中文 is support, never a required step. */
   var zhRevealKey = null;
   function zhStepKey(mission) {
     var hp = headerProgress();
@@ -716,7 +719,7 @@
     var lv = hintLevel(mission);
     var box0 = dialogueBox();
     var answered = !!(box0 && (box0.textContent.indexOf("正解！") >= 0 || box0.textContent.indexOf("あれ？") >= 0));
-    var showZh = lv === 1 && (answered || zhRevealKey === zhStepKey(mission));
+    var showZh = lv === 2 || answered;
     if (!state.run || state.run.missionId !== mission.id) {
       state.run = { missionId: mission.id, level: lv, startedPlays: plays(mission.id) }; save();
     }
@@ -763,30 +766,7 @@
         if (!showZh) { var old = box.querySelector(".pj12-clerkzh"); if (old) old.remove(); }
       }
     }
-    // optional Chinese lookup button (Lv1 only, not a required step)
-    var dock = document.getElementById("pj12-dock");
-    if (dock) {
-      var zb = document.getElementById("pj12-zhbtn");
-      if (lv === 1 && !answered) {
-        if (!zb) {
-          zb = btn("pj12-zhbtn", "", function () {
-            var m = currentMission();
-            if (zhRevealKey === zhStepKey(m)) { zhRevealKey = null; }
-            else {
-              zhRevealKey = zhStepKey(m);
-              state.hintUsed = state.hintUsed || {};
-              state.hintUsed[zhRevealKey] = true; save();
-            }
-            scan();
-          });
-          zb.id = "pj12-zhbtn";
-          dock.appendChild(zb);
-        }
-        var revealed = zhRevealKey === zhStepKey(mission);
-        zb.textContent = revealed ? "🙈 藏起中文" : "👀 看中文提示（可選）";
-        zb.style.display = "";
-      } else if (zb) zb.style.display = "none";
-    }
+    var zb = document.getElementById("pj12-zhbtn"); if (zb) zb.remove();
   }
   function boxChildOf(node) {
     var box = dialogueBox(); var e = node;
@@ -893,7 +873,7 @@
       if (state.run && state.run.missionId === mission.id && state.run.level === 3 && !state.noHint[mission.id]) {
         state.noHint[mission.id] = true; justNoHint = true;
       }
-      state.hint[mission.id] = { level: Math.min(3, plays(mission.id) + 1), manual: false };
+      delete modeByMission[mission.id]; // next entry defaults to 日語模式 again
       save();
     }
     if (document.getElementById("pj12-result")) return;
@@ -930,13 +910,12 @@
     var cheat = el("div", "pj12-cheat pj12-stage-hidden");
     cheat.appendChild(el("h3", null, "📒 本關三句小抄"));
     var notes = [];
-    if (state.noHint[mission.id]) notes.push("★ 無提示完成獎勵星星已保存");
+    if (state.noHint[mission.id]) notes.push("★ 發音模式完成獎勵星星已保存");
     if (justNoHint) notes.push("新獎勵入帳！");
     if (notes.length) cheat.appendChild(el("p", null, notes.join("・")));
-    if (nextLevel > runLevel) {
-      cheat.appendChild(el("p", "pj12-forecast", nextLevel === 3
-        ? "預告：下次再玩這個任務，挑戰" + hintLabel(3) + "，完成拿無提示★。中文會先藏起來，這是挑戰，不是壞掉喔。"
-        : "預告：下次再玩這個任務，" + hintLabel(nextLevel) + "，中文會先藏起來，這是挑戰，不是壞掉喔。"));
+    if (runLevel < 3 && !state.noHint[mission.id]) {
+      cheat.appendChild(el("p", "pj12-forecast",
+        "下次進來一樣是日語模式；想挑戰的話，點「發音」只聽聲音作答，完成拿發音★。需要中文時點「中文」就好。"));
     }
     var three = mission.sentences.slice(0, 3);
     three.forEach(function (s) { cheat.appendChild(sentenceRow(s)); });
@@ -1038,7 +1017,7 @@
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
       if (m) {
         state.currentMissionId = m.id; state.run = null;
-        if (!replaying) state.resume = null; // manual entry restarts the mission
+        if (!replaying) { state.resume = null; delete modeByMission[m.id]; } // manual entry: restart + 日語模式 default
         save();
       }
     } else if (aria(b).indexOf("選項 ") === 0 && !b.disabled) {
