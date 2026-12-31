@@ -153,7 +153,8 @@ body.pj-in-dialogue .dialogue-box button:has(.pj12-listen){padding-right:96px}
 body.pj-in-dialogue .dialogue-box div.items-start{gap:3px 6px}
 body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{display:inline}
 body.pj-in-dialogue .dialogue-box .pj12-clerkzh{display:inline;margin-left:8px}
-body.pj-in-dialogue .dialogue-box>p>span{display:none}
+/* v1.2.8: 結算卡分子/XP 是 p>span.font-bold/.block，不可被對話藏字規則吃掉 */
+body.pj-in-dialogue .dialogue-box>p>span:not(.font-bold):not(.block){display:none}
 body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{padding:6px 9px}
 body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.block:not(.font-pixel){display:inline}
 body.pj-in-dialogue .dialogue-box .pj12-zh{display:inline;margin-left:8px}

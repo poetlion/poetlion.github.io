@@ -125,7 +125,7 @@ window.__zoomGuard=true;</script>
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.2.4</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.5</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -161,16 +161,60 @@ var PAL={K:"#1d1206",M:"#8a5426",m:"#6b3f1a",Y:"#f8c94a",N:"#9c6633",W:"#ffffff"
   p.style.animationDuration=(7+Math.random()*7)+"s";p.style.animationDelay=(-Math.random()*10)+"s";
   s.appendChild(p);}})();
 /* 進度：讀同網域三款存檔，讀不到不假造。
-   賴恩今日推薦規則（簡單可解釋，夥伴一起定版）：
-   1) 三款都無存檔 → 預設會話篇「出發前演練」先開口；
-   2) 否則在「未完成里程碑」中，推薦進度比例最低者，同分依會話→記憶→RPG；
+   賴恩今日推薦優先序（v1.2.5，簡單可解釋，句子講明理由）：
+   1) 到期複習：RPG 存檔若有到期欄位且到期字數 >0 → 先去 RPG 清到期複習。
+      到期欄位已定版：RPG v0.3.0 wordStudy/kanjiStudy 內的 dueDay（YYYY-MM-DD），另容錯多種可能寫法
+      （dueCount 等數字欄位、dueWords 等陣列、srs/review 等 map 內的
+       dueAt/nextReview 等到期時間）；完全讀不到到期資訊就跳過這一級，不假造。
+      現行 RPG review 只有 streak、沒有到期時間，不算到期。
+   2) 快通關里程碑：會話護照章 5/6、記憶蓋章 10/11、RPG 第1章掌握 >=72 字
+      且未通關 → 先把快完成的那款收尾（多款同時快通關取進度比例最高者）。
+   3) 最低進度：未完成里程碑中進度比例最低者，同分依會話→記憶→RPG；
       比例：會話＝(護照章/6＋完成任務/32)/2、記憶＝(蓋章/11＋紀念品/11)/2、
       RPG＝第1章掌握/80（以目前章節為分母，避免全系列 800 字讓它永遠最低；通關＝1）；
-      里程碑完成＝會話護照章滿 6／記憶蓋章滿 11／RPG 第1章通關；
-   3) 三款里程碑全完成 → 依日期輪流複習一款。
-   推薦句只引用真實存檔數字，整條連結點一次直達該款（首頁佔 1 次點擊）。 */
+      里程碑完成＝會話護照章滿 6／記憶蓋章滿 11／RPG 第1章通關。
+   三款都無存檔 → 預設會話篇「出發前演練」；三款里程碑全完成且無到期複習
+   → 依日期輪流複習一款。推薦句只引用真實存檔數字，整條連結點一次直達。 */
 function readJSON(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).filter(function(k){return !!o[k];}).length;}
+function dueTimeMs(v){
+ if(typeof v==="number"&&isFinite(v)){if(v>1e12)return v;if(v>1e9)return v*1000;return null;}
+ if(typeof v==="string"){
+  var m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime(); /* 只寫日期：當天就算到期 */
+  var t=Date.parse(v);return isNaN(t)?null:t;}
+ return null;}
+function countDueInMap(map,now){
+ if(!map||typeof map!=="object"||Array.isArray(map))return null;
+ var n=0,seen=false;
+ var fields=["dueDay","dueAt","dueDate","dueOn","nextReview","nextReviewAt","reviewAt","reviewDue","nextDue","dueTime","scheduledAt","due"];
+ Object.keys(map).forEach(function(k){
+  var e=map[k];if(!e||typeof e!=="object")return;
+  var subs=[e,e.srs,e.schedule,e.review].filter(function(x){return x&&typeof x==="object";});
+  for(var s=0;s<subs.length;s++){
+   if(subs[s].due===true||subs[s].isDue===true){seen=true;n++;return;}
+   for(var i=0;i<fields.length;i++){
+    if(fields[i] in subs[s]){var t=dueTimeMs(subs[s][fields[i]]);
+     if(t!==null){seen=true;if(t<=now)n++;}return;}}}});
+ return seen?n:null;}
+function rpgDueCount(rpg){
+ if(!rpg||typeof rpg!=="object")return null;
+ var now=Date.now(),i,j,c;
+ var containers=[rpg,rpg.srs,rpg.reviewStats,rpg.stats,rpg.foundation,rpg.graduation]
+  .filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x);});
+ var numFields=["dueCount","dueReviewCount","reviewDueCount","dueToday","reviewsDue","srsDueCount","dueWordsCount","due_review_count"];
+ for(i=0;i<containers.length;i++)for(j=0;j<numFields.length;j++){
+  c=containers[i][numFields[j]];
+  if(typeof c==="number"&&isFinite(c))return Math.max(0,Math.floor(c));}
+ var arrFields=["dueWords","dueReview","reviewDue","dueList","srsDue","dueQueue","due"];
+ for(i=0;i<containers.length;i++)for(j=0;j<arrFields.length;j++){
+  c=containers[i][arrFields[j]];
+  if(Array.isArray(c))return c.length;}
+ var mapFields=["wordStudy","kanjiStudy","srs","wordSrs","vocabSrs","cards","wordStats","reviewSchedule","schedule","review","mastery","words"];
+ for(i=0;i<containers.length;i++)for(j=0;j<mapFields.length;j++){
+  c=countDueInMap(containers[i][mapFields[j]],now);
+  if(c!==null)return c;}
+ return null;}
 (function progress(){
  var convEl=document.getElementById("progConv"),duelEl=document.getElementById("progDuel"),rpgEl=document.getElementById("progRpg");
  var v12=readJSON("poetlion-japanese-conversation-v12");
@@ -189,30 +233,41 @@ function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).
  var games=[
   {key:"conv",name:"會話篇",href:"../japanese-conversation/",hasSave:!!(v12||prog),
    ratio:(Math.min(stamps,6)/6+Math.min(done,32)/32)/2,milestone:stamps>=6,
-   detail:"護照章 "+stamps+"/6・完成任務 "+done+"/32",action:"開口演練一次"},
+   detail:"護照章 "+stamps+"/6・完成任務 "+done+"/32",action:"開口演練一次",
+   near:stamps===5,nearText:"會話篇護照章 5/6，只差最後一站就蓋滿了，今天把它收尾 ▶"},
   {key:"duel",name:"記憶篇",href:"../japanese-duel/",hasSave:!!save,
    ratio:(Math.min(dStamps,11)/11+Math.min(dSouv,11)/11)/2,milestone:dStamps>=11,
-   detail:"蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11",action:"打一站就好"},
+   detail:"蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11",action:"打一站就好",
+   near:dStamps===10,nearText:"記憶篇蓋章 10/11，只差最後一站就走完這趟了，今天把它收尾 ▶"},
   {key:"rpg",name:"RPG 大冒險",href:"../japanese-rpg/",hasSave:!!rpg,
    ratio:bossClear?1:Math.min(mastered,80)/80,milestone:bossClear,
-   detail:"掌握"+mastered+"/800字",action:"往前推一小段"}
+   detail:"掌握"+mastered+"/800字",action:"往前推一小段",
+   near:!bossClear&&mastered>=72,nearText:"RPG 大冒險第 1 章掌握 "+mastered+" 字，快通關了，今天往前推一小段收尾 ▶"}
  ];
  var recEl=document.getElementById("todayRec"),recText=document.getElementById("recText");
- var pick,text;
- if(!games.some(function(g){return g.hasSave;})){
-  pick=games[0];
+ var pick,text,reason,due=rpgDueCount(rpg);
+ if(due!==null&&due>0){
+  pick=games[2];reason="due";
+  text="RPG 大冒險有 "+due+" 個字今天複習剛好，先去把到期複習清掉 ▶";
+ }else if(!games.some(function(g){return g.hasSave;})){
+  pick=games[0];reason="start";
   text="今天先去會話篇「出發前演練」開口說一次 ▶";
  }else{
+  var near=games.filter(function(g){return g.near&&!g.milestone;});
   var open=games.filter(function(g){return !g.milestone;});
-  if(!open.length){
+  if(near.length){
+   pick=near.slice().sort(function(a,b){return b.ratio-a.ratio;})[0];
+   reason="near";text=pick.nearText;
+  }else if(!open.length){
    var now=new Date(),start=new Date(now.getFullYear(),0,0);
    var dayOfYear=Math.floor((now-start)/86400000);
-   pick=games[dayOfYear%games.length];
+   pick=games[dayOfYear%games.length];reason="rotation";
    text="三款都完成一輪了，今天輪到"+pick.name+"複習一小段 ▶";
   }else{
    pick=open.slice().sort(function(a,b){return a.ratio-b.ratio;})[0];
+   reason="lowest";
    if(pick.ratio<=0)text="今天先去"+pick.name+"："+(pick.hasSave?"還沒留下進度":"還沒開始")+"，"+pick.action+" ▶";
-   else text="今天去"+pick.name+"（"+pick.detail+"），這款還差一點，"+pick.action+" ▶";
+   else text="今天去"+pick.name+"（"+pick.detail+"），這款進度最少，"+pick.action+" ▶";
   }
  }
  recEl.setAttribute("href",pick.href);
@@ -220,7 +275,7 @@ function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).
  recText.textContent=text;
  var card=document.querySelector(".card."+pick.key);
  if(card)card.classList.add("recommended");
- window.__todayRec={key:pick.key,href:pick.href,text:text,
+ window.__todayRec={key:pick.key,href:pick.href,text:text,reason:reason,dueCount:due,
   ratios:games.map(function(g){return {key:g.key,ratio:Math.round(g.ratio*1000)/1000,hasSave:g.hasSave,milestone:g.milestone};})};
 })();
 /* BGM：WebAudio 合成輕快旅行風，第一次互動後播 */

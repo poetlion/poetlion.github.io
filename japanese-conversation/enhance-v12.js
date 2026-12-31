@@ -11,7 +11,7 @@
    title-screen one-click quick start (entry budget <=4 clicks / <=3s wait). */
 (function () {
   "use strict";
-  var VERSION = "v1.2.7";
+  var VERSION = "v1.2.8";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
