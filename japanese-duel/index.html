@@ -538,6 +538,25 @@
 .pj-skillmeta{margin-top:2px;font-size:12.5px;font-weight:900;color:#2456c8}
 .pj-skillfoot{flex:0 0 auto;padding:10px 14px;background:var(--paper);border-top:4px solid var(--ink)}
 .pj-skillfoot .pj-bigbtn{width:100%;margin:0;min-height:44px}
+/* v0.7.11 暫停鈕＋選單＋地圖續玩 banner */
+.pj-pausebtn{flex:0 0 auto;min-height:44px;min-width:88px;padding:6px 12px;background:#fff;color:#173a6b;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:3px;font-size:15px;font-weight:900;white-space:nowrap}
+.pj-pausebtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pj-pausemodal{position:fixed;inset:0;z-index:130;background:rgba(26,28,44,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.pj-pausebox{color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:4px;max-width:420px;width:100%;padding:18px;max-height:calc(100dvh - 32px);overflow-y:auto}
+.pj-pausebox h2{margin:0 0 6px;font-size:22px;font-weight:900}
+.pj-pausesub{margin:0;font-size:14.5px;font-weight:800;line-height:1.6}
+.pj-pauseactions{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pj-pauseactions button{min-height:52px;padding:10px 14px;font-size:16.5px;font-weight:900;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:3px;cursor:pointer;line-height:1.35}
+.pj-pauseactions button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.pj-pause-resume{background:#1f7a4d;color:#fff}
+.pj-pause-save{background:#2456c8;color:#fff}
+.pj-pause-quit{background:#fff;color:#b13e53}
+.pj-pause-quit.yes{background:#b13e53;color:#fff}
+.pj-resumebanner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:4px;padding:8px 10px;margin:8px 0;font-weight:900;font-size:14px}
+.pj-resumebanner button{margin-left:auto;min-height:44px;padding:8px 16px;background:#1f7a4d;color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:3px;font-size:15px;font-weight:900;cursor:pointer}
+.pj-resumebanner button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media(max-width:520px){.poetlion-jp.pj-in-battle .pj-title h1{font-size:clamp(14px,4.4vw,17px);letter-spacing:0}}
+
 @media(max-width:520px){
  /* 技能列第 4 格放說明入口；技能鈕頭像手機隱藏（說明視窗內看），文字維持 2 行不增高 */
  .pj-skills{grid-template-columns:repeat(3,minmax(0,1fr)) 46px}
@@ -1368,7 +1387,7 @@ function dealDamage(s,amount){
 }
 /* v0.7.7 旅費是分數（星等門檻）、不致命；失敗只看信心。快答逾時無加成、不扣信心 */
 function budgetPct(s){return s.budgetMax?Math.max(0,Math.min(100,Math.round(s.budget/s.budgetMax*100))):0;}
-function starRating(s){var bp=budgetPct(s);return (s.conf>=70&&bp>=70)?3:(s.conf>=40&&bp>=35)?2:1;}/* v0.7.10 結算單一缺口：下一顆星只講差最多那一條，玩家白話 */function starGap(s){var st=starRating(s),bp=budgetPct(s);if(st>=3)return{stars:3,text:"★★★ 拿滿了，信心和旅費都守得很好！"};var needConf=st===2?70:40,needBp=st===2?70:35,next="★".repeat(st+1);var confGap=Math.max(0,needConf-s.conf),bpGap=Math.max(0,needBp-bp);if(bpGap>=confGap)return{stars:st,kind:"budget",gap:bpGap,text:next+" 差旅費 "+bpGap+"%（旅費剩 "+bp+"%，要剩 "+needBp+"% 以上）"};return{stars:st,kind:"conf",gap:confGap,text:next+" 差信心 "+confGap+"（信心 "+s.conf+"，要 "+needConf+" 以上）"};}
+function starRating(s){var bp=budgetPct(s);return (s.conf>=70&&bp>=70)?3:(s.conf>=40&&bp>=35)?2:1;}/* v0.7.11 結算單一缺口：下一顆星只講差最多那一條，玩家白話 */function starGap(s){var st=starRating(s),bp=budgetPct(s);if(st>=3)return{stars:3,text:"★★★ 拿滿了，信心和旅費都守得很好！"};var needConf=st===2?70:40,needBp=st===2?70:35,next="★".repeat(st+1);var confGap=Math.max(0,needConf-s.conf),bpGap=Math.max(0,needBp-bp);if(bpGap>=confGap)return{stars:st,kind:"budget",gap:bpGap,text:next+" 差旅費 "+bpGap+"%（旅費剩 "+bp+"%，要剩 "+needBp+"% 以上）"};return{stars:st,kind:"conf",gap:confGap,text:next+" 差信心 "+confGap+"（信心 "+s.conf+"，要 "+needConf+" 以上）"};}
 function speedBonusPct(elapsedSec){return elapsedSec<=5?30:elapsedSec<=10?15:0;}
 function speedLabel(pct){return pct===30?"⚡ 快答 +30%・5 秒內":pct===15?"⚡ 快答 +15%・10 秒內":"慢慢想也沒關係";}
 /* 答題：correct 是否答對，elapsedSec 答題秒數（快答加成；逾時無加成不扣信心） */
@@ -1459,7 +1478,7 @@ function spriteSVG(name){var sp=PX[name];if(!sp)return "";var pal=sp[0],rows=sp[
  rows.forEach(function(row,y){for(var x=0;x<row.length;x++){var ch=row[x];if(pal[ch])out+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+pal[ch]+'"/>';}});
  return '<svg viewBox="0 0 '+rows[0].length+' '+rows.length+'" aria-hidden="true">'+out+'</svg>';}
 var SAVE_KEY="poetlion-japanese-save-v05";
-var save={stars:{},exp:0,lv:1,team:["mingzhu","qiangpeng"],cleared:-1,review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:false,lastStation:null};
+var save={stars:{},exp:0,lv:1,team:["mingzhu","qiangpeng"],cleared:-1,review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:false,lastStation:null,battle:null};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw)save=Object.assign(save,JSON.parse(raw));
  else{var old=localStorage.getItem("poetlion-japanese-save-v04");
    if(old){var o=JSON.parse(old);save.stars=o.stars||{};save.exp=o.exp||0;save.lv=o.lv||1;
@@ -1480,6 +1499,7 @@ migrateSaveV07(save);persist();
 var root=document.getElementById("poetlion-jp-game");
 var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null;
 var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
+var pauseOpen=false,pauseConfirm=false,pausePausedAt=0; /* v0.7.11 暫停選單 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
 var AC=null;
 
@@ -1611,7 +1631,8 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.10</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.11</p></div>'+
+ (state&&!state.over?'<button class="pj-pausebtn" id="pj-pause" type="button" aria-label="暫停，存檔或離開">⏸ 暫停</button>':"")+
  '<button class="pj-gear" id="pj-gear" aria-label="設定">'+(document.documentElement.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定")+'</button>'+'<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
@@ -1637,7 +1658,7 @@ function toggleFullscreen(){
 }
 document.addEventListener("fullscreenchange",function(){render();});
 document.addEventListener("webkitfullscreenchange",function(){render();});
-document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(skillHelpOpen)closeSkillHelp();else if(fsFallback)setFsFallback(false);});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(pauseOpen)closePause();else if(skillHelpOpen)closeSkillHelp();else if(fsFallback)setFsFallback(false);});
 /* v0.6.3 FCM 推播（SW 原生 push）：每步 timeout＋步驟/錯誤顯示，不再無限處理中 */
 var FIREBASE_CONFIG={apiKey:"AIzaSyDaNALRrYySMqPIzu1XifyH0S5C-hwaXfU",authDomain:"pwa-push-lab-6657a.firebaseapp.com",projectId:"pwa-push-lab-6657a",messagingSenderId:"242340101161",appId:"1:242340101161:web:5eae38b53e7de5baf33038"};
 var FCM_VAPID_KEY="BKNRv0wcJ47TmcwzmQcPWEFn33vAXaxkuUCPv3A1UOBCMqytssQoQFYYB3mrV0blZp6K1imuGTP-4zJzJabjY-Q";
@@ -1766,11 +1787,11 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.10）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.11）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→速食店→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費分數回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費分數</b>。<b>旅費花完也沒關係，不會輸；信心用完才會輸。</b>旅費剩越多，星星越多：★★★ 要信心 70 以上、旅費剩 70% 以上；★★ 要信心 40 以上、旅費剩 35% 以上；過關至少★。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
- '卡面不顯示傷害數字——強弱由<b>答對、快答、連續答對連擊、熟練度</b>決定。題目框細線看快答：<b>5 秒內 +30%、10 秒內 +15%</b>，過刻度變色；逾時只失去加成、<b>不扣信心</b>，慢慢想也沒關係。</div>';
+ '卡面不顯示傷害數字——強弱由<b>答對、快答、連續答對連擊、熟練度</b>決定。題目框細線看快答：<b>5 秒內 +30%、10 秒內 +15%</b>，過刻度變色；逾時只失去加成、<b>不扣信心</b>，慢慢想也沒關係。<br>打到一半想休息：按右上「<b>⏸ 暫停</b>」可存檔回地圖；直接關掉 App 也會自動存，標題畫面按「<b>▶ 繼續上次</b>」接著打，信心與旅費都不會被扣。</div>';
 }
 /* v0.6.6 角色特技說明：效果一句話，數值照 useUlt/useMember 實際程式碼 */
 var ULT_HELP="對敵人造成 30 傷害、護盾 +14、信心回復 8、清除緊張，並破解魔王大招（降至 8 傷害）。";
@@ -1837,6 +1858,135 @@ function bindSkillHelp(){
  var modal=root.querySelector("#pj-skillmodal");
  if(modal)modal.onclick=function(e){if(e.target===modal)closeSkillHelp();};
 }
+
+/* v0.7.11 暫停/離開＋中斷續玩：當局狀態自動存 save.battle（附加欄位，
+   舊存檔相容）；標題與地圖 banner 一鍵還原。評量見 dev-journal reviews。 */
+function snapshotBattle(){
+ if(!state||state.over){if(save.battle){save.battle=null;persist();}return;}
+ save.battle={v:1,level:state.level,turn:state.turn,energy:state.energy,
+  conf:state.conf,confMax:state.confMax,shield:state.shield,rage:state.rage,
+  dot:state.dot,immune:state.immune,enemyHp:state.enemyHp,enemyMax:state.enemyMax,
+  enemyDot:state.enemyDot,enemyDotTurns:state.enemyDotTurns,mark:state.mark,
+  enemyBuff:state.enemyBuff,moveIdx:state.moveIdx,budget:state.budget,
+  budgetMax:state.budgetMax,seed:state.seed,team:state.team.slice(),
+  cds:Object.assign({},state.cds),log:state.log,bigBroken:state.bigBroken,
+  combo:state.combo,bestCombo:state.bestCombo,correctCount:state.correctCount,
+  wrongCount:state.wrongCount,qCount:state.qCount,
+  pool:state.pool.map(function(q){return q.id;}),poolIdx:state.poolIdx,
+  reviewQueue:state.reviewQueue.slice(),
+  currentQ:state.currentQ?state.currentQ.id:null,currentIsReview:state.currentIsReview,
+  mastery:Object.assign({},state.mastery),playerLv:state.playerLv,hintShown:state.hintShown,
+  displayOpts:displayOpts.map(function(d){return state.currentQ.opts.indexOf(d.o);}),
+  fragOrder:fragOrder.map(function(f){return f.i;}),
+  fragPicked:fragPicked.map(function(f){return f.i;}),
+  feedback:feedback?{qid:feedback.q.id,correct:feedback.correct,dmg:feedback.dmg,
+   speedBonus:feedback.speedBonus,speedPct:feedback.speedPct,elapsedSec:feedback.elapsedSec,
+   budgetPct:feedback.budgetPct,combo:feedback.combo,msg:feedback.msg,isReview:feedback.isReview}:null,
+  savedAt:Date.now()};
+ persist();
+}
+function clearBattleSnapshot(){if(save.battle){save.battle=null;persist();}}
+function battleSummary(b){var lv=b&&LEVELS[b.level];
+ return lv?("Day "+lv.day+"・"+lv.name+"・第 "+b.turn+" 回合"):"";}
+function restoreBattle(){
+ var b=save.battle;
+ if(!b||!LEVELS[b.level]||!QUESTION_BY_ID[b.currentQ])return false;
+ var s=newGame(b.level,{seed:b.seed,team:b.team,playerLv:b.playerLv,
+  reviewIds:[],mastery:b.mastery||save.mastery});
+ s.turn=b.turn;s.energy=b.energy;s.conf=b.conf;s.confMax=b.confMax;
+ s.shield=b.shield;s.rage=b.rage;s.dot=b.dot;s.immune=b.immune;
+ s.enemyHp=b.enemyHp;s.enemyMax=b.enemyMax;s.enemyDot=b.enemyDot;
+ s.enemyDotTurns=b.enemyDotTurns;s.mark=b.mark;s.enemyBuff=b.enemyBuff;
+ s.moveIdx=b.moveIdx;s.budget=b.budget;s.budgetMax=b.budgetMax;s.seed=b.seed;
+ s.cds=Object.assign({},b.cds);s.log=b.log;s.bigBroken=b.bigBroken;
+ s.combo=b.combo;s.bestCombo=b.bestCombo;s.correctCount=b.correctCount;
+ s.wrongCount=b.wrongCount;s.qCount=b.qCount;
+ s.pool=(b.pool||[]).map(function(id){return QUESTION_BY_ID[id];}).filter(Boolean);
+ if(!s.pool.length)s.pool=QUESTIONS[b.level].slice();
+ s.poolIdx=Math.min(b.poolIdx||0,s.pool.length);
+ s.reviewQueue=(b.reviewQueue||[]).slice();
+ s.currentQ=QUESTION_BY_ID[b.currentQ];s.currentIsReview=!!b.currentIsReview;
+ s.hintShown=!!b.hintShown;s.over=false;s.win=false;
+ state=s;rewarded=false;pauseOpen=false;pauseConfirm=false;pausePausedAt=0;
+ save.lastStation=b.level;
+ feedback=b.feedback?Object.assign({},b.feedback,
+  {q:QUESTION_BY_ID[b.feedback.qid]||s.currentQ}):null;
+ if(s.currentQ.type==="文法"){
+  var order=(b.fragOrder&&b.fragOrder.length===s.currentQ.frags.length)
+   ?b.fragOrder:s.currentQ.frags.map(function(_,i){return i;});
+  fragOrder=order.map(function(i){return {t:s.currentQ.frags[i],i:i};});
+  fragPicked=(b.fragPicked||[]).map(function(i){
+   return fragOrder.filter(function(f){return f.i===i;})[0];}).filter(Boolean);
+  displayOpts=[];
+ }else{
+  var idx=(b.displayOpts&&b.displayOpts.length===s.currentQ.opts.length)
+   ?b.displayOpts:s.currentQ.opts.map(function(_,i){return i;});
+  displayOpts=idx.map(function(i){return {o:s.currentQ.opts[i],ok:i===0};});
+  fragPicked=[];fragOrder=[];
+ }
+ qStartTime=Date.now(); /* 續玩快答重新計時，暫停不吃加成 */
+ renderBattle();
+ if(feedback)stopTimer();
+ else{startTimer();
+  if(s.currentQ.type==="聽力"||s.currentQ.type==="情境")
+   setTimeout(function(){speak(s.currentQ.tts||s.currentQ.speak);},250);}
+ return true;
+}
+function pauseHTML(){
+ var lv=LEVELS[state.level];
+ if(pauseConfirm)return '<div class="pj-pausemodal" id="pj-pausemodal" role="dialog" aria-label="放棄本局確認">'+
+  '<div class="pj-pausebox"><h2>放棄這一局？</h2>'+
+  '<p class="pj-pausesub">只會放棄 Day '+lv.day+'・'+lv.name+' 這一局打到第 '+state.turn+
+  ' 回合的進度，下次要從這一站開頭打。<br>已蓋的站章、星星、紀念品、複習牌庫與經驗都不受影響。</p>'+
+  '<div class="pj-pauseactions">'+
+  '<button type="button" class="pj-pause-resume" id="pj-pause-cancelquit">不放棄，繼續玩</button>'+
+  '<button type="button" class="pj-pause-quit yes" id="pj-pause-quityes">確定放棄本局</button>'+
+  '</div></div></div>';
+ return '<div class="pj-pausemodal" id="pj-pausemodal" role="dialog" aria-label="暫停選單">'+
+  '<div class="pj-pausebox"><h2>⏸ 暫停中</h2>'+
+  '<p class="pj-pausesub">Day '+lv.day+'・'+lv.name+'・第 '+state.turn+' 回合・信心 '+state.conf+
+  '・旅費分數 ¥'+state.budget.toLocaleString()+
+  '<br>這一局已自動存檔，離開也不會扣信心或旅費。</p>'+
+  '<div class="pj-pauseactions">'+
+  '<button type="button" class="pj-pause-resume" id="pj-pause-resume">▶ 繼續玩</button>'+
+  '<button type="button" class="pj-pause-save" id="pj-pause-saveexit">💾 存檔回地圖（下次從這裡繼續）</button>'+
+  '<button type="button" class="pj-pause-quit" id="pj-pause-quit">放棄本局</button>'+
+  '</div></div></div>';
+}
+function openPause(){
+ if(!state||state.over||pauseOpen)return;
+ pauseOpen=true;pauseConfirm=false;
+ if(!feedback){pausePausedAt=Date.now();stopTimer();}
+ snapshotBattle();renderBattle();
+}
+function closePause(){
+ if(!pauseOpen)return;
+ pauseOpen=false;pauseConfirm=false;
+ if(pausePausedAt){qStartTime+=Date.now()-pausePausedAt;pausePausedAt=0;}
+ renderBattle();
+ if(state&&!feedback&&!state.over)startTimer();
+}
+function exitToSelect(){
+ pauseOpen=false;pauseConfirm=false;pausePausedAt=0;
+ state=null;feedback=null;stopTimer();renderSelect();
+}
+function bindPause(){
+ var p=root.querySelector("#pj-pause");
+ if(p)p.onclick=function(){openPause();};
+ var r=root.querySelector("#pj-pause-resume");
+ if(r)r.onclick=function(){closePause();};
+ var s=root.querySelector("#pj-pause-saveexit");
+ if(s)s.onclick=function(){snapshotBattle();exitToSelect();};
+ var q=root.querySelector("#pj-pause-quit");
+ if(q)q.onclick=function(){pauseConfirm=true;renderBattle();};
+ var cq=root.querySelector("#pj-pause-cancelquit");
+ if(cq)cq.onclick=function(){pauseConfirm=false;renderBattle();};
+ var qy=root.querySelector("#pj-pause-quityes");
+ if(qy)qy.onclick=function(){clearBattleSnapshot();exitToSelect();};
+ var m=root.querySelector("#pj-pausemodal");
+ if(m)m.onclick=function(e){if(e.target===m&&!pauseConfirm)closePause();};
+}
+
 var souvenirOpen=false; /* v0.7.0 紀念品收藏視窗 */
 function souvenirHTML(){
  var got=LEVELS.filter(function(lv,i){return save.souvenirs[i];}).length;
@@ -1872,7 +2022,8 @@ function renderSelect(){
    '<small>'+(locked?"🔒 先過上一站":(st?"★".repeat(st)+"☆".repeat(3-st):lv.enemy))+'</small>'+
    '<small>'+(save.souvenirs[i]?lv.souvenir.icon+" "+lv.souvenir.name:"🎁 "+lv.souvenir.name)+'</small></button>';}).join("")+
   '</div></div>';}).join("");
- var h=headerHTML()+'<div class="pj-panel"><h2>🗾 五天自由行・行程地圖</h2>'+
+ var resumeBanner=save.battle?'<div class="pj-resumebanner">⏸ 上次打到一半：'+battleSummary(save.battle)+'<button type="button" id="pj-resume-banner">▶ 繼續上次</button></div>':"";
+ var h=headerHTML()+'<div class="pj-panel"><h2>🗾 五天自由行・行程地圖</h2>'+resumeBanner+
  '<p class="pj-sub"><span class="pj-subhead">日語學習隊 </span>Lv.'+save.lv+'｜經驗 '+save.exp+'/'+expNeed+
  '｜站章 <b>'+stampCount+'/11</b>｜紀念品 <b>'+souvCount+'/11</b>｜待複習 <b>'+save.review.length+'</b> 題。<span class="pj-subtail">旅費花完也不會輸！</span></p>'+
  '<div class="pj-bar pj-conf"><i style="width:'+Math.min(100,save.exp/expNeed*100)+'%\"></i><span>經驗 '+save.exp+' / '+expNeed+'</span></div>'+
@@ -1885,6 +2036,7 @@ function renderSelect(){
  '<div class="pj-journey">'+days+'</div>'+
  '<h2 style="margin-top:16px">玩法說明</h2>'+howHTML()+'</div>';
  root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(souvenirOpen?souvenirHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-select"+(fsFallback?" pj-fs-fallback":"");bindToggles();bindPush();bindSkillHelp();
+ var rb=root.querySelector("#pj-resume-banner");if(rb)rb.onclick=function(){restoreBattle();};
  var sb=root.querySelector("#pj-souvbtn");if(sb)sb.onclick=function(){souvenirOpen=true;renderSelect();};
  root.querySelectorAll(".pj-souvclose").forEach(function(b){b.onclick=function(){souvenirOpen=false;renderSelect();};});
  var sm=root.querySelector("#pj-souvmodal");if(sm)sm.onclick=function(e){if(e.target===sm){souvenirOpen=false;renderSelect();}};
@@ -1900,7 +2052,7 @@ function startLevel(i){
  save.lastStation=i;persist();
  state=newGame(i,{seed:Date.now()%2147483647,team:save.team,playerLv:save.lv,
    reviewIds:save.review.map(function(r){return r.id;}),mastery:save.mastery});
- rewarded=false;feedback=null;prepareQuestion();
+ rewarded=false;feedback=null;pauseOpen=false;pauseConfirm=false;prepareQuestion();snapshotBattle();
  beep(523,.1);setTimeout(function(){beep(784,.12);},110);renderBattle();
 }
 function prepareQuestion(){
@@ -2023,10 +2175,10 @@ function renderBattle(){
  '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
  (state.over?"":handHTML());
  if(state.over&&!feedback)h+=resultHTML();
- root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();
+ root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(pauseOpen?pauseHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();bindPause();
  root.querySelector("#pj-end").onclick=function(){doEndTurn();};
- var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");renderBattle();};
- root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);renderBattle();};});
+ var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");snapshotBattle();renderBattle();};
+ root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);snapshotBattle();renderBattle();};});
  var listen=root.querySelector("#pj-listen");if(listen)listen.onclick=function(){speak(state.currentQ.tts||state.currentQ.speak);};
  var listen2=root.querySelector("#pj-listen2");if(listen2)listen2.onclick=function(){speak(feedback.q.tts||feedback.q.speak);};
  root.querySelectorAll("[data-opt]").forEach(function(b){b.onclick=function(){
@@ -2036,12 +2188,12 @@ function renderBattle(){
    if(fragPicked.length===state.currentQ.frags.length){
      var ok=fragPicked.every(function(f,i){return f.i===i;});
      submitAnswer(ok);
-   }else renderBattle();};});
- var fc=root.querySelector("#pj-fragclear");if(fc)fc.onclick=function(){fragPicked=[];renderBattle();};
+   }else{snapshotBattle();renderBattle();}};});
+ var fc=root.querySelector("#pj-fragclear");if(fc)fc.onclick=function(){fragPicked=[];snapshotBattle();renderBattle();};
  var nq=root.querySelector("#pj-nextq");if(nq)nq.onclick=function(){
    feedback=null;
-   if(state.over){renderBattle();return;}
-   if(state.energy>0){nextQuestion(state);prepareQuestion();renderBattle();}
+   if(state.over){snapshotBattle();renderBattle();return;}
+   if(state.energy>0){nextQuestion(state);prepareQuestion();snapshotBattle();renderBattle();}
    else doEndTurn();};
  var again=root.querySelector("#pj-again");if(again)again.onclick=function(){startLevel(state.level);};
  var next=root.querySelector("#pj-next");if(next)next.onclick=function(){startLevel(Math.min(LEVELS.length-1,state.level+1));};
@@ -2057,7 +2209,7 @@ function submitAnswer(correct){
  save.review=updateReview(save.review,q.id,correct);
  if(correct)save.mastery[q.id]=(save.mastery[q.id]||0)+1;
  persist();
- feedback=r;
+ feedback=r;snapshotBattle();
  beep(correct?1046:196,.18);
  if(correct)setTimeout(function(){speak(q.tts||q.speak);},300);
  renderBattle();
@@ -2065,7 +2217,7 @@ function submitAnswer(correct){
 function doEndTurn(){
  feedback=null;endTurn(state);beep(220,.15,"sawtooth");
  if(!state.over){nextQuestion(state);prepareQuestion();}
- renderBattle();
+ snapshotBattle();renderBattle();
 }
 var rewarded=false;
 function resultHTML(){
@@ -2077,7 +2229,7 @@ function resultHTML(){
      save.exp+=30+st*10+(state.level+1)*10;
      while(save.exp>=save.lv*100&&save.lv<5){save.exp-=save.lv*100;save.lv++;}
    }else save.exp+=10;
-   persist();}
+   save.battle=null;persist();}
  var st2=state.win?starRating(state):0;
  var total=state.correctCount+state.wrongCount;
  var acc=total?Math.round(state.correctCount/total*100):0;
@@ -2115,6 +2267,8 @@ function render(){if(state)renderBattle();else renderSelect();}
  window.addEventListener("orientationchange",syncViewport);
  if(window.visualViewport)window.visualViewport.addEventListener("resize",syncViewport);
 })();
+document.addEventListener("visibilitychange",function(){if(document.hidden)snapshotBattle();});
+window.addEventListener("pagehide",function(){snapshotBattle();});
 render();
 </script>
 <script>
@@ -2147,6 +2301,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 #pj-title-screen .pj-titlebtns{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;width:100%}
 #pj-title-screen .pj-titlebtns #pj-start{margin-top:0;min-height:52px;border-radius:4px}
 #pj-title-screen .pj-saveinfo{font-size:clamp(12.5px,3.6vw,15px);font-weight:900;color:#173a6b;background:#fff;border:3px solid #1d1206;box-shadow:3px 3px 0 #1d1206;padding:4px 14px;border-radius:3px}
+#pj-continue{font:inherit;font-size:clamp(15px,4.4vw,19px);font-weight:900;letter-spacing:1px;color:#fff;background:#1f7a4d;border:4px solid #1d1206;box-shadow:0 6px 0 #1d1206;padding:12px 26px;min-height:56px;cursor:pointer;border-radius:4px;max-width:94vw}
+#pj-continue:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
 #pj-restart{font:inherit;font-size:clamp(15px,4.3vw,18px);font-weight:900;letter-spacing:2px;color:#173a6b;background:#fff;border:4px solid #1d1206;box-shadow:0 5px 0 #1d1206;padding:8px 26px;min-height:48px;cursor:pointer;border-radius:4px}
 #pj-restart:active{transform:translateY(3px);box-shadow:0 2px 0 #1d1206}
 #pj-title-screen .pj-resetconfirm{background:#fff6e5;border:4px solid #1d1206;box-shadow:5px 5px 0 #1d1206;border-radius:4px;padding:10px 14px;max-width:min(92vw,420px)}
@@ -2166,8 +2322,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <h1>賴恩的<span class="hl">日語情境對決</span></h1>
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
- <div class="pj-titlebtns"><button id="pj-start" type="button">▶ 開始遊戲</button><button id="pj-quickstart" type="button" hidden></button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員、上次站點。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
- <div class="pj-ver">v0.7.10・賴恩的日語自由行系列</div>
+ <div class="pj-titlebtns"><button id="pj-continue" type="button" hidden></button><button id="pj-start" type="button">▶ 開始遊戲</button><button id="pj-quickstart" type="button" hidden></button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員、上次站點。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
+ <div class="pj-ver">v0.7.11・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){
@@ -2181,7 +2337,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   var souv=Object.keys(s.souvenirs||{}).filter(function(k){return s.souvenirs[k];}).length;
   var has=stamps>0||souv>0||(s.exp||0)>0||(s.lv||1)>1||(s.cleared!=null&&s.cleared>=0)||
    (s.review&&s.review.length>0)||Object.keys(s.mastery||{}).length>0||
-   Object.keys(s.stars||{}).length>0;
+   Object.keys(s.stars||{}).length>0||!!s.battle;
   return {has:has,stamps:stamps,souv:souv,lv:s.lv||1,review:(s.review||[]).length};}
  function pjQuickStation(){var s=window.save||{};
   if(typeof s.lastStation==="number"&&LEVELS[s.lastStation]&&stationUnlocked(s,s.lastStation))return s.lastStation;
@@ -2189,7 +2345,14 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   return LEVELS.length-1;}
  function pjRefreshTitle(){var p=pjProgress();
   var start=document.getElementById("pj-start"),info=document.getElementById("pj-saveinfo"),
-      re=document.getElementById("pj-restart"),quick=document.getElementById("pj-quickstart");
+      re=document.getElementById("pj-restart"),quick=document.getElementById("pj-quickstart"),
+      cont=document.getElementById("pj-continue");
+  var b=(window.save||{}).battle;
+  var hasBattle=!!(b&&LEVELS[b.level]);
+  if(cont){
+   if(hasBattle){cont.textContent="▶ 繼續上次・"+battleSummary(b);cont.hidden=false;}
+   else cont.hidden=true;
+  }
   if(p.has){start.textContent="▶ 接續進度";
    info.textContent="蓋章 "+p.stamps+"/11・紀念品 "+p.souv+"/11・Lv."+p.lv+"・待複習 "+p.review+" 題";
    info.hidden=false;re.hidden=false;
@@ -2197,10 +2360,19 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
    quick.textContent=(p.stamps>=11&&typeof (window.save||{}).lastStation!=="number")
     ?"▶ 直達最終站複習・Day"+qlv.day+" "+qlv.name
     :"▶ 直達上次站點・Day"+qlv.day+" "+qlv.name;
-   quick.hidden=false;}
+   /* 有打到一半的一局時，繼續上次最優先，直達新局先藏起來免得覆蓋 */
+   quick.hidden=hasBattle;}
   else{start.textContent="▶ 開始遊戲";info.hidden=true;re.hidden=true;quick.hidden=true;}
   return p;}
  pjRefreshTitle();
+ document.getElementById("pj-continue").addEventListener("click",function(){
+  window.__pjStarted=true;
+  var t=document.getElementById("pj-title-screen");t.classList.add("pj-hide");
+  setTimeout(function(){t.remove();},320);
+  if(typeof bgmStart==="function")bgmStart();
+  if(window.__pjUnlockVoice)window.__pjUnlockVoice();
+  if(!(typeof restoreBattle==="function"&&restoreBattle())&&typeof startLevel==="function")
+   startLevel(pjQuickStation());});
  document.getElementById("pj-start").addEventListener("click",function(){
   window.__pjStarted=true;
   var t=document.getElementById("pj-title-screen");t.classList.add("pj-hide");
@@ -2223,7 +2395,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   try{localStorage.removeItem(SAVE_KEY);
       localStorage.removeItem("poetlion-japanese-save-v04");}catch(e){}
   window.save={stars:{},exp:0,lv:1,team:["mingzhu","qiangpeng"],cleared:-1,
-   review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:true,lastStation:null};
+   review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:true,lastStation:null,battle:null};
   if(typeof persist==="function")persist();
   state=null;feedback=null;
   if(typeof renderSelect==="function")renderSelect();

@@ -367,3 +367,56 @@ body.pj-wrong #pj12-wrong .pj12-sentence{padding:1px 0}
 .pj12-result-compact .pj12-cheat{margin-top:7px;padding-top:7px}
 .pj12-result-compact .pj12-forecast{padding:6px 9px}
 .pj12-result-compact .pj12-cheat .pj12-sentence{padding:3px 0}
+
+/* ===== v1.2.9 暫停/離開＋中斷續玩 =====
+   暫停鈕在對話框工具列右上（取代次要說明字），常駐、≥44px、不遮題目選項；
+   選單與快轉遮罩沿用深色 RPG 風格。 */
+.pj12-dock-top{align-items:center}
+#pj12-dock .pj12-pausebtn{flex:0 0 auto;min-height:44px;height:44px;min-width:88px;padding:6px 14px;
+  border-radius:10px;border:2px solid #f6c945;background:#16283f;color:#fff;
+  font-size:15px;font-weight:900;cursor:pointer;line-height:1.2}
+#pj12-dock .pj12-pausebtn:active{transform:translateY(1px)}
+#pj12-dock .pj12-pausebtn:focus-visible{outline:3px solid #f6c945;outline-offset:2px}
+.pj12-panel .pj12-pause-actions{flex-direction:column}
+.pj12-panel .pj12-pause-actions .pj12-btn{flex:none;width:100%;min-height:52px;font-size:16px}
+.pj12-btn-green{background:#147a5c;border-color:#7be0bd;color:#fff}
+.pj12-replay-mask{position:fixed;inset:0;z-index:10001;background:rgba(4,10,20,.88);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+.pj12-replay-card{background:#0d1f36;border:3px solid #f6c945;border-radius:16px;
+  color:#fff;padding:22px 20px;text-align:center;max-width:min(420px,94vw);
+  box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.pj12-replay-title{font-size:20px;font-weight:900;color:#ffd95e;margin-bottom:8px}
+.pj12-replay-sub{font-size:15px;line-height:1.6;color:#e8f1fc}
+.pj12-replay-card .pj12-btn{margin-top:14px}
+#pj-title-screen .pj-continue{margin-top:8px;font:inherit;
+  font-size:clamp(17px,5vw,22px);font-weight:900;letter-spacing:1px;color:#fff;
+  background:#1f7a4d;border:4px solid #1d1206;box-shadow:0 6px 0 #1d1206;
+  padding:12px 26px;min-height:56px;cursor:pointer;border-radius:4px;max-width:94vw}
+#pj-title-screen .pj-continue:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
+@media (max-height:800px){
+  #pj-title-screen .pj-continue{margin-top:6px;padding:9px 20px;min-height:50px}
+}
+/* 暫停列 44px 在短高度從選項內距回收，場景露出維持 >=30% */
+@media (max-height:700px){
+  body.pj-in-dialogue .dialogue-box{padding-top:6px;padding-bottom:8px}
+  body.pj-in-dialogue .dialogue-box>div.flex.flex-col{gap:3px;margin-top:3px}
+  #pj12-dock{gap:3px;padding:4px 6px}
+  /* 進度點與頂欄「第 X/Y 題」重複，短高度隱藏回收暫停列空間 */
+  body.pj-in-dialogue .dialogue-box div.items-start>span.shrink-0.text-xs{display:none}
+  body.pj-in-dialogue .dialogue-box div.items-start p.font-pixel{line-height:1.22}
+  body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{line-height:1.22}
+  body.pj-in-dialogue .dialogue-box>p{line-height:1.3;margin-top:4px;padding-top:5px}
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.font-pixel.block{line-height:1.2}
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"] span.block:not(.font-pixel){line-height:1.22}
+  body.pj-in-dialogue .dialogue-box{padding-bottom:6px}
+  #pj12-dock{gap:2px}
+}
+@media (max-height:700px){
+  :root{--pj-fs-sub:clamp(10.5px,min(3.1vw,1.55dvh),12px)}
+}
+@media (max-height:700px){
+  body.pj-in-dialogue .dialogue-box{padding-top:4px}
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{padding-top:3px;padding-bottom:3px}
+  body.pj-in-dialogue .dialogue-box>p{margin-top:2px;padding-top:3px}
+  #pj12-dock{padding-top:3px;padding-bottom:3px}
+}

@@ -8,10 +8,15 @@
    v1.2.5 (2026-12-31 三大師檢討，行大運同意): hint-level forecast on mission
    cards + dialogue top bar + Lv3 advance notice at mission end; result order
    NPC farewell -> passport stamp animation/sound (~1s) -> cheat sheet;
-   title-screen one-click quick start (entry budget <=4 clicks / <=3s wait). */
+   title-screen one-click quick start (entry budget <=4 clicks / <=3s wait).
+   v1.2.9 (2026-12-31 pause/exit + resume): dock pause button + menu
+   (continue / save & home / abandon with confirm), auto-save mission+step
+   on every answer, title "continue last" fast-forwards through answered
+   steps (incl. fetch pickups) behind a mask, speech muted while replaying.
+   Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.8";
+  var VERSION = "v1.2.9";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -25,7 +30,7 @@
   };
   var ROUTE = ["airport", "shibuya", "hotel", "konbini", "fastfood", "machi"];
   var KEY = "poetlion-japanese-conversation-v12";
-  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [] };
+  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [], resume: null };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function progress() {
@@ -41,6 +46,7 @@
     window.__pjSpeakWrapped = true;
     var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
     window.speechSynthesis.speak = function (utt) {
+      if (window.__pjMuteReplay) return; // v1.2.9 resume fast-forward is silent
       try { utt.rate = rateValue(); } catch (e) {}
       window.__pjLastRate = utt.rate; window.__pjLastSpoken = utt.text;
       return origSpeak(utt);
@@ -119,6 +125,7 @@
 
   async function navigateToMission(mission) {
     if (!mission) return;
+    if (!replaying && state.resume) state.resume = null; // manual entry restarts
     state.currentMissionId = mission.id; save();
     closeOverlay();
     var start = startButton();
@@ -265,6 +272,240 @@
     panel.appendChild(actions2);
   }
 
+
+  /* ---------- v1.2.9 pause / exit / resume ----------
+     The bundle keeps mission state internally, so resume = re-enter the
+     mission and fast-forward the answered steps (wrong picks replayed too,
+     so the score matches) behind a mask with speech muted. Progress is
+     auto-saved on every answer: state.resume = {missionId, nextStep,
+     total, score, wrongs:{stepIndex:[jp], "f"+afterStep:[jp]}, savedAt}. */
+  var replaying = false;
+  function resumeInfo() {
+    var r = state.resume;
+    if (!r || !byId[r.missionId]) return null;
+    var m = byId[r.missionId];
+    return { mission: m, nextStep: Math.min(r.nextStep || 0, m.sentences.length),
+             total: m.sentences.length, score: r.score || 0 };
+  }
+  function resumeLabel() {
+    var info = resumeInfo();
+    if (!info) return "";
+    return info.mission.titleZh + "・第 " + Math.min(info.nextStep + 1, info.total) +
+      "/" + info.total + " 步";
+  }
+  function headerProgress() {
+    var m = document.body.innerText.match(/第\s*(\d+)\s*\/\s*(\d+)\s*題・得分\s*(\d+)/);
+    if (m) return { step: Number(m[1]), total: Number(m[2]), score: Number(m[3]) };
+    return null;
+  }
+  function trackResume(mission, isResult) {
+    if (replaying || !mission) return;
+    if (isResult) {
+      if (state.resume && state.resume.missionId === mission.id) {
+        state.resume = null; save();
+      }
+      return;
+    }
+    var hp = headerProgress();
+    var nextStep = null, score = null;
+    if (hp) {
+      var box = dialogueBox();
+      var correctVisible = !!(box && box.textContent.indexOf("正解！") >= 0);
+      nextStep = correctVisible ? hp.step : hp.step - 1;
+      score = hp.score;
+    } else if (document.body.innerText.indexOf("取貨中・") >= 0) {
+      // pickup phase: header names the item; next step is after that fetch
+      var head = document.body.innerText.slice(0, 300);
+      var f = (mission.fetches || []).find(function (x) { return head.indexOf(x.itemZh) >= 0; });
+      if (f) nextStep = f.afterStep + 1;
+      var sm = head.match(/得分\s*(\d+)/);
+      if (sm) score = Number(sm[1]);
+    }
+    if (nextStep == null) return;
+    nextStep = Math.max(0, Math.min(nextStep, mission.sentences.length));
+    var prev = (state.resume && state.resume.missionId === mission.id) ? state.resume : null;
+    var next = { missionId: mission.id, nextStep: nextStep,
+      total: mission.sentences.length, score: score == null ? (prev ? prev.score : 0) : score,
+      wrongs: prev ? (prev.wrongs || {}) : {}, savedAt: Date.now() };
+    if (!prev || prev.nextStep !== next.nextStep || prev.score !== next.score) {
+      state.resume = next; save();
+    }
+  }
+  function recordWrong(jp) {
+    if (replaying) return;
+    var mission = currentMission();
+    if (!mission) return;
+    var key = null, correctJp = null;
+    if (document.body.innerText.indexOf("取貨中・") >= 0 ||
+        document.body.innerText.indexOf("はどれですか") >= 0) {
+      var head = document.body.innerText.slice(0, 300);
+      var f = (mission.fetches || []).find(function (x) { return head.indexOf(x.itemZh) >= 0; });
+      if (f) { key = "f" + f.afterStep; correctJp = f.itemJp; }
+    } else {
+      var hp = headerProgress();
+      if (hp && mission.sentences[hp.step - 1]) {
+        key = String(hp.step - 1);
+        correctJp = mission.sentences[hp.step - 1].jp;
+      }
+    }
+    if (key == null || jp === correctJp) return;
+    if (!state.resume || state.resume.missionId !== mission.id)
+      state.resume = { missionId: mission.id, nextStep: 0,
+        total: mission.sentences.length, score: 0, wrongs: {}, savedAt: Date.now() };
+    state.resume.wrongs = state.resume.wrongs || {};
+    var list = state.resume.wrongs[key] || (state.resume.wrongs[key] = []);
+    if (list.indexOf(jp) < 0) { list.push(jp); save(); }
+  }
+  function openPauseMenu() {
+    var mission = currentMission();
+    var info = resumeInfo();
+    var where = info && info.mission.id === mission.id
+      ? resumeLabel()
+      : mission.titleZh;
+    var panel = openPanel("⏸ 暫停中",
+      where + "。這一任務已自動存檔，離開也不會扣分；" +
+      "回來按「▶ 繼續上次」就回到這一步。");
+    panel.parentElement.style.zIndex = "10000";
+    var actions = el("div", "pj12-actions pj12-pause-actions");
+    actions.appendChild(btn("pj12-btn pj12-btn-green", "▶ 繼續玩", closeOverlay));
+    actions.appendChild(btn("pj12-btn", "💾 存檔回首頁（下次從這裡繼續）", function () {
+      trackResume(mission, false); save();
+      location.reload();
+    }));
+    actions.appendChild(btn("pj12-btn pj12-btn-danger", "放棄本局", function () {
+      var p2 = openPanel("放棄這一局？",
+        "只會放棄「" + mission.titleZh + "」打到目前這一步的進度，下次要從任務開頭打。" +
+        "已拿的星星、護照章、我的小抄與單字圖鑑都不受影響。");
+      p2.parentElement.style.zIndex = "10000";
+      var a2 = el("div", "pj12-actions pj12-pause-actions");
+      a2.appendChild(btn("pj12-btn pj12-btn-green", "不放棄，繼續玩", closeOverlay));
+      a2.appendChild(btn("pj12-btn pj12-btn-danger", "確定放棄本局", function () {
+        state.resume = null; save();
+        location.reload();
+      }));
+      p2.appendChild(a2);
+    }));
+    panel.appendChild(actions);
+  }
+  function replayMask(text) {
+    var mask = document.getElementById("pj12-replay-mask");
+    if (!mask) {
+      mask = el("div", "pj12-replay-mask"); mask.id = "pj12-replay-mask";
+      mask.setAttribute("role", "status");
+      var card = el("div", "pj12-replay-card");
+      card.appendChild(el("div", "pj12-replay-title", "⏸ 回到上次進度中…"));
+      var sub = el("div", "pj12-replay-sub"); sub.id = "pj12-replay-sub";
+      card.appendChild(sub);
+      mask.appendChild(card);
+      document.body.appendChild(mask);
+    }
+    document.getElementById("pj12-replay-sub").textContent = text;
+    return mask;
+  }
+  function clickChoice(jp) {
+    var b = buttons().find(function (x) {
+      return aria(x).indexOf("選項 ") === 0 && aria(x).endsWith(jp) && !x.disabled;
+    });
+    if (b) b.click();
+    return !!b;
+  }
+  function waitChoiceEnabled(timeout) {
+    return waitFor(function () {
+      return buttons().some(function (b) {
+        return aria(b).indexOf("選項 ") === 0 && !b.disabled;
+      }) || null;
+    }, timeout || 30000);
+  }
+  async function resumeMission() {
+    var info = resumeInfo();
+    if (!info || replaying) return;
+    var mission = info.mission, target = info.nextStep;
+    var wrongs = (state.resume && state.resume.wrongs) || {};
+    replaying = true;
+    window.__pjMuteReplay = true;
+    replayMask(mission.titleZh + "・回到第 " + Math.min(target + 1, info.total) +
+      "/" + info.total + " 步，請稍等");
+    try {
+      var start = document.getElementById("pj-start");
+      if (start) { start.click(); await sleepMs(400); }
+      await navigateToMission(mission);
+      for (var i = 0; i < target; i++) {
+        replayMask(mission.titleZh + "・快轉第 " + (i + 1) + "/" + info.total + " 步…");
+        await waitChoiceEnabled();
+        var stepWrongs = wrongs[String(i)] || [];
+        for (var w = 0; w < stepWrongs.length; w++) {
+          if (clickChoice(stepWrongs[w])) await sleepMs(350);
+        }
+        if (!clickChoice(mission.sentences[i].jp))
+          throw new Error("choice not found step " + i);
+        await waitFor(function () {
+          return document.body.innerText.indexOf("正解！") >= 0 || null;
+        }, 15000);
+        await sleepMs(300);
+        var fetch = (mission.fetches || []).find(function (f) { return f.afterStep === i; });
+        if (fetch && i < info.total) {
+          var goFetch = await waitFor(function () {
+            return findBtn(function (b) { return b.innerText.indexOf("取りに行く") >= 0; });
+          }, 15000);
+          if (goFetch) {
+            goFetch.click();
+            await waitFor(function () {
+              return document.body.innerText.indexOf("はどれですか") >= 0 || null;
+            }, 45000);
+            await sleepMs(300);
+            var fetchWrongs = wrongs["f" + i] || [];
+            for (var fw = 0; fw < fetchWrongs.length; fw++) {
+              if (clickChoice(fetchWrongs[fw])) await sleepMs(350);
+            }
+            if (!clickChoice(fetch.itemJp))
+              throw new Error("fetch item not found " + fetch.itemJp);
+            await waitFor(function () {
+              return document.body.innerText.indexOf("取れた！") >= 0 || null;
+            }, 15000);
+            await sleepMs(300);
+            var back = await waitFor(function () {
+              return findBtn(function (b) {
+                return b.innerText.indexOf("へ戻る") >= 0 ||
+                  (mission.returnLabel && b.innerText.indexOf(mission.returnLabel) >= 0);
+              });
+            }, 15000);
+            if (back) back.click();
+            if (i + 1 < info.total) await waitChoiceEnabled(45000);
+            continue;
+          }
+        }
+        var nextBtn = await waitFor(function () {
+          return findBtn(function (b) {
+            return b.innerText.indexOf("つぎへ") >= 0 ||
+              b.innerText.indexOf("結果を見る") >= 0;
+          });
+        }, 15000);
+        if (nextBtn) nextBtn.click();
+        await sleepMs(300);
+      }
+      if (target >= info.total) {
+        await waitFor(function () {
+          return document.body.innerText.indexOf("任務完成") >= 0 || null;
+        }, 30000);
+        state.resume = null; save();
+      } else {
+        await waitChoiceEnabled(45000);
+      }
+      var mask = document.getElementById("pj12-replay-mask");
+      if (mask) mask.remove();
+      toast("已回到上次進度：" + resumeLabel());
+    } catch (e) {
+      var m2 = replayMask("回到進度時卡住了，請從地圖重新進入「" + mission.titleZh + "」。");
+      var card = m2.querySelector(".pj12-replay-card");
+      if (card && !card.querySelector("button"))
+        card.appendChild(btn("pj12-btn", "知道了", function () { m2.remove(); }));
+    }
+    replaying = false;
+    window.__pjMuteReplay = false;
+    scan();
+  }
+  function sleepMs(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
   /* ---------- title screen: continue / restart (v1.2.3) ---------- */
   function saveSummary() {
     var prog = progress();
@@ -301,13 +542,13 @@
         xp: 0, bestStreak: 0, vocabCollected: [], lastLevel: "konbini"
       }));
       if (rate && rate !== "normal")
-        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [] }));
+        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [], resume: null }));
     } catch (e) {}
   }
   function openResetConfirm(sum) {
     var panel = openPanel("重新開始？",
       "會清除：星星 " + sum.stars + " 顆、完成任務 " + sum.done + " 個、護照章 " + sum.stamps + "/6、" +
-      "我的小抄 " + sum.cheats + " 份、單字圖鑑 " + sum.vocab + " 個、經驗值與挑戰進度。" +
+      "我的小抄 " + sum.cheats + " 份、單字圖鑑 " + sum.vocab + " 個、經驗值、挑戰進度與打到一半的任務。" +
       "會保留：發音／BGM 等設定、店員語速、通知設定。清除後無法復原。");
     panel.parentElement.style.zIndex = "10000";
     var actions = el("div", "pj12-actions");
@@ -325,6 +566,14 @@
     if (!screen || !start || document.getElementById("pj-title-summary")) return;
     var sum = saveSummary();
     var summary = el("div", "pj-summary"); summary.id = "pj-title-summary";
+    var resume = resumeInfo();
+    if (resume) {
+      var cont = btn("pj-continue", "▶ 繼續上次：" + resumeLabel(), function () {
+        resumeMission();
+      });
+      cont.id = "pj-title-continue";
+      start.insertAdjacentElement("beforebegin", cont);
+    }
     // v1.2.5 entry budget: one click from the title straight to the first
     // question (recommended mission, hint level forecast on the button).
     // 接續進度 still goes to the map for players who want to choose.
@@ -343,17 +592,21 @@
       return quick;
     }
     if (!sum.has) {
-      start.textContent = "▶ 開始";
-      summary.textContent = "第一次玩：走地圖、開口說，出國前先練一次";
+      start.textContent = resume ? "▶ 接續進度" : "▶ 開始";
+      summary.textContent = resume
+        ? "上次打到一半：" + resumeLabel() + "，按上面繼續"
+        : "第一次玩：走地圖、開口說，出國前先練一次";
       start.insertAdjacentElement("afterend", summary);
-      addTitleQuick(summary);
+      if (!resume) addTitleQuick(summary);
       return;
     }
     start.textContent = "▶ 接續進度";
-    summary.textContent = "護照章 " + sum.stamps + "/6・星星 " + sum.stars +
+    summary.textContent = (resume ? "上次打到一半：" + resumeLabel() + "・" : "") +
+      "護照章 " + sum.stamps + "/6・星星 " + sum.stars +
       "・完成任務 " + sum.done + "/" + MISSIONS.length + (sum.cheats ? "・小抄 " + sum.cheats + " 份" : "");
     start.insertAdjacentElement("afterend", summary);
-    var quick = addTitleQuick(summary);
+    // 有打到一半的任務時，繼續上次最優先，直接開始先藏起來免得覆蓋
+    var quick = resume ? summary : addTitleQuick(summary);
     var reset = btn("pj-reset", "重新開始", function () { openResetConfirm(saveSummary()); });
     reset.id = "pj-title-reset";
     quick.insertAdjacentElement("afterend", reset);
@@ -383,11 +636,18 @@
       var routeBtn = btn("pj12-btn", "", openRoute); routeBtn.id = "pj12-map-route";
       bar.appendChild(routeBtn);
       bar.appendChild(btn("pj12-btn", "📒 我的小抄", openCheats));
-      bar.appendChild(btn("pj12-btn pj12-btn-gold", "⚡ 直接開始", function () { navigateToMission(recommendedMission()); }));
+      var mapQuick = btn("pj12-btn pj12-btn-gold", "⚡ 直接開始", function () {
+        if (resumeInfo()) resumeMission();
+        else navigateToMission(recommendedMission());
+      });
+      mapQuick.id = "pj12-map-quick";
+      bar.appendChild(mapQuick);
       panel.insertAdjacentElement("beforebegin", bar);
     }
     var doneCount = ROUTE.filter(stationDone).length;
     document.getElementById("pj12-map-route").textContent = "🧭 日本行 " + doneCount + "/6";
+    var mq = document.getElementById("pj12-map-quick");
+    if (mq) mq.textContent = resumeInfo() ? "▶ 繼續上次" : "⚡ 直接開始";
     missionBtns.forEach(function (b) {
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
       if (!m) return;
@@ -415,7 +675,10 @@
       var label = el("span", "pj12-hint-label"); label.id = "pj12-hint-label";
       label.setAttribute("aria-live", "polite");
       top.appendChild(label);
-      top.appendChild(el("span", "pj12-dock-note", "完成幾次，提示慢慢變少"));
+      var pauseBtn = btn("pj12-pausebtn", "⏸ 暫停", function () { openPauseMenu(); });
+      pauseBtn.id = "pj12-pause";
+      pauseBtn.setAttribute("aria-label", "暫停，存檔或離開");
+      top.appendChild(pauseBtn);
       var row = el("div", "pj12-dock-row");
       var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "提示"));
       [1, 2, 3].forEach(function (lv) {
@@ -721,10 +984,12 @@
         applyHints(mission, choiceBtns);
         injectWrong(mission);
         injectShadow(mission);
+        trackResume(mission, false);
       } else if (dock) dock.style.display = "none";
       if (isResult) {
         var m2 = MISSIONS.find(function (m) { return document.body.innerText.indexOf(m.titleZh + "・得分") >= 0; }) || mission;
         state.currentMissionId = m2.id;
+        trackResume(m2, true);
         injectResult(m2);
       }
     } catch (e) { /* enhancement must never break the game */ }
@@ -732,9 +997,16 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button") : null;
-    if (b && aria(b).indexOf("進入任務：") === 0) {
+    if (!b) return;
+    if (aria(b).indexOf("進入任務：") === 0) {
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
-      if (m) { state.currentMissionId = m.id; state.run = null; save(); }
+      if (m) {
+        state.currentMissionId = m.id; state.run = null;
+        if (!replaying) state.resume = null; // manual entry restarts the mission
+        save();
+      }
+    } else if (aria(b).indexOf("選項 ") === 0 && !b.disabled) {
+      recordWrong(aria(b).replace(/^選項 [ABC]：/, ""));
     }
   }, true);
   var timer = null;
@@ -753,7 +1025,10 @@
     recommended: function () { return recommendedMission().id; },
     hintLevel: function () { return hintLevel(currentMission()); },
     hintLabel: hintLabel, farewellFor: farewellFor,
-    saveSummary: saveSummary, resetProgress: resetProgress
+    saveSummary: saveSummary, resetProgress: resetProgress,
+    resume: function () { return state.resume ? JSON.parse(JSON.stringify(state.resume)) : null; },
+    resumeMission: resumeMission, openPauseMenu: openPauseMenu,
+    isReplaying: function () { return replaying; }
   };
   scan();
 })();
