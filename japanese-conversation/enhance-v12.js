@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.7 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
+/* 賴恩的日本會話 v1.2.10 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -16,7 +16,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.9";
+  var VERSION = "v1.2.10";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -30,7 +30,7 @@
   };
   var ROUTE = ["airport", "shibuya", "hotel", "konbini", "fastfood", "machi"];
   var KEY = "poetlion-japanese-conversation-v12";
-  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [], resume: null };
+  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, currentMissionId: null, run: null, processed: [], resume: null };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function progress() {
@@ -119,7 +119,7 @@
   /* v1.2.5 hint forecast: one fixed wording everywhere (mission cards, route
      panel, dialogue top bar, title quick start) so a fading hint never looks
      like a bug. Descriptions match what applyHints actually does. */
-  var HINT_DESC = { 1: "中文齊全", 2: "藏中文", 3: "只聽聲音" };
+  var HINT_DESC = { 1: "中文可查", 2: "藏中文", 3: "只聽聲音" };
   function hintLabel(level) { return "提示 Lv" + level + "（" + HINT_DESC[level] + "）"; }
   function missionHintLabel(mission) { return hintLabel(hintLevel(mission)); }
 
@@ -542,7 +542,7 @@
         xp: 0, bestStreak: 0, vocabCollected: [], lastLevel: "konbini"
       }));
       if (rate && rate !== "normal")
-        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [], resume: null }));
+        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, currentMissionId: null, run: null, processed: [], resume: null }));
     } catch (e) {}
   }
   function openResetConfirm(sum) {
@@ -703,8 +703,20 @@
     dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
     dock.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rate === state.rate)); });
   }
+  /* v1.2.10 Lv1 中文可查（大師A案，行大運：可查但不是遊戲必要環節）:
+     choice/clerk Chinese hidden by default, optional button reveals for
+     this step only; never gates progress, no penalty. Correct/wrong
+     answer auto-reveals for learning closure. */
+  var zhRevealKey = null;
+  function zhStepKey(mission) {
+    var hp = headerProgress();
+    return mission.id + ":" + (hp ? hp.step : "?");
+  }
   function applyHints(mission, choiceBtns) {
     var lv = hintLevel(mission);
+    var box0 = dialogueBox();
+    var answered = !!(box0 && (box0.textContent.indexOf("正解！") >= 0 || box0.textContent.indexOf("あれ？") >= 0));
+    var showZh = lv === 1 && (answered || zhRevealKey === zhStepKey(mission));
     if (!state.run || state.run.missionId !== mission.id) {
       state.run = { missionId: mission.id, level: lv, startedPlays: plays(mission.id) }; save();
     }
@@ -717,15 +729,15 @@
       });
       textSpans.forEach(function (s) { s.classList.toggle("pj12-mask", lv === 3); });
       var zhLine = b.querySelector(".pj12-zh");
-      if (lv === 1 && data) {
+      if (showZh && data) {
         if (!zhLine) { zhLine = el("span", "pj12-zh"); b.querySelector("span.min-w-0") ? b.querySelector("span.min-w-0").appendChild(zhLine) : b.appendChild(zhLine); }
         zhLine.textContent = data.zh; zhLine.style.display = "";
       } else if (zhLine) zhLine.style.display = "none";
       var chip = b.querySelector(".pj12-listen");
-      if (lv === 3 && data) {
+      if (data) {
         b.style.position = "relative";
         if (!chip) {
-          chip = el("span", "pj12-listen", "🔊 聽選項");
+          chip = el("span", "pj12-listen", "🔊");
           chip.setAttribute("role", "button"); chip.setAttribute("aria-label", "聽這個選項的發音");
           chip.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); speak(data.jp, data.kana); }, true);
           b.appendChild(chip);
@@ -742,14 +754,38 @@
         Array.prototype.forEach.call(box.querySelectorAll("*"), function (e) {
           if (e.children.length === 0 && (e.textContent.trim() === clerk.clerkJp || e.textContent.trim() === clerk.clerkKana)) {
             e.classList.toggle("pj12-mask", lv === 3);
-            if (lv === 1 && e.textContent.trim() === clerk.clerkKana && !box.querySelector(".pj12-clerkzh")) {
+            if (showZh && e.textContent.trim() === clerk.clerkKana && !box.querySelector(".pj12-clerkzh")) {
               var z = el("div", "pj12-zh pj12-clerkzh", clerk.clerkZh);
               e.insertAdjacentElement("afterend", z);
             }
           }
         });
-        if (lv !== 1) { var old = box.querySelector(".pj12-clerkzh"); if (old) old.remove(); }
+        if (!showZh) { var old = box.querySelector(".pj12-clerkzh"); if (old) old.remove(); }
       }
+    }
+    // optional Chinese lookup button (Lv1 only, not a required step)
+    var dock = document.getElementById("pj12-dock");
+    if (dock) {
+      var zb = document.getElementById("pj12-zhbtn");
+      if (lv === 1 && !answered) {
+        if (!zb) {
+          zb = btn("pj12-zhbtn", "", function () {
+            var m = currentMission();
+            if (zhRevealKey === zhStepKey(m)) { zhRevealKey = null; }
+            else {
+              zhRevealKey = zhStepKey(m);
+              state.hintUsed = state.hintUsed || {};
+              state.hintUsed[zhRevealKey] = true; save();
+            }
+            scan();
+          });
+          zb.id = "pj12-zhbtn";
+          dock.appendChild(zb);
+        }
+        var revealed = zhRevealKey === zhStepKey(mission);
+        zb.textContent = revealed ? "🙈 藏起中文" : "👀 看中文提示（可選）";
+        zb.style.display = "";
+      } else if (zb) zb.style.display = "none";
     }
   }
   function boxChildOf(node) {

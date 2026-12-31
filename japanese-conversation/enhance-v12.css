@@ -420,3 +420,8 @@ body.pj-wrong #pj12-wrong .pj12-sentence{padding:1px 0}
   body.pj-in-dialogue .dialogue-box>p{margin-top:2px;padding-top:3px}
   #pj12-dock{padding-top:3px;padding-bottom:3px}
 }
+/* v1.2.10 Lv1 中文可查 optional button */
+#pj12-dock .pj12-zhbtn{min-height:44px;width:100%;border-radius:10px;border:2px solid #4a6b94;background:#12283f;color:#ffd95e;font-weight:800;font-size:clamp(13px,3.8vw,15px);cursor:pointer}
+#pj12-dock .pj12-zhbtn:active{transform:translateY(1px)}
+body.pj-in-dialogue .dialogue-box button:has(.pj12-listen){padding-right:64px}
+.pj12-listen{min-width:44px;padding:0 6px}
