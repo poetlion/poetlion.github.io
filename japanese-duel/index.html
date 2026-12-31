@@ -995,7 +995,7 @@ var QUESTIONS=[
  "おにぎり＝飯糰。"),
  G("c9","文法排序：把碎片排成「請給我這個」",["これ","を","ください"],"請給我這個","名詞＋を＋ください。"),
  G("c10","文法排序：把碎片排成「飯糰在哪裡？」",["おにぎりは","どこに","ありますか"],"飯糰在哪裡？","物＋は＋どこに＋ありますか。")],
-/* 第2關 麥當勞 N5 */
+/* 第2關 速食店 N5 */
 [Q("m1","情境","店員問內用還是外帶，你要在店裡吃，怎麼回？","店内でお召し上がりですか？","てんないでおめしあがりですか？","要在店裡吃嗎？",
  [["店内で食べます","てんないでたべます","在店裡吃"],["持ち帰ります","もちかえります","外帶"],["大丈夫です","だいじょうぶです","不用了"],["いくらですか","いくらですか","多少錢？"]],
  "店内＝內用；持ち帰り＝外帶。"),
@@ -1268,7 +1268,7 @@ var Q_FINAL=[
   "お土産唸おみやげ，漢字跟唸法要一起記。"),
  G("f9","文法排序：把碎片排成「飛機幾點出發？」",["飛行機は","何時に","出発しますか"],"飛機幾點出發？","何時に＝幾點，出発します＝出發。","ひこうきはなんじにしゅっぱつしますか"),
  G("f10","文法排序：把碎片排成「我買了伴手禮給家人」",["お土産を","家族に","買いました"],"我買了伴手禮給家人","東西を＋人 に＋買いました。","おみやげをかぞくにかいました")];
-/* v0.7.0 旅程重排：舊池 [便利商店,麥當勞,公車,旅店,澀谷,機場] 依自由行順序 */
+/* v0.7.0 旅程重排：舊池 [便利商店,速食店,公車,旅店,澀谷,機場] 依自由行順序 */
 QUESTIONS=[QUESTIONS[5],QUESTIONS[4],QUESTIONS[3],QUESTIONS[0],QUESTIONS[1],
  Q_IZAKAYA,Q_DRUG,Q_TAX,QUESTIONS[2],Q_SHRINE,Q_FINAL];
 
@@ -1291,7 +1291,7 @@ var LEVELS=[
   desc:"加熱、袋子、筷子，聽懂店員問句選正確回應。",
   souvenir:{icon:"🍙",name:"飯糰",jp:"おにぎり",kana:"おにぎり",zh:"飯糰"},
   moves:[{n:"早口問句",d:22},{n:"確認問句",d:24},{n:"連續確認",d:25,dot:3}]},
- {name:"麥當勞",day:2,dayName:"吃喝",enemy:"麥當勞店員",sprite:"burger",hp:640,diff:3,recLv:2,jlpt:"N5",baseDmg:20,budget:9000,penalty:1000,
+ {name:"速食店",day:2,dayName:"吃喝",enemy:"速食店店員",sprite:"burger",hp:640,diff:3,recLv:2,jlpt:"N5",baseDmg:20,budget:9000,penalty:1000,
   desc:"內用外帶、套餐飲料，選擇一題接一題。",
   souvenir:{icon:"🍔",name:"漢堡",jp:"ハンバーガー",kana:"ハンバーガー",zh:"漢堡"},
   moves:[{n:"快速提問",d:22},{n:"選擇攻勢",d:24},{n:"連珠提問",d:26,dot:3}]},
@@ -1465,7 +1465,7 @@ try{var raw=localStorage.getItem(SAVE_KEY);if(raw)save=Object.assign(save,JSON.p
  else{var old=localStorage.getItem("poetlion-japanese-save-v04");
    if(old){var o=JSON.parse(old);save.stars=o.stars||{};save.exp=o.exp||0;save.lv=o.lv||1;
      save.team=o.team||save.team;save.cleared=(o.cleared==null?-1:o.cleared);}}}catch(e){}
-/* v0.7.0 舊存檔遷移：舊 6 關 [便利商店,麥當勞,公車,旅店,澀谷,機場]
+/* v0.7.0 舊存檔遷移：舊 6 關 [便利商店,速食店,公車,旅店,澀谷,機場]
    對應新站 [3,4,8,2,1,0]，已過關自動蓋章＋紀念品＋星等搬移，不重打 */
 function migrateSaveV07(sv){
  if(sv.v07migrated)return sv;
@@ -1612,7 +1612,7 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.8</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.9</p></div>'+
  '<button class="pj-gear" id="pj-gear" aria-label="設定">'+(document.documentElement.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定")+'</button>'+'<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-voice">發音：'+(voiceOn?"開":"關")+'</button>'+
@@ -1767,8 +1767,8 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.8）</b><br>'+
- '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→麥當勞→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.9）</b><br>'+
+ '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→速食店→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費分數回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費分數</b>。<b>旅費花完也沒關係，不會輸；信心用完才會輸。</b>旅費剩越多，星星越多：★★★ 要信心 70 以上、旅費剩 70% 以上；★★ 要信心 40 以上、旅費剩 35% 以上；過關至少★。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
  '卡面不顯示傷害數字——強弱由<b>答對、快答、連續答對連擊、熟練度</b>決定。題目框細線看快答：<b>5 秒內 +30%、10 秒內 +15%</b>，過刻度變色；逾時只失去加成、<b>不扣信心</b>，慢慢想也沒關係。</div>';
@@ -2167,7 +2167,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <div class="pj-titlebtns"><button id="pj-start" type="button">▶ 開始遊戲</button><button id="pj-quickstart" type="button" hidden></button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員、上次站點。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
- <div class="pj-ver">v0.7.8・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.9・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){

@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.6 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
+/* 賴恩的日本會話 v1.2.7 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -11,7 +11,7 @@
    title-screen one-click quick start (entry budget <=4 clicks / <=3s wait). */
 (function () {
   "use strict";
-  var VERSION = "v1.2.6";
+  var VERSION = "v1.2.7";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -20,10 +20,10 @@
     shibuya: { name: "澀谷站", mapLabel: "澀谷站" },
     hotel: { name: "旅店", mapLabel: "旅店" },
     konbini: { name: "便利商店", mapLabel: "便利商店" },
-    mcdonald: { name: "麥當勞", mapLabel: "麥當勞" },
+    fastfood: { name: "速食店", mapLabel: "速食店" },
     machi: { name: "行人與公車", mapLabel: "行人公車" }
   };
-  var ROUTE = ["airport", "shibuya", "hotel", "konbini", "mcdonald", "machi"];
+  var ROUTE = ["airport", "shibuya", "hotel", "konbini", "fastfood", "machi"];
   var KEY = "poetlion-japanese-conversation-v12";
   var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, currentMissionId: null, run: null, processed: [] };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
@@ -187,7 +187,7 @@
   }
   function openRoute() {
     var doneCount = ROUTE.filter(stationDone).length;
-    var panel = openPanel("一趟日本行", "機場 → 澀谷站 → 旅店 → 便利商店 → 麥當勞 → 行人與公車。完成每站一個任務就蓋護照章（已蓋 " + doneCount + " / 6）。");
+    var panel = openPanel("一趟日本行", "機場 → 澀谷站 → 旅店 → 便利商店 → 速食店 → 行人與公車。完成每站一個任務就蓋護照章（已蓋 " + doneCount + " / 6）。");
     ROUTE.forEach(function (level, idx) {
       var done = stationDone(level);
       var mission = nextStationMission(level);
@@ -537,7 +537,7 @@
   function farewellFor(mission) {
     if (mission.id === "hotel-checkout")
       return { jp: "ありがとうございました。またお越しください。", kana: "ありがとうございました。またおこしください。", zh: "謝謝您，歡迎再來。" };
-    if (mission.level === "konbini" || mission.level === "mcdonald")
+    if (mission.level === "konbini" || mission.level === "fastfood")
       return { jp: "ありがとうございました。またお越しください。", kana: "ありがとうございました。またおこしください。", zh: "謝謝光臨，歡迎再來。" };
     if (mission.level === "hotel")
       return { jp: "ありがとうございました。ごゆっくりどうぞ。", kana: "ありがとうございました。ごゆっくりどうぞ。", zh: "謝謝您，請慢慢休息。" };
