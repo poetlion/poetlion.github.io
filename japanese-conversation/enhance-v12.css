@@ -290,3 +290,79 @@ body.pj-wrong #pj12-wrong .pj12-sentence{padding:1px 0}
   body.pj-in-dialogue .dialogue-box>div.flex.flex-col{gap:4px;margin-top:5px}
   body.pj-in-dialogue .dialogue-box>p{margin-top:4px;padding-top:4px}
 }
+
+/* ===== v1.2.5 提示預告＋護照章順序＋進場預算（2026-12-31 三大師檢討）=====
+   字級一律 clamp 依 vw/dvh 雙軸自適應；對話頂欄預告行不浮層、不遮場景。 */
+/* 對話頂欄：預告行＋控制行 */
+#pj12-dock{flex-direction:column;align-items:stretch;gap:4px}
+.pj12-dock-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:18px}
+.pj12-hint-label{font-size:clamp(12.5px,min(3.7vw,2dvh),14px);font-weight:900;color:#ffd95e;white-space:nowrap}
+.pj12-dock-note{font-size:clamp(10.5px,min(3.1vw,1.7dvh),12px);color:#b7c5dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj12-dock-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:6px}
+@media (max-width:380px){.pj12-dock-note{display:none}}
+/* 任務卡提示預告 */
+.pj12-hintbadge{display:block;margin-top:3px;font-size:clamp(10.5px,min(3.1vw,1.7dvh),12px);
+  font-weight:800;color:#ffd95e;line-height:1.3;text-align:left}
+/* 標題一鍵直接開始 */
+#pj-title-screen .pj-title-quick{margin-top:10px;font:inherit;
+  font-size:clamp(13.5px,min(4vw,2.2dvh),16px);font-weight:900;color:#1a1405;
+  background:#f6c945;border:3px solid #1d1206;box-shadow:0 4px 0 #1d1206;
+  padding:10px 18px;min-height:48px;max-width:min(92vw,420px);cursor:pointer;line-height:1.35}
+#pj-title-screen .pj-title-quick:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1206}
+#pj-title-screen .pj-title-quick:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+@media (max-height:700px){
+  #pj-title-screen .pj-title-quick{margin-top:7px;padding:8px 14px;min-height:44px}
+  #pj-title-screen .pj-summary{margin-top:6px}
+  #pj-title-screen .pj-reset{margin-top:7px;padding:7px 20px}
+}
+/* 結尾三段：道別 -> 蓋章 -> 小抄 */
+.pj12-stage-hidden{display:none !important}
+.pj12-farewell{display:flex;align-items:center;gap:8px}
+.pj12-fare-who{font-size:clamp(11px,min(3.2vw,1.8dvh),12.5px);font-weight:800;color:#7be0bd}
+.pj12-farewell .pj12-jp{font-size:clamp(15px,min(4.4vw,2.4dvh),17px);font-weight:800;color:#fff;line-height:1.35}
+.pj12-farewell .pj12-zh2{font-size:var(--pj-fs-sub);color:#c7d5e8}
+.pj12-stamprow{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px dashed #33506f}
+.pj12-bigstamp{flex:0 0 auto;width:clamp(52px,min(15vw,9dvh),64px);height:clamp(52px,min(15vw,9dvh),64px);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(24px,min(7vw,4dvh),30px);font-weight:900;color:#fff;
+  background:#b91c1c;border:3px solid #fecaca;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);
+  transform:rotate(-8deg)}
+.pj12-stamp-in{animation:pj12-stamp-in 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pj12-stamp-in{
+  0%{transform:rotate(-20deg) scale(2.3);opacity:0}
+  45%{transform:rotate(-6deg) scale(.94);opacity:1}
+  65%{transform:rotate(-9deg) scale(1.05)}
+  100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.pj12-stamp-title{font-size:clamp(15px,min(4.4vw,2.4dvh),17px);font-weight:900;color:#ffd95e;line-height:1.35}
+.pj12-stamp-sub{font-size:clamp(12px,min(3.5vw,1.9dvh),13.5px);color:#e8f1fc;line-height:1.45}
+.pj12-cheat{margin-top:10px;padding-top:10px;border-top:1px dashed #33506f}
+.pj12-cheat-in{animation:pj12-cheat-in .35s ease-out both}
+@keyframes pj12-cheat-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pj12-cheat .pj12-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pj12-cheat .pj12-actions .pj12-btn{flex:1}
+.pj12-forecast{border:2px solid #7be0bd;border-radius:10px;background:#0f2c26;
+  padding:7px 10px;color:#e8f1fc !important}
+.pj12-skip{margin-top:8px;font-size:clamp(11px,min(3.2vw,1.8dvh),12.5px);color:#9fb4ca;text-align:center}
+@media (prefers-reduced-motion:reduce){
+  .pj12-stamp-in,.pj12-cheat-in{animation:none}
+}
+/* 預告行多佔約 22px，短高度下從選項間距回收，場景不被吃掉 */
+@media (max-height:700px){
+  body.pj-in-dialogue .dialogue-box button[aria-label^="選項"]{min-height:44px}
+  #pj12-dock{gap:3px;margin-bottom:4px}
+  .pj12-dock-top{min-height:16px}
+}
+/* v1.2.5b 標題按鈕不換行；小抄展開後道別/蓋章收合，避免重玩按鈕被推太遠 */
+#pj-title-screen .pj-title-quick{font-size:clamp(12.5px,min(3.8vw,2.1dvh),15px);
+  padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj12-result-compact .pj12-farewell .pj12-zh2,
+.pj12-result-compact .pj12-fare-who{display:none}
+.pj12-result-compact .pj12-farewell .pj12-jp{font-size:clamp(13px,min(3.8vw,2dvh),14.5px)}
+.pj12-result-compact .pj12-farewell .pj12-speak{min-width:40px;min-height:40px}
+.pj12-result-compact .pj12-stamprow{margin-top:6px;padding-top:6px;gap:9px}
+.pj12-result-compact .pj12-bigstamp{width:42px;height:42px;font-size:20px}
+.pj12-result-compact .pj12-stamp-title{font-size:clamp(13.5px,min(4vw,2.1dvh),15px)}
+.pj12-result-compact .pj12-stamp-sub{font-size:clamp(11.5px,min(3.3vw,1.8dvh),12.5px)}
+.pj12-result-compact .pj12-cheat{margin-top:7px;padding-top:7px}
+.pj12-result-compact .pj12-forecast{padding:6px 9px}
+.pj12-result-compact .pj12-cheat .pj12-sentence{padding:3px 0}

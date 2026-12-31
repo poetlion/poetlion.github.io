@@ -1,13 +1,17 @@
-/* 賴恩的日本會話 v1.2.3 enhancement layer.
+/* 賴恩的日本會話 v1.2.5 enhancement layer.
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
    Features: quick start, shadow recording, hint levels, cheat sheet,
    PNG icons (via generate_icons.py), Japan-trip route + passport stamps,
-   wrong-answer NPC reaction + rescue phrases, speech-rate toggle. */
+   wrong-answer NPC reaction + rescue phrases, speech-rate toggle.
+   v1.2.5 (2026-12-31 三大師檢討，行大運同意): hint-level forecast on mission
+   cards + dialogue top bar + Lv3 advance notice at mission end; result order
+   NPC farewell -> passport stamp animation/sound (~1s) -> cheat sheet;
+   title-screen one-click quick start (entry budget <=4 clicks / <=3s wait). */
 (function () {
   "use strict";
-  var VERSION = "v1.2.4";
+  var VERSION = "v1.2.5";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -73,7 +77,7 @@
         var v = null; try { v = fn(); } catch (e) {}
         if (v) return resolve(v);
         if (Date.now() - t0 > (timeout || 9000)) return resolve(null);
-        setTimeout(poll, 120);
+        setTimeout(poll, 50); // v1.2.5 entry budget: polling must not add wait
       })();
     });
   }
@@ -106,6 +110,12 @@
     if (state.run && state.run.missionId === mission.id) state.run.level = level;
     save(); scan();
   }
+  /* v1.2.5 hint forecast: one fixed wording everywhere (mission cards, route
+     panel, dialogue top bar, title quick start) so a fading hint never looks
+     like a bug. Descriptions match what applyHints actually does. */
+  var HINT_DESC = { 1: "中文齊全", 2: "藏中文", 3: "只聽聲音" };
+  function hintLabel(level) { return "提示 Lv" + level + "（" + HINT_DESC[level] + "）"; }
+  function missionHintLabel(mission) { return hintLabel(hintLevel(mission)); }
 
   async function navigateToMission(mission) {
     if (!mission) return;
@@ -119,8 +129,12 @@
       exit.click();
       await waitFor(function () { return findBtn(function (b) { return aria(b).indexOf("進入任務：") === 0; }); });
     }
+    // v1.2.5: map walking is visual only (mission cards switch instantly and
+    // stay clickable while the character walks), so skip the building click
+    // entirely when the target card is already listed.
+    var alreadyListed = findBtn(function (b) { return aria(b).indexOf("進入任務：" + mission.titleZh) === 0; });
     var levelBtn = findBtn(function (b) { return aria(b).indexOf("前往" + LEVELS[mission.level].mapLabel) === 0; });
-    if (levelBtn) levelBtn.click();
+    if (levelBtn && !alreadyListed) levelBtn.click();
     var missionBtn = await waitFor(function () {
       return findBtn(function (b) { return aria(b).indexOf("進入任務：" + mission.titleZh) === 0; });
     }, 12000);
@@ -181,7 +195,7 @@
       row.appendChild(el("div", "pj12-stamp" + (done ? " done" : ""), done ? "済" : "未"));
       var mid = el("div"); mid.style.flex = "1";
       mid.appendChild(el("div", "pj12-st-name", (idx + 1) + ". " + LEVELS[level].name + (done ? "・已蓋章" : "")));
-      mid.appendChild(el("div", "pj12-st-mission", done && completed(mission.id) ? "本站任務已完成" : "推薦任務：" + mission.titleZh));
+      mid.appendChild(el("div", "pj12-st-mission", (done && completed(mission.id) ? "本站任務已完成" : "推薦任務：" + mission.titleZh) + "・" + missionHintLabel(mission)));
       row.appendChild(mid);
       row.appendChild(btn("pj12-btn", "進入任務", function () { navigateToMission(mission); }));
       panel.appendChild(row);
@@ -311,19 +325,38 @@
     if (!screen || !start || document.getElementById("pj-title-summary")) return;
     var sum = saveSummary();
     var summary = el("div", "pj-summary"); summary.id = "pj-title-summary";
+    // v1.2.5 entry budget: one click from the title straight to the first
+    // question (recommended mission, hint level forecast on the button).
+    // 接續進度 still goes to the map for players who want to choose.
+    function addTitleQuick(anchor) {
+      var mission = recommendedMission();
+      var quick = btn("pj-title-quick",
+        "⚡ 直接開始：" + mission.titleZh + "・" + missionHintLabel(mission),
+        function () {
+          var m = recommendedMission();
+          var s = document.getElementById("pj-start");
+          if (s) s.click(); // enter map first (user gesture: BGM may play)
+          navigateToMission(m);
+        });
+      quick.id = "pj-title-quick";
+      anchor.insertAdjacentElement("afterend", quick);
+      return quick;
+    }
     if (!sum.has) {
       start.textContent = "▶ 開始";
       summary.textContent = "第一次玩：走地圖、開口說，出國前先練一次";
       start.insertAdjacentElement("afterend", summary);
+      addTitleQuick(summary);
       return;
     }
     start.textContent = "▶ 接續進度";
     summary.textContent = "護照章 " + sum.stamps + "/6・星星 " + sum.stars +
       "・完成任務 " + sum.done + "/" + MISSIONS.length + (sum.cheats ? "・小抄 " + sum.cheats + " 份" : "");
     start.insertAdjacentElement("afterend", summary);
+    var quick = addTitleQuick(summary);
     var reset = btn("pj-reset", "重新開始", function () { openResetConfirm(saveSummary()); });
     reset.id = "pj-title-reset";
-    summary.insertAdjacentElement("afterend", reset);
+    quick.insertAdjacentElement("afterend", reset);
   }
 
   /* ---------- screen injections ---------- */
@@ -340,7 +373,7 @@
       box.appendChild(quick); box.appendChild(row);
       startBtn.parentElement.parentElement.appendChild(box);
     }
-    document.getElementById("pj12-quick").textContent = "⚡ 直接開始：" + mission.titleZh + "（" + LEVELS[mission.level].name + "）";
+    document.getElementById("pj12-quick").textContent = "⚡ 直接開始：" + mission.titleZh + "（" + LEVELS[mission.level].name + "）・" + missionHintLabel(mission);
   }
   function injectMap(missionBtns) {
     if (!document.getElementById("pj12-mapbar")) {
@@ -357,9 +390,15 @@
     document.getElementById("pj12-map-route").textContent = "🧭 日本行 " + doneCount + "/6";
     missionBtns.forEach(function (b) {
       var m = byTitleZh[aria(b).replace("進入任務：", "").split("，")[0]];
-      if (m && state.noHint[m.id] && !b.querySelector(".pj12-badge")) {
+      if (!m) return;
+      if (state.noHint[m.id] && !b.querySelector(".pj12-badge")) {
         b.appendChild(el("span", "pj12-badge", "無提示★"));
       }
+      // v1.2.5: every mission card forecasts its hint level before entry.
+      var hb = b.querySelector(".pj12-hintbadge");
+      if (!hb) { hb = el("span", "pj12-hintbadge"); b.appendChild(hb); }
+      var label = missionHintLabel(m);
+      if (hb.textContent !== label) hb.textContent = label;
     });
   }
   function dialogueBox() { return document.querySelector(".dialogue-box"); }
@@ -369,9 +408,18 @@
     var dock = document.getElementById("pj12-dock");
     if (!dock) {
       dock = el("div"); dock.id = "pj12-dock";
+      // v1.2.5: fixed forecast line on top of the dock — the current level in
+      // words, always visible, so hidden Chinese reads as a challenge the
+      // player was told about, not a glitch. Controls stay on the row below.
+      var top = el("div", "pj12-dock-top");
+      var label = el("span", "pj12-hint-label"); label.id = "pj12-hint-label";
+      label.setAttribute("aria-live", "polite");
+      top.appendChild(label);
+      top.appendChild(el("span", "pj12-dock-note", "完成幾次，提示慢慢變少"));
+      var row = el("div", "pj12-dock-row");
       var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "提示"));
       [1, 2, 3].forEach(function (lv) {
-        var b = btn("", "Lv" + lv, function () { setHint(currentMission(), lv, true); toast(lv === 1 ? "提示 Lv1：中文＋假名齊全" : lv === 2 ? "提示 Lv2：藏中文" : "提示 Lv3：只聽聲音，完成有額外星星"); });
+        var b = btn("", "Lv" + lv, function () { setHint(currentMission(), lv, true); toast(hintLabel(lv) + (lv === 3 ? "，完成拿無提示★" : "")); });
         b.dataset.hint = lv; hintSeg.appendChild(b);
       });
       var rateSeg = el("div", "pj12-seg"); rateSeg.appendChild(el("span", null, "語速"));
@@ -379,13 +427,16 @@
         var b = btn("", pair[1], function () { state.rate = pair[0]; save(); scan(); toast(pair[0] === "slow" ? "店員語速：慢速" : "店員語速：正常"); });
         b.dataset.rate = pair[0]; rateSeg.appendChild(b);
       });
-      dock.appendChild(hintSeg); dock.appendChild(rateSeg);
+      row.appendChild(hintSeg); row.appendChild(rateSeg);
+      dock.appendChild(top); dock.appendChild(row);
     }
     // v1.2.3: dock lives at the top inside the dialogue box (was position:fixed
     // over the scene/header). React may recreate the box, so re-home if needed.
     if (dock.parentElement !== box) box.insertBefore(dock, box.firstChild);
     dock.style.display = "flex";
     var lv = hintLevel(mission);
+    var labelEl = document.getElementById("pj12-hint-label");
+    if (labelEl && labelEl.textContent !== hintLabel(lv)) labelEl.textContent = hintLabel(lv);
     dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
     dock.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rate === state.rate)); });
   }
@@ -477,12 +528,66 @@
     bar.appendChild(btn("pj12-btn pj12-btn-green", "開始跟讀", function () { openShadow(data); }));
     if (expl) boxChildOf(expl).insertAdjacentElement("afterend", bar); else box.appendChild(bar);
   }
+  /* v1.2.5 result order (feel first, then learn):
+     1) NPC farewell line, 2) passport stamp animation + sound (~1s),
+     3) three-sentence cheat sheet. Tapping the card skips ahead; the game's
+     own replay/next/exit buttons stay usable the whole time.
+     Farewells are per-scene (the last clerk line in the data is the final
+     question prompt, not a goodbye). TTS always gets kana, never kanji. */
+  function farewellFor(mission) {
+    if (mission.id === "hotel-checkout")
+      return { jp: "ありがとうございました。またお越しください。", kana: "ありがとうございました。またおこしください。", zh: "謝謝您，歡迎再來。" };
+    if (mission.level === "konbini" || mission.level === "mcdonald")
+      return { jp: "ありがとうございました。またお越しください。", kana: "ありがとうございました。またおこしください。", zh: "謝謝光臨，歡迎再來。" };
+    if (mission.level === "hotel")
+      return { jp: "ありがとうございました。ごゆっくりどうぞ。", kana: "ありがとうございました。ごゆっくりどうぞ。", zh: "謝謝您，請慢慢休息。" };
+    if (mission.level === "airport")
+      return { jp: "ありがとうございました。よい旅を！", kana: "ありがとうございました。よいたびを！", zh: "謝謝您，祝旅途愉快！" };
+    if (mission.level === "shibuya")
+      return { jp: "ありがとうございました。気をつけて行ってくださいね。", kana: "ありがとうございました。きをつけていってくださいね。", zh: "謝謝您，路上小心喔。" };
+    return { jp: "気をつけて行ってくださいね。", kana: "きをつけていってくださいね。", zh: "路上小心喔。" };
+  }
+  function sfxOn() {
+    try {
+      var sv = JSON.parse(localStorage.getItem("poetlion-japanese-conversation-save-v1") || "null");
+      if (sv && sv.settings && sv.settings.sfxOn === false) return false;
+    } catch (e) {}
+    return true;
+  }
+  function stampSound() {
+    if (!sfxOn()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = stampSound.ctx || (stampSound.ctx = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      var t = ctx.currentTime;
+      // soft stamp thump: quick pitch drop, then a small chime
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(190, t);
+      osc.frequency.exponentialRampToValueAtTime(72, t + 0.16);
+      gain.gain.setValueAtTime(0.5, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.24);
+      var chime = ctx.createOscillator(), cg = ctx.createGain();
+      chime.type = "triangle"; chime.frequency.setValueAtTime(1046, t + 0.14);
+      cg.gain.setValueAtTime(0.0001, t + 0.14);
+      cg.gain.exponentialRampToValueAtTime(0.16, t + 0.18);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      chime.connect(cg); cg.connect(ctx.destination);
+      chime.start(t + 0.14); chime.stop(t + 0.6);
+      window.__pjLastStampSound = Date.now();
+    } catch (e) { /* sound is a garnish, never block the result */ }
+  }
   function injectResult(mission) {
     var replayBtn = findBtn(function (b) { return b.innerText.indexOf("再玩一次") >= 0; });
     if (!replayBtn) return;
     // process completion once per (mission, plays)
     var key = mission.id + ":" + plays(mission.id);
     var justStamped = false, justNoHint = false;
+    var runLevel = (state.run && state.run.missionId === mission.id) ? state.run.level : hintLevel(mission);
     if (state.processed.indexOf(key) < 0 && plays(mission.id) > 0) {
       state.processed.push(key);
       if (!state.stamps[mission.level]) { state.stamps[mission.level] = true; justStamped = true; }
@@ -493,16 +598,49 @@
       save();
     }
     if (document.getElementById("pj12-result")) return;
-    var card = el("div", "pj12-card"); card.id = "pj12-result";
+    var nextLevel = hintLevel(mission);
+    var card = el("div", "pj12-card pj12-result"); card.id = "pj12-result";
     card.style.margin = "10px 12px";
+    card.dataset.stage = "farewell";
+    card.dataset.t0 = String(Date.now());
+    // --- stage 1: NPC farewell ---
+    var fare = farewellFor(mission);
+    var fareRow = el("div", "pj12-farewell");
+    var fareSp = btn("pj12-speak", "🔊", function () { speak(fare.jp, fare.kana); });
+    fareSp.setAttribute("aria-label", "發音：" + fare.jp);
+    var fareMid = el("div"); fareMid.style.flex = "1";
+    fareMid.appendChild(el("div", "pj12-fare-who", mission.speaker + " 道別"));
+    fareMid.appendChild(el("div", "pj12-jp", fare.jp));
+    fareMid.appendChild(el("div", "pj12-zh2", fare.zh));
+    fareRow.appendChild(fareSp); fareRow.appendChild(fareMid);
+    card.appendChild(fareRow);
+    // --- stage 2: passport stamp (revealed after the farewell lands) ---
+    var stampCount = ROUTE.filter(stationDone).length;
+    var stampRow = el("div", "pj12-stamprow pj12-stage-hidden");
+    var stamp = el("div", "pj12-bigstamp", "済");
+    stamp.setAttribute("aria-hidden", "true");
+    var stampMid = el("div"); stampMid.style.flex = "1";
+    stampMid.appendChild(el("div", "pj12-stamp-title",
+      (justStamped ? "🧭 新護照章！" : "🧭 護照章：") + LEVELS[mission.level].name + "（" + stampCount + "/6）"));
+    stampMid.appendChild(el("div", "pj12-stamp-sub",
+      stampCount >= 6 ? "六站全蓋章，這趟日本行走完了！" :
+      justStamped ? "這一站完成了，下一站見。" : "這一站的章已經蓋好了。"));
+    stampRow.appendChild(stamp); stampRow.appendChild(stampMid);
+    card.appendChild(stampRow);
+    // --- stage 3: cheat sheet + forecast ---
+    var cheat = el("div", "pj12-cheat pj12-stage-hidden");
+    cheat.appendChild(el("h3", null, "📒 本關三句小抄"));
     var notes = [];
-    if (stationDone(mission.level)) notes.push("🧭 護照章：" + LEVELS[mission.level].name + " 已蓋章（" + ROUTE.filter(stationDone).length + "/6）");
     if (state.noHint[mission.id]) notes.push("★ 無提示完成獎勵星星已保存");
-    if (justStamped || justNoHint) notes.push("新獎勵入帳！");
-    card.appendChild(el("h3", null, "📒 本關三句小抄"));
-    if (notes.length) card.appendChild(el("p", null, notes.join("・")));
+    if (justNoHint) notes.push("新獎勵入帳！");
+    if (notes.length) cheat.appendChild(el("p", null, notes.join("・")));
+    if (nextLevel > runLevel) {
+      cheat.appendChild(el("p", "pj12-forecast", nextLevel === 3
+        ? "預告：下次再玩這個任務，挑戰" + hintLabel(3) + "，完成拿無提示★。中文會先藏起來，這是挑戰，不是壞掉喔。"
+        : "預告：下次再玩這個任務，" + hintLabel(nextLevel) + "，中文會先藏起來，這是挑戰，不是壞掉喔。"));
+    }
     var three = mission.sentences.slice(0, 3);
-    three.forEach(function (s) { card.appendChild(sentenceRow(s)); });
+    three.forEach(function (s) { cheat.appendChild(sentenceRow(s)); });
     var actions = el("div", "pj12-actions");
     var already = !!state.cheats[mission.id];
     var saveBtn = btn("pj12-btn pj12-btn-gold", already ? "✓ 已在我的小抄" : "存入我的小抄", function () {
@@ -511,10 +649,41 @@
     });
     actions.appendChild(saveBtn);
     actions.appendChild(btn("pj12-btn", "🧭 看日本行路線", openRoute));
-    card.appendChild(actions);
+    cheat.appendChild(actions);
+    card.appendChild(cheat);
+    var skipHint = el("div", "pj12-skip", "點這張卡可直接看小抄");
+    card.appendChild(skipHint);
     var container = replayBtn.parentElement;
     if (container && container.querySelectorAll("button").length >= 2) container.insertAdjacentElement("beforebegin", card);
     else replayBtn.insertAdjacentElement("beforebegin", card);
+    // staging timers; reduced motion gets the same order without the wait
+    var reduced = false;
+    try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    var timers = [];
+    function revealStamp() {
+      if (card.dataset.stage !== "farewell") return;
+      card.dataset.stage = "stamp";
+      card.dataset.tStamp = String(Date.now());
+      stampRow.classList.remove("pj12-stage-hidden");
+      stamp.classList.add("pj12-stamp-in");
+      stampSound();
+    }
+    function revealCheat() {
+      if (card.dataset.stage === "cheat") return;
+      if (card.dataset.stage === "farewell") revealStamp();
+      timers.forEach(clearTimeout); timers = [];
+      card.dataset.stage = "cheat";
+      card.dataset.tCheat = String(Date.now());
+      card.classList.add("pj12-result-compact"); // farewell+stamp shrink, cheat takes the stage
+      cheat.classList.remove("pj12-stage-hidden");
+      cheat.classList.add("pj12-cheat-in");
+      skipHint.remove();
+    }
+    card.addEventListener("click", function (e) {
+      if (card.dataset.stage !== "cheat" && !e.target.closest("button")) revealCheat();
+    });
+    timers.push(setTimeout(revealStamp, reduced ? 60 : 550));
+    timers.push(setTimeout(revealCheat, reduced ? 160 : 1550));
   }
 
   /* ---------- main scan ---------- */
@@ -583,6 +752,7 @@
     openRoute: openRoute, openCheats: openCheats, openShadow: openShadow,
     recommended: function () { return recommendedMission().id; },
     hintLevel: function () { return hintLevel(currentMission()); },
+    hintLabel: hintLabel, farewellFor: farewellFor,
     saveSummary: saveSummary, resetProgress: resetProgress
   };
   scan();
