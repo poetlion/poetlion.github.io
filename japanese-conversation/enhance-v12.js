@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.5 enhancement layer.
+/* 賴恩的日本會話 v1.2.6 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -11,7 +11,7 @@
    title-screen one-click quick start (entry budget <=4 clicks / <=3s wait). */
 (function () {
   "use strict";
-  var VERSION = "v1.2.5";
+  var VERSION = "v1.2.6";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -47,7 +47,7 @@
     };
   }
   function speak(jp, kana) {
-    if (!("speechSynthesis" in window)) { toast("這個瀏覽器不支援發音"); return; }
+    if (!("speechSynthesis" in window)) { toast("這個瀏覽器沒辦法發音，先自己大聲唸一次"); return; }
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(kana || jp);
     u.lang = "ja-JP"; u.rate = rateValue();
@@ -221,18 +221,18 @@
     recordBtn = btn("pj12-btn pj12-btn-green", "● 開始錄音", async function () {
       if (recorder && recorder.state === "recording") { recorder.stop(); return; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        setStatus("這個瀏覽器不支援錄音（或需要 HTTPS）。沒關係，先大聲跟讀一次，再按「聽範例」對照。");
+        setStatus("這個瀏覽器沒辦法錄音。沒關係，先大聲跟讀一次，再按「聽範例」對照。");
         return;
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (e) {
-        setStatus("麥克風權限被拒絕或無法使用。請在瀏覽器設定允許麥克風，或先大聲跟讀、聽範例對照，不會卡關。");
+        setStatus("麥克風還沒打開。請在瀏覽器設定允許麥克風，或先大聲跟讀、聽範例對照，不會卡關。");
         return;
       }
       chunks = [];
       try { recorder = new MediaRecorder(stream); } catch (e) {
-        stopTracks(); setStatus("這個瀏覽器不支援錄音格式。先大聲跟讀一次，再聽範例對照。"); return;
+        stopTracks(); setStatus("這個瀏覽器沒辦法錄音。先大聲跟讀一次，再聽範例對照。"); return;
       }
       recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       recorder.onstop = function () {
@@ -307,7 +307,7 @@
   function openResetConfirm(sum) {
     var panel = openPanel("重新開始？",
       "會清除：星星 " + sum.stars + " 顆、完成任務 " + sum.done + " 個、護照章 " + sum.stamps + "/6、" +
-      "我的小抄 " + sum.cheats + " 份、單字圖鑑 " + sum.vocab + " 個、經驗值與提示等級。" +
+      "我的小抄 " + sum.cheats + " 份、單字圖鑑 " + sum.vocab + " 個、經驗值與挑戰進度。" +
       "會保留：發音／BGM 等設定、店員語速、通知設定。清除後無法復原。");
     panel.parentElement.style.zIndex = "10000";
     var actions = el("div", "pj12-actions");
