@@ -425,3 +425,41 @@ body.pj-wrong #pj12-wrong .pj12-sentence{padding:1px 0}
 #pj12-dock .pj12-zhbtn:active{transform:translateY(1px)}
 body.pj-in-dialogue .dialogue-box button:has(.pj12-listen){padding-right:64px}
 .pj12-listen{min-width:44px;padding:0 6px}
+
+/* ===== v1.2.12 控制列收一列＋假名詞組斷行＋續玩步驟進度（2027-01-01 大師檢討，本地待整合）=====
+   模式/語速小字同列、暫停 88x44 白底墨框無黃框（與記憶篇一致）；
+   字級 clamp 雙軸自適應，360 寬一列不換行、不遮場景主題。 */
+#pj12-dock{flex-direction:row;align-items:center;justify-content:space-between;gap:5px;
+  padding:4px 6px;margin:0 0 6px}
+.pj12-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pj12-seg{gap:3px}
+.pj12-seg-cap{font-size:clamp(10px,min(2.9vw,1.6dvh),11.5px);font-weight:800;color:#b7c5dd;white-space:nowrap}
+.pj12-seg-mode button{min-width:clamp(40px,11.5vw,46px);min-height:44px;padding:4px 5px;
+  font-size:clamp(12px,min(3.5vw,1.95dvh),13.5px)}
+.pj12-seg-rate button{min-width:clamp(42px,12vw,50px);min-height:44px;padding:4px 5px;
+  font-size:clamp(11.5px,min(3.3vw,1.85dvh),13px)}
+#pj12-dock .pj12-pausebtn{flex:0 0 auto;width:88px;min-width:88px;height:44px;min-height:44px;
+  padding:6px 10px;background:#fff;color:#173a6b;border:3px solid #1d1206;
+  box-shadow:0 4px 0 #1d1206;border-radius:3px;font-size:15px;font-weight:900;white-space:nowrap}
+#pj12-dock .pj12-pausebtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1206}
+#pj12-dock .pj12-pausebtn:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+@media (max-width:380px){
+  #pj12-dock{gap:4px;padding:4px 5px}
+  .pj12-seg-mode button{min-width:40px;padding:4px 3px}
+  .pj12-seg-rate button{min-width:42px;padding:4px 3px}
+  .pj12-seg-cap{font-size:10px}
+}
+/* 假名詞組不切詞 */
+.pj12-kana-seg{white-space:nowrap}
+.pj12-kana-long{overflow-wrap:anywhere}
+body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{line-break:strict}
+/* 續玩遮罩步驟進度 */
+.pj12-replay-step{font-size:clamp(17px,5vw,20px);font-weight:900;color:#fff;margin-bottom:8px}
+.pj12-replay-bar{height:12px;border:2px solid #4a6b94;border-radius:999px;background:#0a1626;
+  overflow:hidden;margin:0 auto 10px;max-width:300px}
+.pj12-replay-fill{height:100%;width:0;background:#f6c945;border-radius:999px;transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.pj12-replay-fill{transition:none}}
+/* 結算模式標記行 */
+.pj12-modeline{border:2px solid #4a6b94;border-radius:10px;background:#0d2138;
+  padding:7px 10px;color:#e8f1fc !important;font-weight:700}
+#pj12-dock .pj12-seg button{min-height:44px;height:44px}

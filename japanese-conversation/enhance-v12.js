@@ -1,4 +1,4 @@
-/* 賴恩的日本會話 v1.2.11 enhancement layer (2026-12-31 player-copy fix: plain-language notification wording).
+/* 賴恩的日本會話 v1.2.12 enhancement layer (2027-01-01 大師檢討，本地待整合：三模式完成標記、控制列收一列、續玩遮罩步驟進度、背面剪影、音量階梯＋TTS ducking).
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -16,7 +16,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.11";
+  var VERSION = "v1.2.12";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -30,7 +30,7 @@
   };
   var ROUTE = ["airport", "shibuya", "hotel", "konbini", "fastfood", "machi"];
   var KEY = "poetlion-japanese-conversation-v12";
-  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, currentMissionId: null, run: null, processed: [], resume: null };
+  var state = { rate: "normal", hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, modeDone: {}, currentMissionId: null, run: null, processed: [], resume: null };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function progress() {
@@ -39,6 +39,68 @@
   function progOf(id) { return progress().find(function (r) { return r.scenarioId === id; }) || null; }
   function completed(id) { var p = progOf(id); return !!(p && p.bestScore > 0); }
   function plays(id) { var p = progOf(id); return p ? (p.plays || 0) : 0; }
+
+  /* ---------- v1.2.12 音量階梯（近藤浩治角度定版，三款共用）----------
+     點擊 < 答對 < 蓋章 < 入隊/畢業；TTS 播放時所有音效同步 ducking，
+     永遠不蓋日語發音。本體 bundle 的 master/sfx/bgm bus gain 以
+     createGain 追蹤（bus 值 >0.3，單音 gain <=0.22 不誤傷），發音時
+     壓到 15%、結束還原；enhance 自己的蓋章聲同比例縮放。 */
+  var AUDIO_LADDER = { click: 0.03, correct: 0.07, stamp: 0.12, join: 0.16 };
+  var DUCK_FACTOR = 0.15;
+  var ttsDucked = false, duckTimer = null;
+  var trackedGains = [];
+  if (window.AudioContext && !window.__pjGainTracked) {
+    window.__pjGainTracked = true;
+    var origCreateGain = window.AudioContext.prototype.createGain;
+    window.AudioContext.prototype.createGain = function () {
+      var node = origCreateGain.call(this);
+      // 只追蹤每個 ctx 前 3 個 gain：本體依序建 master/sfx/bgm bus，
+      // 之後的單音 gain 有自己的 automation，不可被 ducking 誤傷。
+      var idx = trackedGains.filter(function (g) { return g.ctx === this; }.bind(this)).length;
+      if (idx < 3) trackedGains.push({ ctx: this, node: node, base: null });
+      return node;
+    };
+  }
+  function setDuck(on) {
+    if (ttsDucked === on) { if (on) applyDuck(); return; }
+    ttsDucked = on;
+    applyDuck();
+  }
+  function applyDuck() {
+    trackedGains = trackedGains.filter(function (g) { return g.ctx && g.ctx.state !== "closed"; });
+    trackedGains.forEach(function (g) {
+      try {
+        if (ttsDucked) {
+          if (g.base == null && g.node.gain.value > 0.3) g.base = g.node.gain.value;
+          if (g.base != null)
+            g.node.gain.setTargetAtTime(g.base * DUCK_FACTOR, g.ctx.currentTime, 0.05);
+        } else if (g.base != null) {
+          g.node.gain.setTargetAtTime(g.base, g.ctx.currentTime, 0.08);
+          g.base = null;
+        }
+      } catch (e) {}
+    });
+  }
+  var duckToken = 0;
+  function duckForUtterance(utt) {
+    var token = ++duckToken;
+    setDuck(true);
+    if (duckTimer) clearTimeout(duckTimer);
+    // token 防護：cancel() 觸發的上一句 onerror 不可解除這一句的 ducking
+    var done = function () {
+      if (token !== duckToken) return;
+      if (duckTimer) clearTimeout(duckTimer);
+      // 解除延遲 250ms 平滑：TTS 快速啟停/立即 error 時音量不閃爍
+      duckTimer = setTimeout(function () {
+        if (token === duckToken) setDuck(false);
+      }, 250);
+    };
+    var prevEnd = utt.onend, prevErr = utt.onerror;
+    utt.onend = function (e) { done(); if (prevEnd) prevEnd.call(utt, e); };
+    utt.onerror = function (e) { done(); if (prevErr) prevErr.call(utt, e); };
+    // 保底還原：headless/異常時 onend 可能不來，依字數估時解除 ducking
+    duckTimer = setTimeout(done, Math.max(1500, (utt.text || "").length * 420));
+  }
 
   /* ---------- speech (rate toggle applies to game + our lines) ---------- */
   function rateValue() { return state.rate === "slow" ? 0.62 : 0.9; }
@@ -49,6 +111,7 @@
       if (window.__pjMuteReplay) return; // v1.2.9 resume fast-forward is silent
       try { utt.rate = rateValue(); } catch (e) {}
       window.__pjLastRate = utt.rate; window.__pjLastSpoken = utt.text;
+      duckForUtterance(utt); // v1.2.12 發音時音效全 ducking
       return origSpeak(utt);
     };
   }
@@ -119,13 +182,42 @@
     modeByMission[mission.id] = level;
     state.hint[mission.id] = { level: level, manual: !!manual };
     if (level === 2) { state.hintUsed = state.hintUsed || {}; state.hintUsed[mission.id + ":zh-mode"] = true; }
-    if (state.run && state.run.missionId === mission.id) state.run.level = level;
+    if (state.run && state.run.missionId === mission.id) {
+      state.run.level = level;
+      state.run.modesUsed = state.run.modesUsed || [1];
+      if (state.run.modesUsed.indexOf(level) < 0) state.run.modesUsed.push(level);
+    }
     save(); scan();
   }
   var HINT_DESC = { 1: "日語", 2: "中文", 3: "發音" };
   var HINT_LABEL = { 1: "日語模式（正常題）", 2: "中文模式（帶中文）", 3: "發音模式（只聽聲音）" };
   function hintLabel(level) { return HINT_LABEL[level] || HINT_LABEL[1]; }
   function missionHintLabel(mission) { return hintLabel(hintLevel(mission)); }
+  /* v1.2.12 三模式選擇後果（吉蓋克斯角度）：完成分數不變、不懲罰查中文，
+     但結算/小抄/任務卡標記本任務用哪種模式完成；上次用中文完成，
+     任務卡溫柔建議今天試日語。模式成為玩家自己的進階路徑。 */
+  function completionMode(mission) {
+    var used = (state.run && state.run.missionId === mission.id && state.run.modesUsed) || [];
+    if (used.indexOf(2) >= 0) return 2; // 用過中文支援就誠實標中文
+    var lv = (state.run && state.run.missionId === mission.id) ? state.run.level : hintLevel(mission);
+    return lv === 3 ? 3 : 1;
+  }
+  function lastModeDone(mission) {
+    var r = (state.modeDone || {})[mission.id];
+    return r && r.level ? r.level : null;
+  }
+  function modeDoneCardLabel(mission) {
+    var lv = lastModeDone(mission);
+    if (lv === 2) return "上次用中文完成・今天試試日語模式";
+    if (lv === 3) return "上次用發音完成 ★";
+    if (lv === 1) return "上次用日語完成";
+    return missionHintLabel(mission);
+  }
+  function modeDoneResultText(level) {
+    if (level === 2) return "本任務：中文模式完成（分數照算，不扣分）。下次可以試試日語模式，先自己聽懂看看。";
+    if (level === 3) return "本任務：發音模式完成 ★ 只聽聲音就答對了！";
+    return "本任務：日語模式完成。想挑戰的話，下次點「發音」只聽聲音作答。";
+  }
 
   async function navigateToMission(mission) {
     if (!mission) return;
@@ -189,7 +281,8 @@
     if (!ids.length) panel.appendChild(el("p", "pj12-sub", "還沒有小抄。完成一個任務後，在完成畫面按「存入我的小抄」。"));
     ids.forEach(function (id) {
       var c = state.cheats[id];
-      panel.appendChild(el("h3", null, c.titleZh + "（" + (LEVELS[c.level] ? LEVELS[c.level].name : c.level) + "）"));
+      panel.appendChild(el("h3", null, c.titleZh + "（" + (LEVELS[c.level] ? LEVELS[c.level].name : c.level) + "）" +
+        (c.mode ? "・" + hintLabel(c.mode) + "完成" : "")));
       c.sentences.forEach(function (s) { panel.appendChild(sentenceRow(s)); });
     });
     var actions = el("div", "pj12-actions");
@@ -206,7 +299,7 @@
       row.appendChild(el("div", "pj12-stamp" + (done ? " done" : ""), done ? "済" : "未"));
       var mid = el("div"); mid.style.flex = "1";
       mid.appendChild(el("div", "pj12-st-name", (idx + 1) + ". " + LEVELS[level].name + (done ? "・已蓋章" : "")));
-      mid.appendChild(el("div", "pj12-st-mission", (done && completed(mission.id) ? "本站任務已完成" : "推薦任務：" + mission.titleZh) + "・" + missionHintLabel(mission)));
+      mid.appendChild(el("div", "pj12-st-mission", (done && completed(mission.id) ? "本站任務已完成" : "推薦任務：" + mission.titleZh) + "・" + modeDoneCardLabel(mission)));
       row.appendChild(mid);
       row.appendChild(btn("pj12-btn", "進入任務", function () { navigateToMission(mission); }));
       panel.appendChild(row);
@@ -391,19 +484,34 @@
     }));
     panel.appendChild(actions);
   }
-  function replayMask(text) {
+  function replayMask(text, step, total) {
     var mask = document.getElementById("pj12-replay-mask");
     if (!mask) {
       mask = el("div", "pj12-replay-mask"); mask.id = "pj12-replay-mask";
       mask.setAttribute("role", "status");
       var card = el("div", "pj12-replay-card");
       card.appendChild(el("div", "pj12-replay-title", "⏸ 回到上次進度中…"));
+      var stepEl = el("div", "pj12-replay-step"); stepEl.id = "pj12-replay-step";
+      card.appendChild(stepEl);
+      var bar = el("div", "pj12-replay-bar");
+      var fill = el("div", "pj12-replay-fill"); fill.id = "pj12-replay-fill";
+      bar.appendChild(fill); card.appendChild(bar);
       var sub = el("div", "pj12-replay-sub"); sub.id = "pj12-replay-sub";
       card.appendChild(sub);
       mask.appendChild(card);
       document.body.appendChild(mask);
     }
     document.getElementById("pj12-replay-sub").textContent = text;
+    // v1.2.12 步驟進度 X/Y + 進度條（坂口博信角度：等待要被理解）
+    var stepEl2 = document.getElementById("pj12-replay-step");
+    var fill2 = document.getElementById("pj12-replay-fill");
+    if (step != null && total) {
+      var x = Math.max(0, Math.min(step, total));
+      stepEl2.textContent = "第 " + x + " / " + total + " 步";
+      stepEl2.style.display = "";
+      fill2.style.width = Math.round(x / total * 100) + "%";
+      mask.dataset.step = String(x); mask.dataset.total = String(total);
+    } else if (stepEl2) stepEl2.style.display = "none";
     return mask;
   }
   function clickChoice(jp) {
@@ -428,13 +536,13 @@
     replaying = true;
     window.__pjMuteReplay = true;
     replayMask(mission.titleZh + "・回到第 " + Math.min(target + 1, info.total) +
-      "/" + info.total + " 步，請稍等");
+      "/" + info.total + " 步，請稍等", 0, info.total);
     try {
       var start = document.getElementById("pj-start");
       if (start) { start.click(); await sleepMs(400); }
       await navigateToMission(mission);
       for (var i = 0; i < target; i++) {
-        replayMask(mission.titleZh + "・快轉第 " + (i + 1) + "/" + info.total + " 步…");
+        replayMask(mission.titleZh + "・快轉第 " + (i + 1) + "/" + info.total + " 步…", i + 1, info.total);
         await waitChoiceEnabled();
         var stepWrongs = wrongs[String(i)] || [];
         for (var w = 0; w < stepWrongs.length; w++) {
@@ -546,7 +654,7 @@
         xp: 0, bestStreak: 0, vocabCollected: [], lastLevel: "konbini"
       }));
       if (rate && rate !== "normal")
-        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, currentMissionId: null, run: null, processed: [], resume: null }));
+        localStorage.setItem(KEY, JSON.stringify({ rate: rate, hint: {}, cheats: {}, stamps: {}, noHint: {}, hintUsed: {}, modeDone: {}, currentMissionId: null, run: null, processed: [], resume: null }));
     } catch (e) {}
   }
   function openResetConfirm(sum) {
@@ -661,7 +769,7 @@
       // v1.2.5: every mission card forecasts its hint level before entry.
       var hb = b.querySelector(".pj12-hintbadge");
       if (!hb) { hb = el("span", "pj12-hintbadge"); b.appendChild(hb); }
-      var label = missionHintLabel(m);
+      var label = modeDoneCardLabel(m);
       if (hb.textContent !== label) hb.textContent = label;
     });
   }
@@ -672,30 +780,34 @@
     var dock = document.getElementById("pj12-dock");
     if (!dock) {
       dock = el("div"); dock.id = "pj12-dock";
-      // v1.2.5: fixed forecast line on top of the dock — the current level in
-      // words, always visible, so hidden Chinese reads as a challenge the
-      // player was told about, not a glitch. Controls stay on the row below.
-      var top = el("div", "pj12-dock-top");
-      var label = el("span", "pj12-hint-label"); label.id = "pj12-hint-label";
+      // v1.2.12 控制列收一列（堀井雄二角度）：模式＋語速小字同列、
+      // 暫停 88x44 無黃框（與記憶篇一致的白底墨框），場景還給主題。
+      // 模式名稱由選中按鈕本身表達；aria-live 小字保留給輔助科技。
+      var label = el("span", "pj12-hint-label pj12-sr"); label.id = "pj12-hint-label";
       label.setAttribute("aria-live", "polite");
-      top.appendChild(label);
-      var pauseBtn = btn("pj12-pausebtn", "⏸ 暫停", function () { openPauseMenu(); });
-      pauseBtn.id = "pj12-pause";
-      pauseBtn.setAttribute("aria-label", "暫停，存檔或離開");
-      top.appendChild(pauseBtn);
-      var row = el("div", "pj12-dock-row");
-      var hintSeg = el("div", "pj12-seg"); hintSeg.appendChild(el("span", null, "模式"));
+      dock.appendChild(label);
+      var hintSeg = el("div", "pj12-seg pj12-seg-mode");
+      hintSeg.setAttribute("aria-label", "模式");
       [1, 2, 3].forEach(function (lv) {
         var b = btn("", HINT_DESC[lv], function () { setHint(currentMission(), lv, true); toast(hintLabel(lv) + (lv === 3 ? "，完成拿發音★" : lv === 2 ? "，中文都顯示出來了" : "，先自己聽懂看看")); });
         b.dataset.hint = lv; hintSeg.appendChild(b);
       });
-      var rateSeg = el("div", "pj12-seg"); rateSeg.appendChild(el("span", null, "語速"));
-      [["normal", "正常"], ["slow", "慢速"]].forEach(function (pair) {
-        var b = btn("", pair[1], function () { state.rate = pair[0]; save(); scan(); toast(pair[0] === "slow" ? "店員語速：慢速" : "店員語速：正常"); });
-        b.dataset.rate = pair[0]; rateSeg.appendChild(b);
+      dock.appendChild(hintSeg);
+      var rateSeg = el("div", "pj12-seg pj12-seg-rate");
+      rateSeg.appendChild(el("span", "pj12-seg-cap", "語速"));
+      var rateBtn = btn("pj12-ratebtn", "", function () {
+        state.rate = state.rate === "slow" ? "normal" : "slow";
+        save(); scan();
+        toast(state.rate === "slow" ? "店員語速：慢速" : "店員語速：正常");
       });
-      row.appendChild(hintSeg); row.appendChild(rateSeg);
-      dock.appendChild(top); dock.appendChild(row);
+      rateBtn.id = "pj12-rate";
+      rateBtn.setAttribute("aria-label", "店員語速，點一下切換正常或慢速");
+      rateSeg.appendChild(rateBtn);
+      dock.appendChild(rateSeg);
+      var pauseBtn = btn("pj12-pausebtn", "⏸ 暫停", function () { openPauseMenu(); });
+      pauseBtn.id = "pj12-pause";
+      pauseBtn.setAttribute("aria-label", "暫停，存檔或離開");
+      dock.appendChild(pauseBtn);
     }
     // v1.2.3: dock lives at the top inside the dialogue box (was position:fixed
     // over the scene/header). React may recreate the box, so re-home if needed.
@@ -705,11 +817,56 @@
     var labelEl = document.getElementById("pj12-hint-label");
     if (labelEl && labelEl.textContent !== hintLabel(lv)) labelEl.textContent = hintLabel(lv);
     dock.querySelectorAll("[data-hint]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.hint) === lv)); });
-    dock.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rate === state.rate)); });
+    var rateEl = document.getElementById("pj12-rate");
+    if (rateEl) {
+      var rateText = state.rate === "slow" ? "慢速" : "正常";
+      if (rateEl.textContent !== rateText) rateEl.textContent = rateText;
+      rateEl.setAttribute("aria-pressed", String(state.rate === "slow"));
+      rateEl.dataset.rate = state.rate;
+    }
   }
   /* v1.2.11 modes: 日語 (default, Chinese hidden) / 中文 (Chinese shown) /
      發音 (text masked, listen only). After answering, Chinese shows in every
      mode for learning closure. 中文 is support, never a required step. */
+  /* v1.2.12 假名依詞組斷行（堀井雄二角度）：Intl.Segmenter 日語分詞，
+     每詞 nowrap + 詞間 wbr，不再把「おねがいします」切在詞中；
+     無 Segmenter 的瀏覽器退回助詞邊界切分。長詞（>10 字）允許斷行免溢出。 */
+  function kanaSegments(text) {
+    try {
+      if (window.Intl && Intl.Segmenter) {
+        var seg = new Intl.Segmenter("ja", { granularity: "word" });
+        var parts = Array.from(seg.segment(text), function (x) { return x.segment; })
+          .filter(function (x) { return x.length; });
+        // Segmenter 會把假名外來語切成單字（ぱ/す/ぽ…），合併回詞組：
+        // 累積到助詞/標點才給斷行點，詞組不切詞（おねがいします 一組）。
+        var particles = ["は", "が", "を", "に", "へ", "と", "も", "の", "で", "から", "まで"];
+        var chunks = [], acc = "";
+        parts.forEach(function (w) {
+          acc += w;
+          if (particles.indexOf(w) >= 0 || /^[、。！？]$/.test(w) || acc.length >= 14) {
+            chunks.push(acc); acc = "";
+          }
+        });
+        if (acc) chunks.push(acc);
+        return chunks;
+      }
+    } catch (e) {}
+    return text.match(/[^、。！？]*[、。！？]?/g).filter(Boolean).reduce(function (acc, chunk) {
+      var parts = chunk.match(/.*?(?:は|が|を|に|へ|と|も|の|で|から|まで|です|ます|ください|お願いします|おねがいします)|.+$/g) || [chunk];
+      return acc.concat(parts.filter(Boolean));
+    }, []);
+  }
+  function segmentKanaEl(elm) {
+    var text = elm.textContent.trim();
+    if (!text || elm.dataset.pjKanaSeg === text) return;
+    elm.dataset.pjKanaSeg = text;
+    elm.textContent = "";
+    kanaSegments(text).forEach(function (word, i) {
+      if (i) elm.appendChild(document.createElement("wbr"));
+      var sp = el("span", word.length > 10 ? "pj12-kana-long" : "pj12-kana-seg", word);
+      elm.appendChild(sp);
+    });
+  }
   var zhRevealKey = null;
   function zhStepKey(mission) {
     var hp = headerProgress();
@@ -721,7 +878,7 @@
     var answered = !!(box0 && (box0.textContent.indexOf("正解！") >= 0 || box0.textContent.indexOf("あれ？") >= 0));
     var showZh = lv === 2 || answered;
     if (!state.run || state.run.missionId !== mission.id) {
-      state.run = { missionId: mission.id, level: lv, startedPlays: plays(mission.id) }; save();
+      state.run = { missionId: mission.id, level: lv, modesUsed: [lv], startedPlays: plays(mission.id) }; save();
     }
     choiceBtns.forEach(function (b) {
       var jp = aria(b).replace(/^選項 [ABC]：/, "");
@@ -730,7 +887,10 @@
       var textSpans = Array.prototype.slice.call(b.querySelectorAll("span")).filter(function (s) {
         return s.children.length === 0 && (s.textContent === jp || (data && s.textContent === data.kana));
       });
-      textSpans.forEach(function (s) { s.classList.toggle("pj12-mask", lv === 3); });
+      textSpans.forEach(function (s) {
+        s.classList.toggle("pj12-mask", lv === 3);
+        if (data && s.textContent.trim() === data.kana) segmentKanaEl(s);
+      });
       var zhLine = b.querySelector(".pj12-zh");
       if (showZh && data) {
         if (!zhLine) { zhLine = el("span", "pj12-zh"); b.querySelector("span.min-w-0") ? b.querySelector("span.min-w-0").appendChild(zhLine) : b.appendChild(zhLine); }
@@ -751,11 +911,15 @@
     var box = dialogueBox();
     if (box) {
       var clerk = mission.sentences.find(function (s) {
-        return Array.prototype.some.call(box.querySelectorAll("*"), function (e) { return e.children.length === 0 && e.textContent.trim() === s.clerkJp; });
+        return Array.prototype.some.call(box.querySelectorAll("*"), function (e) {
+          return (e.children.length === 0 || e.dataset.pjKanaSeg) &&
+            (e.textContent.trim() === s.clerkJp || e.textContent.trim() === s.clerkKana);
+        });
       });
       if (clerk) {
         Array.prototype.forEach.call(box.querySelectorAll("*"), function (e) {
-          if (e.children.length === 0 && (e.textContent.trim() === clerk.clerkJp || e.textContent.trim() === clerk.clerkKana)) {
+          if ((e.children.length === 0 || e.dataset.pjKanaSeg) && (e.textContent.trim() === clerk.clerkJp || e.textContent.trim() === clerk.clerkKana)) {
+            if (e.textContent.trim() === clerk.clerkKana) segmentKanaEl(e);
             e.classList.toggle("pj12-mask", lv === 3);
             if (showZh && e.textContent.trim() === clerk.clerkKana && !box.querySelector(".pj12-clerkzh")) {
               var z = el("div", "pj12-zh pj12-clerkzh", clerk.clerkZh);
@@ -846,18 +1010,20 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(190, t);
       osc.frequency.exponentialRampToValueAtTime(72, t + 0.16);
-      gain.gain.setValueAtTime(0.5, t);
+      var duckScale = ttsDucked ? DUCK_FACTOR : 1; // 發音中蓋章聲同步 ducking
+      gain.gain.setValueAtTime(AUDIO_LADDER.stamp * duckScale, t); // v1.2.12 階梯：蓋章 0.12（原 0.5 嚇人）
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(t); osc.stop(t + 0.24);
       var chime = ctx.createOscillator(), cg = ctx.createGain();
       chime.type = "triangle"; chime.frequency.setValueAtTime(1046, t + 0.14);
       cg.gain.setValueAtTime(0.0001, t + 0.14);
-      cg.gain.exponentialRampToValueAtTime(0.16, t + 0.18);
+      cg.gain.exponentialRampToValueAtTime(AUDIO_LADDER.correct * duckScale, t + 0.18); // 和聲在答對階，不蓋過蓋章主音
       cg.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
       chime.connect(cg); cg.connect(ctx.destination);
       chime.start(t + 0.14); chime.stop(t + 0.6);
       window.__pjLastStampSound = Date.now();
+      window.__pjLastStampGain = AUDIO_LADDER.stamp * duckScale;
     } catch (e) { /* sound is a garnish, never block the result */ }
   }
   function injectResult(mission) {
@@ -867,12 +1033,15 @@
     var key = mission.id + ":" + plays(mission.id);
     var justStamped = false, justNoHint = false;
     var runLevel = (state.run && state.run.missionId === mission.id) ? state.run.level : hintLevel(mission);
+    var doneMode = completionMode(mission); // v1.2.12 本任務完成模式（不影響分數）
     if (state.processed.indexOf(key) < 0 && plays(mission.id) > 0) {
       state.processed.push(key);
       if (!state.stamps[mission.level]) { state.stamps[mission.level] = true; justStamped = true; }
       if (state.run && state.run.missionId === mission.id && state.run.level === 3 && !state.noHint[mission.id]) {
         state.noHint[mission.id] = true; justNoHint = true;
       }
+      state.modeDone = state.modeDone || {};
+      state.modeDone[mission.id] = { level: doneMode, at: Date.now() };
       delete modeByMission[mission.id]; // next entry defaults to 日語模式 again
       save();
     }
@@ -909,6 +1078,9 @@
     // --- stage 3: cheat sheet + forecast ---
     var cheat = el("div", "pj12-cheat pj12-stage-hidden");
     cheat.appendChild(el("h3", null, "📒 本關三句小抄"));
+    var modeLine = el("p", "pj12-modeline", modeDoneResultText(doneMode));
+    modeLine.id = "pj12-modeline";
+    cheat.appendChild(modeLine);
     var notes = [];
     if (state.noHint[mission.id]) notes.push("★ 發音模式完成獎勵星星已保存");
     if (justNoHint) notes.push("新獎勵入帳！");
@@ -922,7 +1094,7 @@
     var actions = el("div", "pj12-actions");
     var already = !!state.cheats[mission.id];
     var saveBtn = btn("pj12-btn pj12-btn-gold", already ? "✓ 已在我的小抄" : "存入我的小抄", function () {
-      state.cheats[mission.id] = { titleZh: mission.titleZh, level: mission.level, sentences: three, savedAt: Date.now() };
+      state.cheats[mission.id] = { titleZh: mission.titleZh, level: mission.level, mode: doneMode, sentences: three, savedAt: Date.now() };
       save(); saveBtn.textContent = "✓ 已在我的小抄"; toast("已存入我的小抄");
     });
     actions.appendChild(saveBtn);
@@ -1043,6 +1215,15 @@
     saveSummary: saveSummary, resetProgress: resetProgress,
     resume: function () { return state.resume ? JSON.parse(JSON.stringify(state.resume)) : null; },
     resumeMission: resumeMission, openPauseMenu: openPauseMenu,
+    audioLadder: AUDIO_LADDER, duckFactor: DUCK_FACTOR,
+    isDucked: function () { return ttsDucked; },
+    trackedGainCount: function () { return trackedGains.length; },
+    duckInfo: function () {
+      return trackedGains.filter(function (g) { return g.base != null; })
+        .map(function (g) { return { base: g.base, value: g.node.gain.value }; });
+    },
+    modeDoneCardLabel: modeDoneCardLabel, completionMode: completionMode,
+    kanaSegments: kanaSegments,
     isReplaying: function () { return replaying; }
   };
   scan();

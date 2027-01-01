@@ -538,7 +538,7 @@
 .pj-skillmeta{margin-top:2px;font-size:12.5px;font-weight:900;color:#2456c8}
 .pj-skillfoot{flex:0 0 auto;padding:10px 14px;background:var(--paper);border-top:4px solid var(--ink)}
 .pj-skillfoot .pj-bigbtn{width:100%;margin:0;min-height:44px}
-/* v0.7.11 暫停鈕＋選單＋地圖續玩 banner */
+/* v0.7.12 暫停鈕＋選單＋地圖續玩 banner */
 .pj-pausebtn{flex:0 0 auto;min-height:44px;min-width:88px;padding:6px 12px;background:#fff;color:#173a6b;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:3px;font-size:15px;font-weight:900;white-space:nowrap}
 .pj-pausebtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .pj-pausemodal{position:fixed;inset:0;z-index:130;background:rgba(26,28,44,.72);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1387,7 +1387,7 @@ function dealDamage(s,amount){
 }
 /* v0.7.7 旅費是分數（星等門檻）、不致命；失敗只看信心。快答逾時無加成、不扣信心 */
 function budgetPct(s){return s.budgetMax?Math.max(0,Math.min(100,Math.round(s.budget/s.budgetMax*100))):0;}
-function starRating(s){var bp=budgetPct(s);return (s.conf>=70&&bp>=70)?3:(s.conf>=40&&bp>=35)?2:1;}/* v0.7.11 結算單一缺口：下一顆星只講差最多那一條，玩家白話 */function starGap(s){var st=starRating(s),bp=budgetPct(s);if(st>=3)return{stars:3,text:"★★★ 拿滿了，信心和旅費都守得很好！"};var needConf=st===2?70:40,needBp=st===2?70:35,next="★".repeat(st+1);var confGap=Math.max(0,needConf-s.conf),bpGap=Math.max(0,needBp-bp);if(bpGap>=confGap)return{stars:st,kind:"budget",gap:bpGap,text:next+" 差旅費 "+bpGap+"%（旅費剩 "+bp+"%，要剩 "+needBp+"% 以上）"};return{stars:st,kind:"conf",gap:confGap,text:next+" 差信心 "+confGap+"（信心 "+s.conf+"，要 "+needConf+" 以上）"};}
+function starRating(s){var bp=budgetPct(s);return (s.conf>=70&&bp>=70)?3:(s.conf>=40&&bp>=35)?2:1;}/* v0.7.12 結算單一缺口：下一顆星只講差最多那一條，玩家白話 */function starGap(s){var st=starRating(s),bp=budgetPct(s);if(st>=3)return{stars:3,text:"★★★ 拿滿了，信心和旅費都守得很好！"};var needConf=st===2?70:40,needBp=st===2?70:35,next="★".repeat(st+1);var confGap=Math.max(0,needConf-s.conf),bpGap=Math.max(0,needBp-bp);if(bpGap>=confGap)return{stars:st,kind:"budget",gap:bpGap,text:next+" 差旅費 "+bpGap+"%（旅費剩 "+bp+"%，要剩 "+needBp+"% 以上）"};return{stars:st,kind:"conf",gap:confGap,text:next+" 差信心 "+confGap+"（信心 "+s.conf+"，要 "+needConf+" 以上）"};}
 function speedBonusPct(elapsedSec){return elapsedSec<=5?30:elapsedSec<=10?15:0;}
 function speedLabel(pct){return pct===30?"⚡ 快答 +30%・5 秒內":pct===15?"⚡ 快答 +15%・10 秒內":"慢慢想也沒關係";}
 /* 答題：correct 是否答對，elapsedSec 答題秒數（快答加成；逾時無加成不扣信心） */
@@ -1499,7 +1499,7 @@ migrateSaveV07(save);persist();
 var root=document.getElementById("poetlion-jp-game");
 var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null;
 var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
-var pauseOpen=false,pauseConfirm=false,pausePausedAt=0; /* v0.7.11 暫停選單 */
+var pauseOpen=false,pauseConfirm=false,pausePausedAt=0; /* v0.7.12 暫停選單 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
 var AC=null;
 
@@ -1594,10 +1594,18 @@ window.addEventListener("pagehide",function(){try{if(AC&&AC.state==="running")AC
 window.__pjBgm={info:function(){return{on:bgmOn,mode:bgmMode,playing:!!bgmTimer,ducked:bgmDucked,
  gain:bgmGain?bgmGain.gain.value:0,ctx:AC?AC.state:"none",step:bgmStep};}};
 
-function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+/* v0.7.12 音量階梯（近藤浩治角度，三款共用）：點擊<答對<蓋章<入隊/畢業；
+   TTS 發音時音效同步 ducking 到 15%（BGM 原已 duck），不蓋日語發音。 */
+var BEEP_GAIN={click:.03,correct:.07,stamp:.12,join:.16};
+var ttsDucked=false;
+function beep(f,d,type,level){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;
- g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
- o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+ var peak=(BEEP_GAIN[level]||BEEP_GAIN.click)*(ttsDucked?.15:1);
+ g.gain.setValueAtTime(peak,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));
+ window.__pjLastBeep={freq:f,level:level||"click",peak:peak,ducked:ttsDucked};}catch(e){}}
+window.__pjAudio={ladder:BEEP_GAIN,duckFactor:.15,
+ ducked:function(){return ttsDucked;}};
 /* v0.7.3 發音修復：iOS Safari 在 cancel() 後同 tick 立即 speak() 會丟棄該句（聽力題按喇叭沒聲音根因）；
    改為有播放中才 cancel 並延遲 90ms 再 speak；明確挑 ja-JP voice（voices 未載入時等 voiceschanged）；
    TTS 一律假名輸入（Q speak 改用 kana）；START 點擊時先解鎖 speechSynthesis。 */
@@ -1617,21 +1625,21 @@ function speak(text){if(!voiceOn||!("speechSynthesis" in window)||!text)return;t
  var unduck=function(){var wait=holdUntil-Date.now();
   if(wait>50){setTimeout(unduck,wait);return;}
   if(speechSynthesis.speaking){setTimeout(unduck,400);return;}
-  bgmDuck(false);};
- u.onstart=function(){bgmDuck(true);};u.onend=unduck;u.onerror=unduck;
- bgmDuck(true);
+  ttsDucked=false;bgmDuck(false);};
+ u.onstart=function(){ttsDucked=true;bgmDuck(true);};u.onend=unduck;u.onerror=unduck;
+ ttsDucked=true;bgmDuck(true);
  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
  if(speechSynthesis.speaking||speechSynthesis.pending){
   speechSynthesis.cancel();setTimeout(function(){try{speechSynthesis.speak(u);}catch(e){unduck();}},90);
  }else{speechSynthesis.speak(u);}
  setTimeout(unduck,Math.max(1200,text.length*320));
- }catch(e){bgmDuck(false);}}
+ }catch(e){ttsDucked=false;bgmDuck(false);}}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.11</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.12</p></div>'+
  (state&&!state.over?'<button class="pj-pausebtn" id="pj-pause" type="button" aria-label="暫停，存檔或離開">⏸ 暫停</button>':"")+
  '<button class="pj-gear" id="pj-gear" aria-label="設定">'+(document.documentElement.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定")+'</button>'+'<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
@@ -1787,7 +1795,7 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.11）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.12）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→速食店→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費分數回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費分數</b>。<b>旅費花完也沒關係，不會輸；信心用完才會輸。</b>旅費剩越多，星星越多：★★★ 要信心 70 以上、旅費剩 70% 以上；★★ 要信心 40 以上、旅費剩 35% 以上；過關至少★。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1859,7 +1867,7 @@ function bindSkillHelp(){
  if(modal)modal.onclick=function(e){if(e.target===modal)closeSkillHelp();};
 }
 
-/* v0.7.11 暫停/離開＋中斷續玩：當局狀態自動存 save.battle（附加欄位，
+/* v0.7.12 暫停/離開＋中斷續玩：當局狀態自動存 save.battle（附加欄位，
    舊存檔相容）；標題與地圖 banner 一鍵還原。評量見 dev-journal reviews。 */
 function snapshotBattle(){
  if(!state||state.over){if(save.battle){save.battle=null;persist();}return;}
@@ -2053,7 +2061,7 @@ function startLevel(i){
  state=newGame(i,{seed:Date.now()%2147483647,team:save.team,playerLv:save.lv,
    reviewIds:save.review.map(function(r){return r.id;}),mastery:save.mastery});
  rewarded=false;feedback=null;pauseOpen=false;pauseConfirm=false;prepareQuestion();snapshotBattle();
- beep(523,.1);setTimeout(function(){beep(784,.12);},110);renderBattle();
+ beep(523,.1,null,"correct");setTimeout(function(){beep(784,.12,null,"correct");},110);renderBattle();
 }
 function prepareQuestion(){
  var q=state.currentQ;fragPicked=[];
@@ -2177,7 +2185,7 @@ function renderBattle(){
  if(state.over&&!feedback)h+=resultHTML();
  root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(pauseOpen?pauseHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();bindPause();
  root.querySelector("#pj-end").onclick=function(){doEndTurn();};
- var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2);setTimeout(function(){beep(1174,.25);},140);speak("がんばれ");snapshotBattle();renderBattle();};
+ var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2,null,"join");setTimeout(function(){beep(1174,.25,null,"join");},140);speak("がんばれ");snapshotBattle();renderBattle();};
  root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);snapshotBattle();renderBattle();};});
  var listen=root.querySelector("#pj-listen");if(listen)listen.onclick=function(){speak(state.currentQ.tts||state.currentQ.speak);};
  var listen2=root.querySelector("#pj-listen2");if(listen2)listen2.onclick=function(){speak(feedback.q.tts||feedback.q.speak);};
@@ -2210,7 +2218,7 @@ function submitAnswer(correct){
  if(correct)save.mastery[q.id]=(save.mastery[q.id]||0)+1;
  persist();
  feedback=r;snapshotBattle();
- beep(correct?1046:196,.18);
+ beep(correct?1046:196,.18,null,correct?"correct":"click");
  if(correct)setTimeout(function(){speak(q.tts||q.speak);},300);
  renderBattle();
 }
@@ -2323,7 +2331,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <div class="pj-titlebtns"><button id="pj-continue" type="button" hidden></button><button id="pj-start" type="button">▶ 開始遊戲</button><button id="pj-quickstart" type="button" hidden></button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員、上次站點。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
- <div class="pj-ver">v0.7.11・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.12・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){
