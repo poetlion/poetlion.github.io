@@ -1,4 +1,5 @@
-/* 賴恩的日本會話 v1.2.12 enhancement layer (2027-01-01 大師檢討，本地待整合：三模式完成標記、控制列收一列、續玩遮罩步驟進度、背面剪影、音量階梯＋TTS ducking).
+/* 賴恩的日本會話 v1.2.13 enhancement layer (2027-01-01 午場大師檢討清單 4、5，本地待整合：模式標記改三段、背面尾巴毛球放大離腿).
+   v1.2.12: 三模式完成標記、控制列收一列、續玩遮罩步驟進度、背面剪影、音量階梯＋TTS ducking.
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
    without modifying the bundle. Data: enhance-data.js (extract-missions.mjs).
@@ -16,7 +17,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.12";
+  var VERSION = "v1.2.13";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -193,30 +194,76 @@
   var HINT_LABEL = { 1: "日語模式（正常題）", 2: "中文模式（帶中文）", 3: "發音模式（只聽聲音）" };
   function hintLabel(level) { return HINT_LABEL[level] || HINT_LABEL[1]; }
   function missionHintLabel(mission) { return hintLabel(hintLevel(mission)); }
-  /* v1.2.12 三模式選擇後果（吉蓋克斯角度）：完成分數不變、不懲罰查中文，
-     但結算/小抄/任務卡標記本任務用哪種模式完成；上次用中文完成，
-     任務卡溫柔建議今天試日語。模式成為玩家自己的進階路徑。 */
-  function completionMode(mission) {
-    var used = (state.run && state.run.missionId === mission.id && state.run.modesUsed) || [];
-    if (used.indexOf(2) >= 0) return 2; // 用過中文支援就誠實標中文
-    var lv = (state.run && state.run.missionId === mission.id) ? state.run.level : hintLevel(mission);
-    return lv === 3 ? 3 : 1;
+  /* v1.2.13 模式標記三段（午場清單 4，吉蓋克斯角度）：查一個詞跟全程
+     看中文不再同標。定義（中文使用比例＝答對前在中文模式停留過的題數
+     ÷ 任務總題數；答對後顯示中文的學習閉環不計，答錯後查中文計入該題）：
+       比例 0        -> 日語完成
+       0 < 比例 <= 1/2 -> 日語完成（查過中文）：主要靠日語，給肯定句、
+                          不建議進階，查中文是健康的輔助用法
+       比例 > 1/2    -> 中文完成：全程/多數中文，任務卡溫柔建議試日語
+     分數照算、不扣分。沒用中文且以發音模式收尾維持「發音完成 ★」。
+     舊存檔遷移：v1.2.12 的 modeDone/cheats 只有 level（1 日語/2 中文/
+     3 發音），讀取時映射成三段標籤（舊中文標記保留為中文完成，不遺失）；
+     舊 run 無逐題紀錄時，用過中文且以中文收尾算中文完成、用過但回到
+     日語/發音收尾算查過中文。 */
+  function tierFromLevel(level) {
+    return level === 2 ? "zh" : level === 3 ? "audio" : "ja";
   }
+  function tierLabel(tier) {
+    if (tier === "zh") return "中文完成";
+    if (tier === "ja-zh") return "日語完成（查過中文）";
+    if (tier === "audio") return "發音完成 ★";
+    return "日語完成";
+  }
+  function recordTier(rec) {
+    if (!rec) return null;
+    if (rec.tier) return rec.tier;
+    // v1.2.12 舊存檔遷移：modeDone.level 與 cheats.mode 是數字模式；
+    // cheats.level 是站別字串（如 airport），不可誤判成模式。
+    if (typeof rec.mode === "number") return tierFromLevel(rec.mode);
+    if (typeof rec.level === "number") return tierFromLevel(rec.level);
+    return null;
+  }
+  function completionInfo(mission) {
+    var total = mission.sentences.length || 1;
+    var run = (state.run && state.run.missionId === mission.id) ? state.run : null;
+    var zhSteps = (run && run.zhSteps) || {};
+    var zhCount = Object.keys(zhSteps).filter(function (k) {
+      return zhSteps[k] && Number(k) >= 0 && Number(k) < total;
+    }).length;
+    var lv = run ? run.level : hintLevel(mission);
+    var tier;
+    if (zhCount > 0) tier = zhCount * 2 > total ? "zh" : "ja-zh";
+    else if (run && (run.legacyZh || (!run.zhSteps && (run.modesUsed || []).indexOf(2) >= 0)))
+      tier = lv === 2 ? "zh" : "ja-zh"; // 舊 run 無逐題紀錄的遷移判讀
+    else tier = lv === 3 ? "audio" : "ja";
+    return { tier: tier, zhCount: zhCount, total: total,
+             level: tier === "zh" ? 2 : tier === "audio" ? 3 : 1 };
+  }
+  function completionMode(mission) { return completionInfo(mission).level; }
   function lastModeDone(mission) {
     var r = (state.modeDone || {})[mission.id];
     return r && r.level ? r.level : null;
   }
   function modeDoneCardLabel(mission) {
-    var lv = lastModeDone(mission);
-    if (lv === 2) return "上次用中文完成・今天試試日語模式";
-    if (lv === 3) return "上次用發音完成 ★";
-    if (lv === 1) return "上次用日語完成";
+    var tier = recordTier((state.modeDone || {})[mission.id]);
+    if (tier === "zh") return "上次用中文完成・今天試試日語模式";
+    if (tier === "ja-zh") return "上次用日語完成（查過中文）";
+    if (tier === "audio") return "上次用發音完成 ★";
+    if (tier === "ja") return "上次用日語完成";
     return missionHintLabel(mission);
   }
-  function modeDoneResultText(level) {
-    if (level === 2) return "本任務：中文模式完成（分數照算，不扣分）。下次可以試試日語模式，先自己聽懂看看。";
-    if (level === 3) return "本任務：發音模式完成 ★ 只聽聲音就答對了！";
-    return "本任務：日語模式完成。想挑戰的話，下次點「發音」只聽聲音作答。";
+  function modeDoneResultText(info) {
+    if (typeof info === "number") info = { tier: tierFromLevel(info), zhCount: 0, total: 0 };
+    var count = info.zhCount > 0 && info.total
+      ? "（中文用了 " + info.zhCount + "/" + info.total + " 題）" : "";
+    if (info.tier === "zh")
+      return "本任務：中文完成" + count + "，分數照算，不扣分。下次可以試試日語模式，先自己聽懂看看，卡住再查中文就好。";
+    if (info.tier === "ja-zh")
+      return "本任務：日語完成（查過中文）" + count + "。先自己想、卡住查一下再答完，這樣學得最扎實。";
+    if (info.tier === "audio")
+      return "本任務：發音完成 ★ 只聽聲音就答對了！";
+    return "本任務：日語完成。想挑戰的話，下次點「發音」只聽聲音作答。";
   }
 
   async function navigateToMission(mission) {
@@ -282,7 +329,7 @@
     ids.forEach(function (id) {
       var c = state.cheats[id];
       panel.appendChild(el("h3", null, c.titleZh + "（" + (LEVELS[c.level] ? LEVELS[c.level].name : c.level) + "）" +
-        (c.mode ? "・" + hintLabel(c.mode) + "完成" : "")));
+        (recordTier(c) ? "・" + tierLabel(recordTier(c)) : "")));
       c.sentences.forEach(function (s) { panel.appendChild(sentenceRow(s)); });
     });
     var actions = el("div", "pj12-actions");
@@ -878,7 +925,20 @@
     var answered = !!(box0 && (box0.textContent.indexOf("正解！") >= 0 || box0.textContent.indexOf("あれ？") >= 0));
     var showZh = lv === 2 || answered;
     if (!state.run || state.run.missionId !== mission.id) {
-      state.run = { missionId: mission.id, level: lv, modesUsed: [lv], startedPlays: plays(mission.id) }; save();
+      state.run = { missionId: mission.id, level: lv, modesUsed: [lv], zhSteps: {}, audioSteps: {}, startedPlays: plays(mission.id) }; save();
+    }
+    // v1.2.13 逐題記錄中文/發音使用：答對前（答錯後查也算）停留過的題；
+    // 答對後中文閉環顯示不計。舊 run 無 zhSteps 時先記 legacyZh 再初始化。
+    if (!state.run.zhSteps) {
+      state.run.legacyZh = (state.run.modesUsed || []).indexOf(2) >= 0;
+      state.run.zhSteps = {}; state.run.audioSteps = {};
+    }
+    var hpNow = headerProgress();
+    var correctNow = !!(box0 && box0.textContent.indexOf("正解！") >= 0);
+    if (!replaying && hpNow && !correctNow && hpNow.step >= 1 && hpNow.step <= mission.sentences.length) {
+      var stepKey = String(hpNow.step - 1);
+      if (lv === 2 && !state.run.zhSteps[stepKey]) { state.run.zhSteps[stepKey] = true; save(); }
+      if (lv === 3 && !state.run.audioSteps[stepKey]) { state.run.audioSteps[stepKey] = true; save(); }
     }
     choiceBtns.forEach(function (b) {
       var jp = aria(b).replace(/^選項 [ABC]：/, "");
@@ -1033,7 +1093,8 @@
     var key = mission.id + ":" + plays(mission.id);
     var justStamped = false, justNoHint = false;
     var runLevel = (state.run && state.run.missionId === mission.id) ? state.run.level : hintLevel(mission);
-    var doneMode = completionMode(mission); // v1.2.12 本任務完成模式（不影響分數）
+    var doneInfo = completionInfo(mission); // v1.2.13 三段標記（不影響分數）
+    var doneMode = doneInfo.level;
     if (state.processed.indexOf(key) < 0 && plays(mission.id) > 0) {
       state.processed.push(key);
       if (!state.stamps[mission.level]) { state.stamps[mission.level] = true; justStamped = true; }
@@ -1041,7 +1102,14 @@
         state.noHint[mission.id] = true; justNoHint = true;
       }
       state.modeDone = state.modeDone || {};
-      state.modeDone[mission.id] = { level: doneMode, at: Date.now() };
+      state.modeDone[mission.id] = { level: doneMode, tier: doneInfo.tier,
+        zhCount: doneInfo.zhCount, total: doneInfo.total, at: Date.now() };
+      if (state.cheats[mission.id]) { // 已存小抄同步最新標記，不必重按
+        state.cheats[mission.id].mode = doneMode;
+        state.cheats[mission.id].tier = doneInfo.tier;
+        state.cheats[mission.id].zhCount = doneInfo.zhCount;
+        state.cheats[mission.id].total = doneInfo.total;
+      }
       delete modeByMission[mission.id]; // next entry defaults to 日語模式 again
       save();
     }
@@ -1078,14 +1146,14 @@
     // --- stage 3: cheat sheet + forecast ---
     var cheat = el("div", "pj12-cheat pj12-stage-hidden");
     cheat.appendChild(el("h3", null, "📒 本關三句小抄"));
-    var modeLine = el("p", "pj12-modeline", modeDoneResultText(doneMode));
+    var modeLine = el("p", "pj12-modeline", modeDoneResultText(doneInfo));
     modeLine.id = "pj12-modeline";
     cheat.appendChild(modeLine);
     var notes = [];
     if (state.noHint[mission.id]) notes.push("★ 發音模式完成獎勵星星已保存");
     if (justNoHint) notes.push("新獎勵入帳！");
     if (notes.length) cheat.appendChild(el("p", null, notes.join("・")));
-    if (runLevel < 3 && !state.noHint[mission.id]) {
+    if (runLevel < 3 && doneInfo.tier === "ja" && !state.noHint[mission.id]) {
       cheat.appendChild(el("p", "pj12-forecast",
         "下次進來一樣是日語模式；想挑戰的話，點「發音」只聽聲音作答，完成拿發音★。需要中文時點「中文」就好。"));
     }
@@ -1094,7 +1162,7 @@
     var actions = el("div", "pj12-actions");
     var already = !!state.cheats[mission.id];
     var saveBtn = btn("pj12-btn pj12-btn-gold", already ? "✓ 已在我的小抄" : "存入我的小抄", function () {
-      state.cheats[mission.id] = { titleZh: mission.titleZh, level: mission.level, mode: doneMode, sentences: three, savedAt: Date.now() };
+      state.cheats[mission.id] = { titleZh: mission.titleZh, level: mission.level, mode: doneMode, tier: doneInfo.tier, zhCount: doneInfo.zhCount, total: doneInfo.total, sentences: three, savedAt: Date.now() };
       save(); saveBtn.textContent = "✓ 已在我的小抄"; toast("已存入我的小抄");
     });
     actions.appendChild(saveBtn);
@@ -1223,6 +1291,7 @@
         .map(function (g) { return { base: g.base, value: g.node.gain.value }; });
     },
     modeDoneCardLabel: modeDoneCardLabel, completionMode: completionMode,
+    completionInfo: completionInfo, tierLabel: tierLabel, modeDoneResultText: modeDoneResultText,
     kanaSegments: kanaSegments,
     isReplaying: function () { return replaying; }
   };
