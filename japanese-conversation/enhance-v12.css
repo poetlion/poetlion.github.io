@@ -463,3 +463,30 @@ body.pj-in-dialogue .dialogue-box div.items-start p.mt-0\.5{line-break:strict}
 .pj12-modeline{border:2px solid #4a6b94;border-radius:10px;background:#0d2138;
   padding:7px 10px;color:#e8f1fc !important;font-weight:700}
 #pj12-dock .pj12-seg button{min-height:44px;height:44px}
+
+/* ===== v1.2.14 結算密度整理（2027-01-02 大師檢討坂口第2條，本地待整合）=====
+   模式三段句移出小抄框，改結算標題（得分／經驗值）下一行標籤；
+   結算出口只留底部「EXIT マップへ 回地圖」一顆，右上出口隱藏。
+   標籤在結算卡外、與卡同寬對齊（卡 margin 10px 12px），自適應字級。 */
+.pj12-modeline{margin:8px 12px 0;border:2px solid #7be0bd;border-left:6px solid #7be0bd;
+  border-radius:10px;background:#0f2c26;padding:6px 10px;text-align:left;
+  font-size:clamp(11.5px,min(3.4vw,1.9dvh),13px);line-height:1.45;
+  color:#e8f1fc !important;font-weight:800}
+body.pj-result button[aria-label^="出口：離開這一關"]{display:none !important}
+/* 短高度（Safari 可視高度）回收標籤外移的高度，底部出口一屏看得到 */
+@media (max-height:700px){
+  .pj12-modeline{margin-top:4px;padding:4px 8px;font-size:11px;line-height:1.35}
+  #pj12-result{margin:6px 12px !important;padding:7px 10px}
+  .pj12-result-compact .pj12-stamprow{margin-top:4px;padding-top:4px}
+  .pj12-result-compact .pj12-cheat{margin-top:5px;padding-top:5px}
+  .pj12-result-compact .pj12-cheat .pj12-sentence{padding:2px 0}
+  .pj12-cheat .pj12-actions{margin-top:6px}
+  .pj12-cheat .pj12-actions .pj12-btn{min-height:40px;padding:6px 8px}
+}
+@media (max-height:700px){
+  .pj12-modeline{font-size:11px !important;line-height:1.3}
+  .pj12-result-compact .pj12-bigstamp{width:36px;height:36px;font-size:18px}
+  .pj12-result-compact .pj12-cheat h3{margin-bottom:2px}
+  body.pj-result .dialogue-box div:has(>button[aria-label^="EXIT：回到"])>button{
+    padding-top:6px;padding-bottom:6px}
+}

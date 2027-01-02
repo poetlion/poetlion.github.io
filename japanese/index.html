@@ -59,8 +59,18 @@ h1 .hl{color:#b13e53}
 .card h2{font-size:clamp(16px,min(5vw,2.9dvh),19px);font-weight:900;line-height:1.25}
 .card h2 small{font-size:clamp(10.5px,min(3.2vw,1.9dvh),12px);color:#b13e53;letter-spacing:1px;margin-left:6px;white-space:nowrap}
 .card p{font-size:clamp(11.5px,min(3.5vw,2dvh),13px);font-weight:700;color:#4a3a28;margin-top:2px;line-height:1.4}
-.card .prog{margin-top:clamp(4px,.8dvh,8px);font-size:clamp(11px,min(3.4vw,2dvh),12.5px);font-weight:900;color:#173a6b;background:#e3f0ff;
- border:2px solid #173a6b;padding:clamp(3px,.6dvh,4px) 8px;display:inline-block;max-width:calc(100% - 78px)}
+/* v1.2.6 分歧B：三款進度並排呈現（只讀既有存檔、不動存檔結構）。
+   進度由各卡 prog 行集中到三欄並排條，卡片只留定位與入口，密度不增。 */
+#progressStrip{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr 1fr;
+ gap:clamp(5px,1.6vw,8px);margin-top:clamp(6px,1.2dvh,10px)}
+.pcol{background:#fff8ea;border:3px solid #1d1206;box-shadow:0 4px 0 #1d1206;
+ padding:clamp(4px,.8dvh,7px) clamp(4px,1.4vw,8px);text-align:center;color:#1d1206;min-width:0}
+.pcol h3{font-size:clamp(10.5px,min(3.1vw,1.8dvh),12px);font-weight:900;letter-spacing:1px;
+ color:#fff;padding:2px 2px;margin-bottom:clamp(3px,.6dvh,5px);white-space:nowrap}
+.pcol.conv h3{background:#2e9e6b}.pcol.duel h3{background:#b13e53}.pcol.rpg h3{background:#2456c8}
+.pcol .pline{font-size:clamp(10.5px,min(3.1vw,1.8dvh),12px);font-weight:900;line-height:1.45;color:#173a6b;
+ overflow-wrap:anywhere}
+.pcol .pline .sub{font-weight:800;color:#4a3a28;font-size:clamp(10px,min(3vw,1.7dvh),11.5px)}
 .card .go{margin-left:auto;flex:0 0 auto;font-size:clamp(18px,min(5.5vw,3.2dvh),22px);font-weight:900;color:#b13e53}
 footer{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(5px,2vw,8px);padding-top:clamp(6px,1.4dvh,10px)}
 footer .ver{font-size:clamp(10px,min(3vw,1.8dvh),11px);white-space:nowrap;font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
@@ -101,31 +111,33 @@ window.__zoomGuard=true;</script>
     <span class="rec-tag">🦁 賴恩<br>今日推薦</span>
     <span class="rec-text" id="recText">今天先去會話篇「出發前演練」開口說一次 ▶</span>
   </a>
+  <section id="progressStrip" aria-label="三款進度並排">
+    <div class="pcol conv"><h3>🗣️ 會話篇</h3><div class="pline" id="progConv">進度讀取中…</div></div>
+    <div class="pcol duel"><h3>⚔️ 記憶篇</h3><div class="pline" id="progDuel">進度讀取中…</div></div>
+    <div class="pcol rpg"><h3>🐲 RPG</h3><div class="pline" id="progRpg">進度讀取中…</div></div>
+  </section>
   <nav id="cards" aria-label="選擇遊戲">
     <a class="card conv" href="../japanese-conversation/">
       <div class="row"><div class="badge">🗣️</div>
         <div><h2>會話篇<small>出發前演練</small></h2>
         <p>走地圖開口說：便利商店、旅店、澀谷站，出國前先練一次。</p></div>
         <div class="go">▶</div></div>
-      <span class="prog" id="progConv">進度讀取中…</span>
     </a>
     <a class="card duel" href="../japanese-duel/">
       <div class="row"><div class="badge">⚔️</div>
         <div><h2>記憶篇<small>一路過關斬將</small></h2>
         <p>5 天 11 站答題過關、蓋章收集紀念品，每天打一關記起來。</p></div>
         <div class="go">▶</div></div>
-      <span class="prog" id="progDuel">進度讀取中…</span>
     </a>
     <a class="card rpg" href="../japanese-rpg/">
       <div class="row"><div class="badge">🐲</div>
         <div><h2>RPG 大冒險<small>邊冒險邊學日語</small></h2>
         <p>走遍城鎮學文法、野外打單字怪，答題變強收集 800 字。</p></div>
         <div class="go">▶</div></div>
-      <span class="prog" id="progRpg">進度讀取中…</span>
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.2.5</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.6</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -161,17 +173,17 @@ var PAL={K:"#1d1206",M:"#8a5426",m:"#6b3f1a",Y:"#f8c94a",N:"#9c6633",W:"#ffffff"
   p.style.animationDuration=(7+Math.random()*7)+"s";p.style.animationDelay=(-Math.random()*10)+"s";
   s.appendChild(p);}})();
 /* 進度：讀同網域三款存檔，讀不到不假造。
-   賴恩今日推薦優先序（v1.2.5，簡單可解釋，句子講明理由）：
+   賴恩今日推薦優先序（v1.2.5 定版、v1.2.6 進度並排沿用，簡單可解釋，句子講明理由）：
    1) 到期複習：RPG 存檔若有到期欄位且到期字數 >0 → 先去 RPG 清到期複習。
       到期欄位已定版：RPG v0.3.0 wordStudy/kanjiStudy 內的 dueDay（YYYY-MM-DD），另容錯多種可能寫法
       （dueCount 等數字欄位、dueWords 等陣列、srs/review 等 map 內的
        dueAt/nextReview 等到期時間）；完全讀不到到期資訊就跳過這一級，不假造。
       現行 RPG review 只有 streak、沒有到期時間，不算到期。
-   2) 快通關里程碑：會話護照章 5/6、記憶蓋章 10/11、RPG 第1章掌握 >=72 字
+   2) 快通關里程碑：會話護照章 5/6、記憶蓋章 10/11、RPG 第1章畢業 >=72 字
       且未通關 → 先把快完成的那款收尾（多款同時快通關取進度比例最高者）。
    3) 最低進度：未完成里程碑中進度比例最低者，同分依會話→記憶→RPG；
       比例：會話＝(護照章/6＋完成任務/32)/2、記憶＝(蓋章/11＋紀念品/11)/2、
-      RPG＝第1章掌握/80（以目前章節為分母，避免全系列 800 字讓它永遠最低；通關＝1）；
+      RPG＝第1章畢業/80（以目前章節為分母，避免全系列 800 字讓它永遠最低；通關＝1）；
       里程碑完成＝會話護照章滿 6／記憶蓋章滿 11／RPG 第1章通關。
    三款都無存檔 → 預設會話篇「出發前演練」；三款里程碑全完成且無到期複習
    → 依日期輪流複習一款。推薦句只引用真實存檔數字，整條連結點一次直達。 */
@@ -215,21 +227,72 @@ function rpgDueCount(rpg){
   c=countDueInMap(containers[i][mapFields[j]],now);
   if(c!==null)return c;}
  return null;}
+/* v1.2.6 分歧B（堀井雄二案）：三款進度並排呈現，不動存檔結構。
+   只讀既有存檔：會話星（progress bestScore/totalScore 門檻同會話篇
+   saveSummary：>=90% 3星、>=65% 2星、>=40% 1星）＋最近一次模式三段
+   （modeDone.tier，舊存檔 level/mode 數字映射）；記憶蓋章；RPG 畢業
+   （mastered 與 wordStudy.graduated 聯集去重，比照 RPG v0.3.4 單一
+   算法）＋準備度（畢業/800）。讀不到／無紀錄誠實顯示「尚未開始」，
+   不假造數字；存檔存在但為 0 就照實顯示 0。 */
+function convStars(prog){
+ if(!Array.isArray(prog))return 0;
+ return prog.reduce(function(sum,r){
+  if(!r)return sum;
+  var ratio=r.totalScore>0?r.bestScore/r.totalScore:0;
+  return sum+(ratio>=0.9?3:ratio>=0.65?2:ratio>=0.4?1:0);},0);}
+function convModeLabel(v12){
+ var md=v12&&v12.modeDone;if(!md||typeof md!=="object")return null;
+ var best=null,bestAt=-1;
+ Object.keys(md).forEach(function(k){
+  var r=md[k];if(!r||typeof r!=="object")return;
+  var at=typeof r.at==="number"?r.at:0;
+  if(at>=bestAt){bestAt=at;best=r;}});
+ if(!best)return null;
+ var tier=best.tier;
+ if(!tier){var lv=typeof best.mode==="number"?best.mode:
+   (typeof best.level==="number"?best.level:null);
+  tier=lv===2?"zh":lv===3?"audio":lv===1?"ja":null;}
+ if(tier==="zh")return "中文完成";
+ if(tier==="ja-zh")return "日語完成（查過中文）";
+ if(tier==="audio")return "發音完成 ★";
+ if(tier==="ja")return "日語完成";
+ return null;}
+function rpgGraduated(rpg){
+ if(!rpg||typeof rpg!=="object")return 0;
+ var seen={},n=0;
+ if(rpg.mastered&&typeof rpg.mastered==="object")
+  Object.keys(rpg.mastered).forEach(function(k){
+   if(rpg.mastered[k]&&!seen[k]){seen[k]=1;n++;}});
+ if(rpg.wordStudy&&typeof rpg.wordStudy==="object")
+  Object.keys(rpg.wordStudy).forEach(function(k){
+   var w=rpg.wordStudy[k];
+   if(w&&w.graduated&&!seen[k]){seen[k]=1;n++;}});
+ return Math.min(n,800);}
 (function progress(){
  var convEl=document.getElementById("progConv"),duelEl=document.getElementById("progDuel"),rpgEl=document.getElementById("progRpg");
  var v12=readJSON("poetlion-japanese-conversation-v12");
  var prog=readJSON("poetlion-japanese-conversation-progress-v1");
  var stamps=v12?countTrue(v12.stamps):0;
  var done=Array.isArray(prog)?prog.filter(function(r){return r&&r.bestScore>0;}).length:0;
- convEl.textContent=(!v12&&!prog)?"尚未開始 — 點我出發演練":"🧭 護照章 "+stamps+"/6・完成任務 "+done+"/32";
+ var stars=convStars(prog),modeLabel=convModeLabel(v12);
+ var convStarted=done>0||stamps>0||!!modeLabel;
+ if(!convStarted){convEl.textContent="尚未開始";}
+ else{convEl.innerHTML="★ "+stars+"/96 顆<br><span class=\"sub\">"+
+   (modeLabel?"上次"+modeLabel:"模式尚無紀錄")+"</span>";}
  var save=readJSON("poetlion-japanese-save-v05")||readJSON("poetlion-japanese-save-v04");
  var dStamps=save?countTrue(save.stamps):0,dSouv=save?countTrue(save.souvenirs):0;
- if(!save){duelEl.textContent="尚未開始 — 點我開始旅程";}
- else{duelEl.textContent="済 蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11";}
+ if(!save){duelEl.textContent="尚未開始";}
+ else{duelEl.innerHTML="済 蓋章 "+dStamps+"/11<br><span class=\"sub\">紀念品 "+dSouv+"/11</span>";}
  var rpg=readJSON("poetlion-japanese-rpg-save-v01");
- var mastered=rpg?countTrue(rpg.mastered):0,bossClear=!!(rpg&&rpg.bossClear);
- if(!rpg){rpgEl.textContent="尚未開始 — 第1章 はじめ町開放中";}
- else{rpgEl.textContent="🐲 第1章"+(bossClear?"通關済":"挑戰中")+"・掌握 "+mastered+"/800 字";}
+ var graduated=rpgGraduated(rpg),bossClear=!!(rpg&&rpg.bossClear);
+ var readiness=Math.round(graduated/800*1000)/10;
+ if(!rpg){rpgEl.textContent="尚未開始";}
+ else{rpgEl.innerHTML="🎓 畢業 "+graduated+"/800<br><span class=\"sub\">準備度 "+readiness.toFixed(1)+"%"+
+   (bossClear?"・第1章通關済":"")+"</span>";}
+ window.__seriesProgress={
+  conv:{started:convStarted,stars:stars,modeLabel:modeLabel,stamps:stamps,done:done},
+  duel:{started:!!save,stamps:dStamps,souvenirs:dSouv},
+  rpg:{started:!!rpg,graduated:graduated,readiness:readiness,bossClear:bossClear}};
  var games=[
   {key:"conv",name:"會話篇",href:"../japanese-conversation/",hasSave:!!(v12||prog),
    ratio:(Math.min(stamps,6)/6+Math.min(done,32)/32)/2,milestone:stamps>=6,
@@ -240,9 +303,9 @@ function rpgDueCount(rpg){
    detail:"蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11",action:"打一站就好",
    near:dStamps===10,nearText:"記憶篇蓋章 10/11，只差最後一站就走完這趟了，今天把它收尾 ▶"},
   {key:"rpg",name:"RPG 大冒險",href:"../japanese-rpg/",hasSave:!!rpg,
-   ratio:bossClear?1:Math.min(mastered,80)/80,milestone:bossClear,
-   detail:"掌握"+mastered+"/800字",action:"往前推一小段",
-   near:!bossClear&&mastered>=72,nearText:"RPG 大冒險第 1 章掌握 "+mastered+" 字，快通關了，今天往前推一小段收尾 ▶"}
+   ratio:bossClear?1:Math.min(graduated,80)/80,milestone:bossClear,
+   detail:"畢業"+graduated+"/800字",action:"往前推一小段",
+   near:!bossClear&&graduated>=72,nearText:"RPG 大冒險第 1 章畢業 "+graduated+" 字，快通關了，今天往前推一小段收尾 ▶"}
  ];
  var recEl=document.getElementById("todayRec"),recText=document.getElementById("recText");
  var pick,text,reason,due=rpgDueCount(rpg);

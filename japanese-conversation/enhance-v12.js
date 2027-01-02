@@ -1,4 +1,5 @@
-/* 賴恩的日本會話 v1.2.13 enhancement layer (2027-01-01 午場大師檢討清單 4、5，本地待整合：模式標記改三段、背面尾巴毛球放大離腿).
+/* 賴恩的日本會話 v1.2.14 enhancement layer (2027-01-02 大師檢討坂口第2條，本地待整合：結算模式三段句移出小抄框、改結算標題下一行標籤，出口只留底部一顆).
+   v1.2.13: 模式標記改三段、背面尾巴毛球放大離腿.
    v1.2.12: 三模式完成標記、控制列收一列、續玩遮罩步驟進度、背面剪影、音量階梯＋TTS ducking.
    The original game ships as a bundled index.html (Space source removed),
    so v1.1+v1.2 features live here and hook the game's DOM / localStorage
@@ -17,7 +18,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.13";
+  var VERSION = "v1.2.14";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -1146,9 +1147,11 @@
     // --- stage 3: cheat sheet + forecast ---
     var cheat = el("div", "pj12-cheat pj12-stage-hidden");
     cheat.appendChild(el("h3", null, "📒 本關三句小抄"));
+    // v1.2.14（坂口博信角度）：模式三段句移出小抄框，改放結算標題
+    // （得分／經驗值）下一行當標籤，肯定句保留；小抄框只剩三句本體
+    // （加存入／路線按鈕）。節奏：先被肯定、再學三句、最後離開。
     var modeLine = el("p", "pj12-modeline", modeDoneResultText(doneInfo));
     modeLine.id = "pj12-modeline";
-    cheat.appendChild(modeLine);
     var notes = [];
     if (state.noHint[mission.id]) notes.push("★ 發音模式完成獎勵星星已保存");
     if (justNoHint) notes.push("新獎勵入帳！");
@@ -1174,6 +1177,7 @@
     var container = replayBtn.parentElement;
     if (container && container.querySelectorAll("button").length >= 2) container.insertAdjacentElement("beforebegin", card);
     else replayBtn.insertAdjacentElement("beforebegin", card);
+    card.insertAdjacentElement("beforebegin", modeLine);
     // staging timers; reduced motion gets the same order without the wait
     var reduced = false;
     try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -1230,6 +1234,10 @@
       else { var staleMap = document.getElementById("pj12-mapbar"); if (staleMap) staleMap.remove(); }
       var inDialogue = choiceBtns.length > 0 || !!findBtn(function (b) { return aria(b) === "再聽一次正解發音"; });
       document.body.classList.toggle("pj-in-dialogue", inDialogue || isResult);
+      // v1.2.14：結算畫面出口只留底部「EXIT マップへ 回地圖」一顆，
+      // 右上「EXIT 出口」由 CSS 在 body.pj-result 時隱藏；離開結算自動恢復，
+      // 探索／對話中的右上出口不受影響。
+      document.body.classList.toggle("pj-result", isResult);
       document.body.classList.toggle("pj-wrong", !!document.getElementById("pj12-wrong"));
       var _box = dialogueBox();
       document.body.classList.toggle("pj-correct", !!(_box && _box.textContent.indexOf("正解！") >= 0));
