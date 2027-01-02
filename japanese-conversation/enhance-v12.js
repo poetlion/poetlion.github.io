@@ -1,4 +1,5 @@
-/* 賴恩的日本會話 v1.2.14 enhancement layer (2027-01-02 大師檢討坂口第2條，本地待整合：結算模式三段句移出小抄框、改結算標題下一行標籤，出口只留底部一顆).
+/* 賴恩的日本會話 v1.2.15 enhancement layer (2027-01-02 中午大師檢討坂口第1條＋櫻井試玩，本地待整合：結算註明題數＋取物、發音邀請只留模式標籤一處、標題第一次玩強調直接開始並把開始改名走地圖選任務).
+   v1.2.14: 結算模式三段句移出小抄框、出口只留底部一顆.
    v1.2.13: 模式標記改三段、背面尾巴毛球放大離腿.
    v1.2.12: 三模式完成標記、控制列收一列、續玩遮罩步驟進度、背面剪影、音量階梯＋TTS ducking.
    The original game ships as a bundled index.html (Space source removed),
@@ -18,7 +19,7 @@
    Review: japanese-series/dev-journal/reviews/2026-12-31-pause-exit.md */
 (function () {
   "use strict";
-  var VERSION = "v1.2.14";
+  var VERSION = "v1.2.15";
   var MISSIONS = window.__PJ_MISSIONS__ || [];
   var byId = {}, byTitleZh = {};
   MISSIONS.forEach(function (m) { byId[m.id] = m; byTitleZh[m.titleZh] = m; });
@@ -752,12 +753,18 @@
       return quick;
     }
     if (!sum.has) {
-      start.textContent = resume ? "▶ 接續進度" : "▶ 開始";
+      // v1.2.15（櫻井試玩）：第一次玩大顆紅「開始」其實走地圖、比黃色
+      // 「直接開始」醒目，新手會先點慢的那顆。改名講清去向，並把直接
+      // 開始放大強調（pj-first），第一次玩一眼先點快的。
+      start.textContent = resume ? "▶ 接續進度" : "🗺️ 走地圖選任務";
       summary.textContent = resume
         ? "上次打到一半：" + resumeLabel() + "，按上面繼續"
-        : "第一次玩：走地圖、開口說，出國前先練一次";
+        : "第一次玩：點「直接開始」馬上開口說，出國前先練一次";
       start.insertAdjacentElement("afterend", summary);
-      if (!resume) addTitleQuick(summary);
+      if (!resume) {
+        screen.classList.add("pj-first");
+        addTitleQuick(summary);
+      }
       return;
     }
     start.textContent = "▶ 接續進度";
@@ -1152,13 +1159,24 @@
     // （加存入／路線按鈕）。節奏：先被肯定、再學三句、最後離開。
     var modeLine = el("p", "pj12-modeline", modeDoneResultText(doneInfo));
     modeLine.id = "pj12-modeline";
+    // v1.2.15（坂口博信角度）：結算「8 連續・800/800」要講清怎麼來的——
+    // 題目步數＋取物步數都算進連續與得分（每步 100 分）。題數照任務
+    // 實際資料（5 或 6 題＋2 個取物），不寫死。
+    var qCount = mission.sentences.length;
+    var fetchCount = (mission.fetches || []).length;
+    var scoreNote = el("p", "pj12-scorenote",
+      "連續與得分：" + qCount + " 題＋" + fetchCount +
+      " 個取物都算（共 " + (qCount + fetchCount) + " 步）");
+    scoreNote.id = "pj12-scorenote";
     var notes = [];
     if (state.noHint[mission.id]) notes.push("★ 發音模式完成獎勵星星已保存");
     if (justNoHint) notes.push("新獎勵入帳！");
     if (notes.length) cheat.appendChild(el("p", null, notes.join("・")));
     if (runLevel < 3 && doneInfo.tier === "ja" && !state.noHint[mission.id]) {
+      // v1.2.15（坂口博信角度）：「點發音只聽聲音」邀請只留模式標籤那句，
+      // 小抄框不再講第二遍，只留模式預告與中文入口。
       cheat.appendChild(el("p", "pj12-forecast",
-        "下次進來一樣是日語模式；想挑戰的話，點「發音」只聽聲音作答，完成拿發音★。需要中文時點「中文」就好。"));
+        "下次進來一樣是日語模式；需要中文時點「中文」就好。"));
     }
     var three = mission.sentences.slice(0, 3);
     three.forEach(function (s) { cheat.appendChild(sentenceRow(s)); });
@@ -1178,6 +1196,7 @@
     if (container && container.querySelectorAll("button").length >= 2) container.insertAdjacentElement("beforebegin", card);
     else replayBtn.insertAdjacentElement("beforebegin", card);
     card.insertAdjacentElement("beforebegin", modeLine);
+    modeLine.insertAdjacentElement("afterend", scoreNote);
     // staging timers; reduced motion gets the same order without the wait
     var reduced = false;
     try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}

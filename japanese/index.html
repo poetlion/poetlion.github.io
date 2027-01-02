@@ -50,6 +50,8 @@ h1 .hl{color:#b13e53}
 .card.recommended::after{content:"今日推薦";position:absolute;right:10px;bottom:8px;
  background:#f2b705;color:#1d1206;font-size:clamp(10px,min(3vw,1.7dvh),11px);font-weight:900;
  border:2px solid #1d1206;padding:1px 7px}
+/* v1.2.7 徽章不壓字：被推薦卡的說明文字右側預留徽章寬，字尾不被蓋住 */
+.card.recommended p{padding-right:clamp(66px,19vw,78px)}
 .card:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1206}
 .card .row{display:flex;align-items:center;gap:clamp(8px,3vw,12px)}
 .card .badge{flex:0 0 auto;width:clamp(40px,min(12vw,7dvh),52px);height:clamp(40px,min(12vw,7dvh),52px);
@@ -60,7 +62,8 @@ h1 .hl{color:#b13e53}
 .card h2 small{font-size:clamp(10.5px,min(3.2vw,1.9dvh),12px);color:#b13e53;letter-spacing:1px;margin-left:6px;white-space:nowrap}
 .card p{font-size:clamp(11.5px,min(3.5vw,2dvh),13px);font-weight:700;color:#4a3a28;margin-top:2px;line-height:1.4}
 /* v1.2.6 分歧B：三款進度並排呈現（只讀既有存檔、不動存檔結構）。
-   進度由各卡 prog 行集中到三欄並排條，卡片只留定位與入口，密度不增。 */
+   進度由各卡 prog 行集中到三欄並排條，卡片只留定位與入口，密度不增。
+   v1.2.7：玩一半有自己的「進行中」標，不再被講成還沒留下進度。 */
 #progressStrip{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr 1fr;
  gap:clamp(5px,1.6vw,8px);margin-top:clamp(6px,1.2dvh,10px)}
 .pcol{background:#fff8ea;border:3px solid #1d1206;box-shadow:0 4px 0 #1d1206;
@@ -71,6 +74,8 @@ h1 .hl{color:#b13e53}
 .pcol .pline{font-size:clamp(10.5px,min(3.1vw,1.8dvh),12px);font-weight:900;line-height:1.45;color:#173a6b;
  overflow-wrap:anywhere}
 .pcol .pline .sub{font-weight:800;color:#4a3a28;font-size:clamp(10px,min(3vw,1.7dvh),11.5px)}
+.pcol .doing{display:inline-block;background:#f2b705;color:#1d1206;border:2px solid #1d1206;
+ padding:0 6px;margin-bottom:2px;font-size:clamp(10px,min(3vw,1.7dvh),11.5px);font-weight:900;line-height:1.5}
 .card .go{margin-left:auto;flex:0 0 auto;font-size:clamp(18px,min(5.5vw,3.2dvh),22px);font-weight:900;color:#b13e53}
 footer{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(5px,2vw,8px);padding-top:clamp(6px,1.4dvh,10px)}
 footer .ver{font-size:clamp(10px,min(3vw,1.8dvh),11px);white-space:nowrap;font-weight:800;color:#173a6b;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
@@ -137,7 +142,7 @@ window.__zoomGuard=true;</script>
     </a>
   </nav>
   <footer>
-    <span class="ver">系列首頁 v1.2.6</span><span class="sp"></span>
+    <span class="ver">系列首頁 v1.2.7</span><span class="sp"></span>
     <span id="pushmsg"></span>
     <button class="tbtn" id="pushBtn" type="button">🔔 開啟通知</button>
     <button class="tbtn" id="bgmBtn" type="button">🎵 音樂：開</button>
@@ -173,20 +178,22 @@ var PAL={K:"#1d1206",M:"#8a5426",m:"#6b3f1a",Y:"#f8c94a",N:"#9c6633",W:"#ffffff"
   p.style.animationDuration=(7+Math.random()*7)+"s";p.style.animationDelay=(-Math.random()*10)+"s";
   s.appendChild(p);}})();
 /* 進度：讀同網域三款存檔，讀不到不假造。
-   賴恩今日推薦優先序（v1.2.5 定版、v1.2.6 進度並排沿用，簡單可解釋，句子講明理由）：
-   1) 到期複習：RPG 存檔若有到期欄位且到期字數 >0 → 先去 RPG 清到期複習。
-      到期欄位已定版：RPG v0.3.0 wordStudy/kanjiStudy 內的 dueDay（YYYY-MM-DD），另容錯多種可能寫法
-      （dueCount 等數字欄位、dueWords 等陣列、srs/review 等 map 內的
-       dueAt/nextReview 等到期時間）；完全讀不到到期資訊就跳過這一級，不假造。
-      現行 RPG review 只有 streak、沒有到期時間，不算到期。
-   2) 快通關里程碑：會話護照章 5/6、記憶蓋章 10/11、RPG 第1章畢業 >=72 字
-      且未通關 → 先把快完成的那款收尾（多款同時快通關取進度比例最高者）。
-   3) 最低進度：未完成里程碑中進度比例最低者，同分依會話→記憶→RPG；
-      比例：會話＝(護照章/6＋完成任務/32)/2、記憶＝(蓋章/11＋紀念品/11)/2、
-      RPG＝第1章畢業/80（以目前章節為分母，避免全系列 800 字讓它永遠最低；通關＝1）；
-      里程碑完成＝會話護照章滿 6／記憶蓋章滿 11／RPG 第1章通關。
-   三款都無存檔 → 預設會話篇「出發前演練」；三款里程碑全完成且無到期複習
-   → 依日期輪流複習一款。推薦句只引用真實存檔數字，整條連結點一次直達。 */
+   賴恩今日推薦優先序（v1.2.7，2027-01-02 中午大師檢討吉蓋克斯第1、2條＋櫻井試玩）：
+   1) 到期複習：RPG 存檔到期字數 >0 → 先去 RPG 清到期複習（欄位容錯同前，
+      讀不到到期資訊就跳過這一級，不假造；review 只有 streak 不算到期）。
+   2) 打到一半：記憶 save.battle（站別以 battle.level 為準、lastStation
+      輔助判讀）或會話 resume 存在 →「打到一半，接著打完這一站／說完這個任務」，
+      玩過的人不被講成還沒留下進度（兩款同時打到一半先推記憶，站名講得清）。
+   3) 試聽弱項：RPG sliceStudy 最近練習日累計答錯 >=2 且答錯不少於答對，
+      或重聽 >=4 且重聽不少於答對兩倍 → 推薦 RPG 聽力練習再聽一次，
+      直達 ../japanese-rpg/#listening 錨點（RPG 端以此錨點開聽力練習入口）。
+      練習紀錄是內部的，推薦句不顯示答錯／重聽數字；練到答對多過答錯就自動退場。
+   4) 快通關里程碑：會話護照章 5/6、記憶蓋章 10/11、RPG 第1章畢業 >=72 字
+      且未通關 → 先收尾（多款同時取進度比例最高者）。
+   5) 最低進度：未完成里程碑中比例最低者，同分依會話→記憶→RPG；
+      比例同 v1.2.6（會話護照章/完成任務、記憶蓋章/紀念品、RPG 畢業/80）。
+   三款都還沒開始 → 預設會話篇「出發前演練」；里程碑全完成且無到期／
+   打到一半／試聽弱項 → 依日期輪流複習。整條連結點一次直達。 */
 function readJSON(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function countTrue(o){if(!o||typeof o!=="object")return 0;return Object.keys(o).filter(function(k){return !!o[k];}).length;}
 function dueTimeMs(v){
@@ -268,6 +275,27 @@ function rpgGraduated(rpg){
    var w=rpg.wordStudy[k];
    if(w&&w.graduated&&!seen[k]){seen[k]=1;n++;}});
  return Math.min(n,800);}
+/* v1.2.7 記憶篇 11 站名（與記憶篇 LEVELS 同序，只讀顯示用，不動存檔） */
+var DUEL_STATIONS=[["機場入境",1],["澀谷站",1],["旅店入住",1],["便利商店",2],
+ ["速食店",2],["居酒屋",2],["藥妝店",3],["百貨退稅",3],["問路搭公車",4],
+ ["神社參拜",4],["機場免稅店魔王",5]];
+/* v1.2.7 試聽紀錄接推薦：sliceStudy 逐題 {ok,wrong,relisten,peek,lastDay}
+   是累計值、沒有單次練習紀錄，故以最近練習日（max lastDay）的題目合計
+   判讀，並要求答錯不少於答對（或重聽不少於答對兩倍）——之後練到答對
+   多過答錯，弱項推薦自動退場，不會永遠卡在同一句。讀不到回 null。 */
+function sliceWeak(rpg){
+ var ss=rpg&&rpg.sliceStudy;
+ if(!ss||typeof ss!=="object")return null;
+ var latest=null;
+ Object.keys(ss).forEach(function(k){var r=ss[k];
+  if(r&&typeof r.lastDay==="string"&&(!latest||r.lastDay>latest))latest=r.lastDay;});
+ if(!latest)return null;
+ var ok=0,wrong=0,relisten=0;
+ Object.keys(ss).forEach(function(k){var r=ss[k];
+  if(!r||r.lastDay!==latest)return;
+  ok+=r.ok||0;wrong+=r.wrong||0;relisten+=r.relisten||0;});
+ var weak=(wrong>=2&&wrong>=ok)||(relisten>=4&&relisten>=ok*2);
+ return {weak:weak,ok:ok,wrong:wrong,relisten:relisten,lastDay:latest};}
 (function progress(){
  var convEl=document.getElementById("progConv"),duelEl=document.getElementById("progDuel"),rpgEl=document.getElementById("progRpg");
  var v12=readJSON("poetlion-japanese-conversation-v12");
@@ -275,43 +303,84 @@ function rpgGraduated(rpg){
  var stamps=v12?countTrue(v12.stamps):0;
  var done=Array.isArray(prog)?prog.filter(function(r){return r&&r.bestScore>0;}).length:0;
  var stars=convStars(prog),modeLabel=convModeLabel(v12);
- var convStarted=done>0||stamps>0||!!modeLabel;
+ /* v1.2.7 玩一半狀態：會話 resume＝任務打到一半；記憶 battle＝這一站
+    打到一半（lastStation 輔助：無 battle 但進過未蓋章站且已有進度，
+    也算這一站還沒打完）；RPG 已開始未通關＝第 1 章進行中。 */
+ var convResume=(v12&&v12.resume&&v12.resume.missionId)?v12.resume:null;
+ var convStarted=done>0||stamps>0||!!modeLabel||!!convResume;
  if(!convStarted){convEl.textContent="尚未開始";}
+ else if(convResume){convEl.innerHTML="<span class=\"doing\">⏸ 進行中</span><br>"+
+   "<span class=\"sub\">★ "+stars+"/96・任務打到一半</span>";}
  else{convEl.innerHTML="★ "+stars+"/96 顆<br><span class=\"sub\">"+
    (modeLabel?"上次"+modeLabel:"模式尚無紀錄")+"</span>";}
  var save=readJSON("poetlion-japanese-save-v05")||readJSON("poetlion-japanese-save-v04");
  var dStamps=save?countTrue(save.stamps):0,dSouv=save?countTrue(save.souvenirs):0;
- if(!save){duelEl.textContent="尚未開始";}
- else{duelEl.innerHTML="済 蓋章 "+dStamps+"/11<br><span class=\"sub\">紀念品 "+dSouv+"/11</span>";}
+ var battle=(save&&save.battle&&typeof save.battle.level==="number"&&
+   DUEL_STATIONS[save.battle.level])?save.battle:null;
+ var lastStation=(save&&typeof save.lastStation==="number"&&
+   DUEL_STATIONS[save.lastStation])?save.lastStation:null;
+ var duelProgress=!!save&&(dStamps>0||dSouv>0||(save.exp||0)>0||
+   (save.review&&save.review.length>0)||countTrue(save.mastery)>0||
+   countTrue(save.stars)>0);
+ var duelHalf=battle?battle.level:
+   (lastStation!==null&&duelProgress&&!(save.stamps&&save.stamps[lastStation])
+     ?lastStation:null);
+ var duelStarted=duelProgress||duelHalf!==null;
+ /* 0/11 不顯示済：済是蓋到章才有的記號，沒蓋到就只寫蓋章數字 */
+ var stampLine=(dStamps>0?"済 ":"")+"蓋章 "+dStamps+"/11";
+ if(!duelStarted){duelEl.textContent="尚未開始";}
+ else if(duelHalf!==null){duelEl.innerHTML="<span class=\"doing\">⏸ 進行中</span><br>"+
+   "<span class=\"sub\">"+stampLine+"・"+DUEL_STATIONS[duelHalf][0]+"打到一半</span>";}
+ else{duelEl.innerHTML=stampLine+"<br><span class=\"sub\">紀念品 "+dSouv+"/11</span>";}
  var rpg=readJSON("poetlion-japanese-rpg-save-v01");
  var graduated=rpgGraduated(rpg),bossClear=!!(rpg&&rpg.bossClear);
  var readiness=Math.round(graduated/800*1000)/10;
- if(!rpg){rpgEl.textContent="尚未開始";}
+ var rpgStarted=!!rpg&&(graduated>0||bossClear||(rpg.answered||0)>0||
+   (rpg.questDone||0)>0||countTrue(rpg.lessons)>0||countTrue(rpg.mastered)>0);
+ var rpgHalf=rpgStarted&&!bossClear;
+ if(!rpgStarted){rpgEl.textContent="尚未開始";}
+ else if(rpgHalf){rpgEl.innerHTML="<span class=\"doing\">⏸ 進行中</span><br>"+
+   "<span class=\"sub\">🎓 畢業 "+graduated+"/800・準備度 "+readiness.toFixed(1)+"%</span>";}
  else{rpgEl.innerHTML="🎓 畢業 "+graduated+"/800<br><span class=\"sub\">準備度 "+readiness.toFixed(1)+"%"+
    (bossClear?"・第1章通關済":"")+"</span>";}
  window.__seriesProgress={
-  conv:{started:convStarted,stars:stars,modeLabel:modeLabel,stamps:stamps,done:done},
-  duel:{started:!!save,stamps:dStamps,souvenirs:dSouv},
-  rpg:{started:!!rpg,graduated:graduated,readiness:readiness,bossClear:bossClear}};
+  conv:{started:convStarted,stars:stars,modeLabel:modeLabel,stamps:stamps,done:done,
+   inProgress:!!convResume},
+  duel:{started:duelStarted,stamps:dStamps,souvenirs:dSouv,
+   inProgress:duelHalf!==null,halfStation:duelHalf,lastStation:lastStation},
+  rpg:{started:rpgStarted,graduated:graduated,readiness:readiness,bossClear:bossClear,
+   inProgress:rpgHalf}};
  var games=[
-  {key:"conv",name:"會話篇",href:"../japanese-conversation/",hasSave:!!(v12||prog),
+  {key:"conv",name:"會話篇",href:"../japanese-conversation/",hasSave:convStarted,
    ratio:(Math.min(stamps,6)/6+Math.min(done,32)/32)/2,milestone:stamps>=6,
    detail:"護照章 "+stamps+"/6・完成任務 "+done+"/32",action:"開口演練一次",
    near:stamps===5,nearText:"會話篇護照章 5/6，只差最後一站就蓋滿了，今天把它收尾 ▶"},
-  {key:"duel",name:"記憶篇",href:"../japanese-duel/",hasSave:!!save,
+  {key:"duel",name:"記憶篇",href:"../japanese-duel/",hasSave:duelStarted,
    ratio:(Math.min(dStamps,11)/11+Math.min(dSouv,11)/11)/2,milestone:dStamps>=11,
    detail:"蓋章 "+dStamps+"/11・紀念品 "+dSouv+"/11",action:"打一站就好",
    near:dStamps===10,nearText:"記憶篇蓋章 10/11，只差最後一站就走完這趟了，今天把它收尾 ▶"},
-  {key:"rpg",name:"RPG 大冒險",href:"../japanese-rpg/",hasSave:!!rpg,
+  {key:"rpg",name:"RPG 大冒險",href:"../japanese-rpg/",hasSave:rpgStarted,
    ratio:bossClear?1:Math.min(graduated,80)/80,milestone:bossClear,
    detail:"畢業"+graduated+"/800字",action:"往前推一小段",
    near:!bossClear&&graduated>=72,nearText:"RPG 大冒險第 1 章畢業 "+graduated+" 字，快通關了，今天往前推一小段收尾 ▶"}
  ];
  var recEl=document.getElementById("todayRec"),recText=document.getElementById("recText");
- var pick,text,reason,due=rpgDueCount(rpg);
+ var pick,text,reason,due=rpgDueCount(rpg),slice=sliceWeak(rpg),pickHref=null;
  if(due!==null&&due>0){
   pick=games[2];reason="due";
   text="RPG 大冒險有 "+due+" 個字今天複習剛好，先去把到期複習清掉 ▶";
+ }else if(duelHalf!==null){
+  pick=games[1];reason="half";
+  text="記憶篇打到一半：Day "+DUEL_STATIONS[duelHalf][1]+"・"+
+   DUEL_STATIONS[duelHalf][0]+
+   (battle&&battle.turn?"第 "+battle.turn+" 回合":"")+
+   "，接著打完這一站 ▶";
+ }else if(convResume){
+  pick=games[0];reason="half";
+  text="會話篇打到一半，接著把這個任務說完 ▶";
+ }else if(slice&&slice.weak){
+  pick=games[2];reason="slice";pickHref="../japanese-rpg/#listening";
+  text="上次聽力練習有點卡，去 RPG 聽力練習再聽一次，耳朵會越來越順 ▶";
  }else if(!games.some(function(g){return g.hasSave;})){
   pick=games[0];reason="start";
   text="今天先去會話篇「出發前演練」開口說一次 ▶";
@@ -329,16 +398,17 @@ function rpgGraduated(rpg){
   }else{
    pick=open.slice().sort(function(a,b){return a.ratio-b.ratio;})[0];
    reason="lowest";
-   if(pick.ratio<=0)text="今天先去"+pick.name+"："+(pick.hasSave?"還沒留下進度":"還沒開始")+"，"+pick.action+" ▶";
+   if(pick.ratio<=0)text="今天先去"+pick.name+"：還沒開始，"+pick.action+" ▶";
    else text="今天去"+pick.name+"（"+pick.detail+"），這款進度最少，"+pick.action+" ▶";
   }
  }
- recEl.setAttribute("href",pick.href);
+ recEl.setAttribute("href",pickHref||pick.href);
  recEl.setAttribute("aria-label","賴恩今日推薦："+pick.name+"，點我直達");
  recText.textContent=text;
  var card=document.querySelector(".card."+pick.key);
  if(card)card.classList.add("recommended");
- window.__todayRec={key:pick.key,href:pick.href,text:text,reason:reason,dueCount:due,
+ window.__todayRec={key:pick.key,href:pickHref||pick.href,text:text,reason:reason,dueCount:due,
+  slice:slice,halfStation:duelHalf,
   ratios:games.map(function(g){return {key:g.key,ratio:Math.round(g.ratio*1000)/1000,hasSave:g.hasSave,milestone:g.milestone};})};
 })();
 /* BGM：WebAudio 合成輕快旅行風，第一次互動後播 */

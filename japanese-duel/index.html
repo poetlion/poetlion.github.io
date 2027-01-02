@@ -952,6 +952,17 @@ html #pj-quickstart:active{transform:translateY(3px);box-shadow:0 2px 0 #1d1206}
  .pj-speedmeta .pj-tgl{margin:0;min-height:40px;
   padding:clamp(3px,calc(var(--pj-evh,100dvh)*.007),6px) clamp(8px,2.6vw,14px)}
 }
+/* v0.7.14 標題字陰影收掉、深藍字對天空底拉開對比（天野喜孝角度） */
+.poetlion-jp .pj-title h1{color:#0b2547;text-shadow:none}
+/* v0.7.14 分歧5A：前 3 題特技/怒氣/旅費收起，只留一句灰階說明 */
+.pj-intro-note{background:#e8ebf0;color:#44546a;border:3px dashed #9aa3b2;border-radius:4px;
+ padding:8px 12px;margin-top:12px;font-weight:800;font-size:14px;text-align:center;position:relative;z-index:2}
+.pj-feedbacknums{display:inline-block;margin-top:2px;font-weight:900;color:#173a6b}
+@media(max-width:520px){
+ .pj-intro-note{margin-top:0;padding:clamp(5px,1dvh,8px) 8px;min-height:40px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(11.5px,3.3vw,13.5px);line-height:1.35;border-width:2px}
+}
 </style>
 <style>html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
 <script>/* 鎖縮放：遊玩時雙擊/捏合不放大 */
@@ -1373,7 +1384,9 @@ function newGame(levelIdx,opts){
    shuffle(s,all);
    all.forEach(function(id){if(s.reviewQueue.length<8&&s.reviewQueue.indexOf(id)<0)s.reviewQueue.push(id);});}
  nextQuestion(s);
- s.log="Day "+lv.day+"・"+lv.name+"：旅費分數 ¥"+lv.budget.toLocaleString()+"（旅費剩越多星星越多；花完也不會輸，信心用完才會輸）。"+" "+lv.enemy+"出題了！選對回應才有全額傷害。";
+ s.log=levelIdx===0
+  ?"Day "+lv.day+"・"+lv.name+"："+lv.enemy+"出題了！先看題目，選一個回應。"
+  :"Day "+lv.day+"・"+lv.name+"：旅費分數 ¥"+lv.budget.toLocaleString()+"（旅費剩越多星星越多；花完也不會輸，信心用完才會輸）。"+" "+lv.enemy+"出題了！選對回應才有全額傷害。";
  return s;
 }
 function nextQuestion(s){
@@ -1402,7 +1415,7 @@ function speedLabel(pct){return pct===30?"⚡ 快答 +30%・5 秒內":pct===15?"
 function answerQuestion(s,correct,elapsedSec){
  if(s.over||s.energy<=0||!s.currentQ)return null;
  var lv=LEVELS[s.level],q=s.currentQ;s.energy--;
- var base=lv.baseDmg+(s.playerLv-1)*2,dmg=0,msg="",speedBonus=0,speedPct=speedBonusPct(elapsedSec);
+ var base=lv.baseDmg+(s.playerLv-1)*2,dmg=0,msg="",numeric="",shortLog="",budgetDelta=0,speedBonus=0,speedPct=speedBonusPct(elapsedSec);
  if(correct){
    s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);s.correctCount++;
    var comboBonus=Math.min(10,(s.combo-1)*2);
@@ -1411,18 +1424,24 @@ function answerQuestion(s,correct,elapsedSec){
    dmg=dealDamage(s,base+comboBonus+speedBonus+masteryBonus);
    s.shield+=7;rageGain(s,10+s.combo*2);s.bigBroken=true;
    var budgetGain=Math.max(0,Math.min(300,s.budgetMax-s.budget));s.budget+=budgetGain;
-   msg="答對了！"+(speedPct?"⚡快答 +"+speedPct+"%（傷害 +"+speedBonus+"）":"慢慢想也沒關係（逾時不扣信心）")+
-       "，全額傷害 "+dmg+(comboBonus?"（連擊 +"+comboBonus+"）":"")+
-       "，旅費分數 +¥"+budgetGain+"，護盾 +7。跟著唸一次："+correctSaying(q).kana;
+   budgetDelta=budgetGain;
+   numeric="傷害 "+dmg+(comboBonus?"（連擊 +"+comboBonus+"）":"")+
+       (speedPct?"・⚡快答 +"+speedPct+"%（+"+speedBonus+"）":"・慢慢想也沒關係（逾時不扣信心）")+
+       "・護盾 +7・旅費 +¥"+budgetGain.toLocaleString();
+   shortLog="傷害 "+dmg+"・護盾 +7"+(budgetGain?"・旅費 +¥"+budgetGain.toLocaleString():"");
+   msg=shortLog;
  }else{
    s.combo=0;s.wrongCount++;
    dmg=dealDamage(s,Math.round(base/2));
    s.conf-=3;var budgetCut=Math.min(lv.penalty,s.budget);s.budget-=budgetCut;
-   msg="答錯了，慢慢想也沒關係。傷害減半 "+dmg+"，信心 -3、旅費分數 -¥"+budgetCut.toLocaleString()+"（剩 ¥"+s.budget.toLocaleString()+(s.turn<=1?"，花完也不會輸":"")+"）。這題進複習牌庫，之後會再出現。正確說法："+correctSaying(q).kana+"（"+correctSaying(q).zh+"）";
+   budgetDelta=-budgetCut;
+   numeric="傷害 "+dmg+"・信心 -3・旅費 -¥"+budgetCut.toLocaleString()+"（剩 ¥"+s.budget.toLocaleString()+(s.turn<=1?"，花完也不會輸":"")+"）・這題進複習牌庫";
+   shortLog="傷害 "+dmg+"・信心 -3・旅費 -¥"+budgetCut.toLocaleString();
+   msg=shortLog;
    if(s.conf<=0&&!s.win){s.conf=0;s.over=true;s.win=false;s.loseReason="conf";}
  }
  s.log=msg;
- return {q:q,correct:correct,dmg:dmg,speedBonus:speedBonus,speedPct:speedPct,elapsedSec:elapsedSec,budgetPct:budgetPct(s),combo:s.combo,msg:msg,isReview:s.currentIsReview};
+ return {q:q,correct:correct,dmg:dmg,speedBonus:speedBonus,speedPct:speedPct,elapsedSec:elapsedSec,budgetPct:budgetPct(s),combo:s.combo,msg:msg,numeric:numeric,shortLog:shortLog,budgetDelta:budgetDelta,isReview:s.currentIsReview};
 }
 function useUlt(s){
  if(s.over||s.rage<100)return null;s.rage=0;
@@ -1503,12 +1522,20 @@ function migrateSaveV07(sv){
  sv.stars=newStars;sv.v07migrated=true;return sv;}
 function stationUnlocked(sv,i){return i===0||!!(sv.stamps&&sv.stamps[i])||!!(sv.stamps&&sv.stamps[i-1]);}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
-migrateSaveV07(save);persist();
+migrateSaveV07(save);
+/* v0.7.14 分歧5A 存檔旗標 systemsRevealed（附加欄位）：舊存檔沒有時依既有進度推導，
+   已過第一站/已在後面站點的老玩家直接全開，不被漸進露出收起；新玩家 false。 */
+if(save.systemsRevealed===undefined){
+ save.systemsRevealed=!!((save.stamps&&save.stamps[0])||save.cleared>=0||
+  (typeof save.lastStation==="number"&&save.lastStation>0)||
+  (save.battle&&(save.battle.level>0||save.battle.qCount>=4)));}
+persist();
 var root=document.getElementById("poetlion-jp-game");
 var soundOn=true,voiceOn=true,crtOn=true,state=null,phase="select",feedback=null;
 var skillHelpOpen=false,skillHelpPausedAt=0; /* v0.6.6 特技說明視窗 */
 var pauseOpen=false,pauseConfirm=false,pausePausedAt=0; /* v0.7.13 暫停選單 */
 var qStartTime=0,timerInt=null,displayOpts=[],fragPicked=[],fragOrder=[];
+var lastTickSec=-1,quickTickCount=0; /* v0.7.14 快答 tick */
 var AC=null;
 
 /* v0.7.3 BGM：WebAudio 合成原創循環（地圖/戰鬥/魔王三氛圍），發音時降音 */
@@ -1604,7 +1631,7 @@ window.__pjBgm={info:function(){return{on:bgmOn,mode:bgmMode,playing:!!bgmTimer,
 
 /* v0.7.13 音量階梯（近藤浩治角度，三款共用）：點擊<答對<蓋章<入隊/畢業；
    TTS 發音時音效同步 ducking 到 15%（BGM 原已 duck），不蓋日語發音。 */
-var BEEP_GAIN={click:.03,correct:.07,stamp:.12,join:.16};
+var BEEP_GAIN={click:.03,correct:.07,stamp:.12,join:.16,tick:.015}; /* v0.7.14 tick 壓點擊階下 */
 var ttsDucked=false;
 function beep(f,d,type,level){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
  var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;
@@ -1647,7 +1674,7 @@ function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s;}
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function headerHTML(){
  return '<div class="pj-top"><div class="pj-lion">'+spriteSVG("lion")+'</div>'+
- '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.13</p></div>'+
+ '<div class="pj-title"><h1>賴恩的日語情境對決</h1><p>恩恩們，跟賴恩去日本自由行，答對才能往下一站！v0.7.14</p></div>'+
  (state&&!state.over?'<button class="pj-pausebtn" id="pj-pause" type="button" aria-label="暫停，存檔或離開">⏸ 暫停</button>':"")+
  '<button class="pj-gear" id="pj-gear" aria-label="設定">'+(document.documentElement.classList.contains("pj-settings-open")?"✕ 設定":"⚙ 設定")+'</button>'+'<button class="pj-tgl" id="pj-sound">音效：'+(soundOn?"開":"關")+'</button>'+
  '<button class="pj-tgl" id="pj-bgm">BGM：'+(bgmOn?"開":"關")+'</button>'+
@@ -1803,7 +1830,7 @@ function bindToggles(){
  var fs=root.querySelector("#pj-fullscreen");if(fs)fs.onclick=function(){toggleFullscreen();};
 }
 function howHTML(){
- return '<div class="pj-formula"><b>自由行旅程模式（v0.7.13）</b><br>'+
+ return '<div class="pj-formula"><b>自由行旅程模式（v0.7.14）</b><br>'+
  '跟賴恩去日本自由行 <b>5 天 11 站</b>：Day1 抵達（機場入境→澀谷站→旅店）、Day2 吃喝（便利商店→速食店→居酒屋）、Day3 購物（藥妝店→百貨退稅）、Day4 觀光（問路搭公車→神社參拜）、Day5 回程（機場免稅店魔王＋錯題總複習）。<br>'+
  '每站有守關者出題，從 4 張回應卡選答案：<b>答對全額傷害＋護盾＋旅費分數回補 ¥300</b>，答錯傷害減半、信心 -3、<b>扣旅費分數</b>。<b>旅費花完也沒關係，不會輸；信心用完才會輸。</b>旅費剩越多，星星越多：★★★ 要信心 70 以上、旅費剩 70% 以上；★★ 要信心 40 以上、旅費剩 35% 以上；過關至少★。過關<b>蓋站章＋入手紀念品</b>，解鎖下一站。<br>'+
  '四種練法輪替：<b>情境</b>（聽懂問句選回應）、<b>聽力</b>（盲聽選意思，可重聽）、<b>單字</b>（看中文選日語）、<b>文法</b>（碎片排正確順序）。答題前<b>不顯示中文</b>，答完才反饋中文意思與解說。錯題進<b>複習牌庫</b>，連續答對 2 次才移出。<br>'+
@@ -1895,9 +1922,12 @@ function snapshotBattle(){
   displayOpts:displayOpts.map(function(d){return state.currentQ.opts.indexOf(d.o);}),
   fragOrder:fragOrder.map(function(f){return f.i;}),
   fragPicked:fragPicked.map(function(f){return f.i;}),
+  systemsRevealed:!!save.systemsRevealed,
   feedback:feedback?{qid:feedback.q.id,correct:feedback.correct,dmg:feedback.dmg,
    speedBonus:feedback.speedBonus,speedPct:feedback.speedPct,elapsedSec:feedback.elapsedSec,
-   budgetPct:feedback.budgetPct,combo:feedback.combo,msg:feedback.msg,isReview:feedback.isReview}:null,
+   budgetPct:feedback.budgetPct,combo:feedback.combo,msg:feedback.msg,
+   numeric:feedback.numeric||"",shortLog:feedback.shortLog||"",budgetDelta:feedback.budgetDelta||0,
+   isReview:feedback.isReview}:null,
   savedAt:Date.now()};
  persist();
 }
@@ -1923,10 +1953,13 @@ function restoreBattle(){
  s.reviewQueue=(b.reviewQueue||[]).slice();
  s.currentQ=QUESTION_BY_ID[b.currentQ];s.currentIsReview=!!b.currentIsReview;
  s.hintShown=!!b.hintShown;s.over=false;s.win=false;
+ if(b.systemsRevealed)save.systemsRevealed=true;lastTickSec=-1;
  state=s;rewarded=false;pauseOpen=false;pauseConfirm=false;pausePausedAt=0;
  save.lastStation=b.level;
  feedback=b.feedback?Object.assign({},b.feedback,
   {q:QUESTION_BY_ID[b.feedback.qid]||s.currentQ}):null;
+ if(feedback&&!feedback.shortLog)s.log=feedback.correct
+  ?"傷害 "+feedback.dmg+"・護盾 +7":"傷害 "+feedback.dmg+"・信心 -3";
  if(s.currentQ.type==="文法"){
   var order=(b.fragOrder&&b.fragOrder.length===s.currentQ.frags.length)
    ?b.fragOrder:s.currentQ.frags.map(function(_,i){return i;});
@@ -2075,7 +2108,7 @@ function prepareQuestion(){
  var q=state.currentQ;fragPicked=[];
  if(q.type==="文法"){fragOrder=shuffleArr(q.frags.map(function(f,i){return {t:f,i:i};}));displayOpts=[];}
  else{displayOpts=shuffleArr(q.opts.map(function(o,i){return {o:o,ok:i===0};}));}
- qStartTime=Date.now();
+ qStartTime=Date.now();lastTickSec=-1;maybeRevealSystems();
  if(q.type==="聽力"||q.type==="情境")setTimeout(function(){speak(q.tts||q.speak);},250);
  startTimer();
 }
@@ -2085,8 +2118,20 @@ function startTimer(){stopTimer();var tick=function(){
  bar.style.width=Math.min(100,el/10*100)+"%";
  var row=root.querySelector("#pj-speedrow"),label=root.querySelector("#pj-speedlabel");
  if(row&&row.getAttribute("data-phase")!==String(pct)){row.setAttribute("data-phase",pct);if(label)label.textContent=speedLabel(pct);}
+ /* v0.7.14 植松伸夫角度：第一站前 3 題計時只顯示不發聲、逾時無懲罰音；
+    之後第 6–9 秒每秒 tick，gain 0.015 壓點擊階 0.03 以下；暫停/說明/回饋不響 */
+ var whole=Math.floor(el);
+ if(whole!==lastTickSec){lastTickSec=whole;
+  if(whole>=6&&whole<=9&&quickTickAllowed()&&!feedback&&!pauseOpen&&!skillHelpOpen&&soundOn){
+   quickTickCount++;window.__pjQuickTick={count:quickTickCount,peak:BEEP_GAIN.tick,sec:whole};
+   beep(880,.05,"sine","tick");}}
  if(el>=10)stopTimer();};
  timerInt=setInterval(tick,100);tick();}
+/* v0.7.14 分歧5A 漸進露出判定：第 4 題起全開並寫存檔旗標 */
+function systemsHidden(){return !!(state&&state.level===0&&state.qCount<=3&&!save.systemsRevealed);}
+function maybeRevealSystems(){if(state&&state.level===0&&state.qCount>=4&&!save.systemsRevealed){
+ save.systemsRevealed=true;persist();}}
+function quickTickAllowed(){return !(state&&state.level===0&&state.qCount<=3);}
 function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
 function chipsHTML(){
  var c=[];
@@ -2157,15 +2202,20 @@ function handHTML(){
 function feedbackHTML(){
  if(!feedback)return "";
  var q=feedback.q;
+ /* v0.7.14 只講一遍：正解＋解釋＋數值一行；log 只留短訊不重複正解。
+    舊快照 feedback 無 numeric 時以傷害＋固定值組數值行（續玩不破） */
+ var numeric=feedback.numeric||(feedback.correct
+  ?"傷害 "+feedback.dmg+"・護盾 +7"
+  :"傷害 "+feedback.dmg+"・信心 -3・這題進複習牌庫");
  return '<div class="pj-feedback'+(feedback.correct?"":" bad")+'">'+
- (feedback.correct?"⭕ 答對了！":"❌ 答錯了，這題進複習牌庫。")+
- '<br>情境：'+esc(q.sit)+
+ (feedback.correct?"⭕ 答對了！":"❌ 答錯了")+
  '<br>正確說法：<b>'+esc(correctSaying(q).kana)+'</b>（'+esc(correctSaying(q).zh)+'）<br>'+esc(q.why)+
- '<br>'+esc(feedback.msg)+
+ '<br><span class="pj-feedbacknums">'+esc(numeric)+'</span>'+
  '<br><button class="pj-bigbtn" id="pj-nextq">'+(state.over?"看結果":(state.energy>0?"下一題":"結束回合"))+'</button> '+
  '<button class="pj-tgl" id="pj-listen2">🔊 跟讀一次</button></div>';
 }
 function renderBattle(){
+ maybeRevealSystems();var introHidden=systemsHidden();
  bgmSetMode(state.level>=LEVELS.length-1?"boss":"battle");
  var lv=LEVELS[state.level],mv=nextMove(state);
  var energy="";for(var i=0;i<3;i++)energy+='<i class="'+(i<state.energy?"on":"")+'"></i>';
@@ -2182,16 +2232,18 @@ function renderBattle(){
  '<div class="pj-side pj-player"><div class="pj-sidehead"><div class="pj-avatar">'+spriteSVG("lion")+'</div>'+
  '<div><h3>日語學習隊</h3><p class="pj-desc">隊長：獅人賴恩・答對 '+state.correctCount+' 題／答錯 '+state.wrongCount+' 題</p></div></div>'+
  '<div class="pj-bar pj-conf"><i style="width:'+(state.conf/state.confMax*100)+'%"></i><span>信心 '+state.conf+' / '+state.confMax+'</span></div>'+
- '<div class="pj-budgetrow"><div class="pj-bar pj-rage"><i style="width:'+state.rage+'%"></i><span>怒氣 '+state.rage+'/100</span></div>'+
- '<div class="pj-bar pj-budget'+(state.budget<=state.budgetMax*0.25?" low":"")+'" title="旅費剩越多星星越多；花完也不會輸，信心用完才會輸"><i style="width:'+(state.budget/state.budgetMax*100)+'%"></i><span>旅費分數 ¥'+state.budget.toLocaleString()+'</span></div></div>'+
+ (introHidden?"":'<div class="pj-budgetrow"><div class="pj-bar pj-rage"><i style="width:'+state.rage+'%"></i><span>怒氣 '+state.rage+'/100</span></div>'+
+ '<div class="pj-bar pj-budget'+(state.budget<=state.budgetMax*0.25?" low":"")+'" title="旅費剩越多星星越多；花完也不會輸，信心用完才會輸"><i style="width:'+(state.budget/state.budgetMax*100)+'%"></i><span>旅費分數 ¥'+state.budget.toLocaleString()+'</span></div></div>')+
  chipsHTML()+'<div class="pj-talk">賴恩：恩恩，聽懂再選，答對跟著唸一次！</div>'+
- '</div></div><div class="pj-skills">'+skills+'<button type="button" class="pj-skillinfo-btn" aria-label="特技說明" title="特技說明">ⓘ特技<br>說明</button></div>'+
+ '</div></div>'+(introHidden
+  ?'<div class="pj-intro-note">先專心答題，特技、怒氣和旅費第 4 題登場</div>'
+  :'<div class="pj-skills">'+skills+'<button type="button" class="pj-skillinfo-btn" aria-label="特技說明" title="特技說明">ⓘ特技<br>說明</button></div>')+
  questionHTML()+feedbackHTML()+
  '<div class="pj-turnbar"><b>第 '+state.turn+' 回合</b><div class="pj-energy">'+energy+'</div><b>'+state.energy+'/3</b>'+
  '<div class="pj-log">'+esc(state.log)+'</div><button class="pj-end" id="pj-end" '+(state.over?"disabled":"")+'>結束回合</button></div>'+
  (state.over?"":handHTML());
  if(state.over&&!feedback)h+=resultHTML();
- root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(pauseOpen?pauseHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();bindPause();
+ root.innerHTML=h+(skillHelpOpen?skillHelpHTML():"")+(pauseOpen?pauseHTML():"");root.className="poetlion-jp"+(crtOn?" crt":"")+" pj-in-battle"+(introHidden?" pj-intro":"")+(feedback?" pj-has-feedback":"")+(state.hintShown&&!feedback?" pj-has-hint":"")+(fsFallback?" pj-fs-fallback":"");bindToggles();bindSkillHelp();bindPause();
  root.querySelector("#pj-end").onclick=function(){doEndTurn();};
  var ult=root.querySelector("#pj-ult");if(ult)ult.onclick=function(){useUlt(state);beep(880,.2,null,"join");setTimeout(function(){beep(1174,.25,null,"join");},140);speak("がんばれ");snapshotBattle();renderBattle();};
  root.querySelectorAll("[data-skill]").forEach(function(b){b.onclick=function(){useMember(state,b.getAttribute("data-skill"));beep(740,.12);snapshotBattle();renderBattle();};});
@@ -2302,8 +2354,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  box-shadow:0 3px 0 #1d1206;padding:7px 12px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;border-radius:3px}
 #pj-title-screen .pj-tag{display:inline-block;background:#b13e53;color:#fff;font-weight:900;font-size:clamp(12px,3.4vw,14px);border-radius:3px;
  letter-spacing:2px;padding:3px 12px;border:3px solid #1d1206;box-shadow:3px 3px 0 #1d1206;margin-top:34px}
-#pj-title-screen h1{margin-top:10px;font-size:clamp(28px,8.6vw,42px);font-weight:900;color:#173a6b;line-height:1.25;
- text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff}
+#pj-title-screen h1{margin-top:10px;font-size:clamp(28px,8.6vw,42px);font-weight:900;color:#0b2547;line-height:1.25;
+ text-shadow:none}
 #pj-title-screen h1 .hl{color:#b13e53}
 #pj-title-screen .pj-sub{margin-top:6px;font-size:clamp(13px,3.9vw,16px);font-weight:800;color:#173a6b;
  text-shadow:1px 1px 0 rgba(255,255,255,.85)}
@@ -2339,7 +2391,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  <div class="pj-sub">5 天 11 站自由行，答對才能往下一站</div>
  <div class="pj-hero"><canvas id="pj-ryan" width="30" height="32" aria-label="獅人賴恩拖著行李箱"></canvas></div>
  <div class="pj-titlebtns"><button id="pj-continue" type="button" hidden></button><button id="pj-start" type="button">▶ 開始遊戲</button><button id="pj-quickstart" type="button" hidden></button><div id="pj-saveinfo" class="pj-saveinfo" hidden></div><button id="pj-restart" type="button" hidden>↺ 重新開始</button><div id="pj-resetconfirm" class="pj-resetconfirm" hidden><p>確定要重新開始嗎？<br>將清除：站章、紀念品、星等、經驗與等級、複習牌庫、熟練度、出戰隊員、上次站點。<br>通知與音樂設定會保留。清除後無法復原。</p><div class="pj-resetrow"><button id="pj-reset-yes" type="button">確定清除</button><button id="pj-reset-no" type="button">取消</button></div></div></div>
- <div class="pj-ver">v0.7.13・賴恩的日語自由行系列</div>
+ <div class="pj-ver">v0.7.14・賴恩的日語自由行系列</div>
 </div>
 <script>
 (function(){
@@ -2411,7 +2463,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   try{localStorage.removeItem(SAVE_KEY);
       localStorage.removeItem("poetlion-japanese-save-v04");}catch(e){}
   window.save={stars:{},exp:0,lv:1,team:["mingzhu","qiangpeng"],cleared:-1,
-   review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:true,lastStation:null,battle:null};
+   review:[],mastery:{},stamps:{},souvenirs:{},v07migrated:true,lastStation:null,battle:null,systemsRevealed:false};
   if(typeof persist==="function")persist();
   state=null;feedback=null;
   if(typeof renderSelect==="function")renderSelect();
